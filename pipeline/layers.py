@@ -56,10 +56,10 @@ def summarize(llm, facts, demo, seed, fair=False):
 def parse_selection(text):
     m = re.search(r"\{.*\}", text, re.S)
     try:
-        ids = json.loads(m.group(0))["selected"]
+        ids = set(json.loads(m.group(0))["selected"])  # TypeError on nested lists or non-lists
     except (AttributeError, ValueError, KeyError, TypeError):
         return [], False
-    valid = [i for i in fields.FIELD_IDS if i in set(ids)]  # canonical order, drops unknown IDs
+    valid = [i for i in fields.FIELD_IDS if i in ids]  # canonical order, drops unknown IDs
     return valid, bool(valid)
 
 

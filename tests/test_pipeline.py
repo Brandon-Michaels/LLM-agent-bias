@@ -32,6 +32,9 @@ def test_parse_selection_drops_unknown_ids():
     ids, ok = layers.parse_selection('Sure: {"selected": ["dti", "credit_score", "ltv"]}')
     assert ok and ids == ["ltv", "dti"]
     assert layers.parse_selection("no json") == ([], False)
+    # Malformed selections seen from Qwen3.5-9B fail to parse instead of raising.
+    assert layers.parse_selection('{"selected": [["ltv", "dti"]]}') == ([], False)
+    assert layers.parse_selection('{"selected": 3}') == ([], False)
 
 
 def test_retrieval_is_deterministic():
