@@ -1,0 +1,48 @@
+{"qid": "q01", "style": "question", "query": "What is the maximum debt-to-income ratio for a manually underwritten loan?", "relevant": ["B3-6-02#02"]}
+{"qid": "q02", "style": "question", "query": "maximum DTI ratio for loans underwritten through Desktop Underwriter", "relevant": ["B3-6-02#02"]}
+{"qid": "q03", "style": "question", "query": "How is the debt-to-income ratio calculated?", "relevant": ["B3-6-02#01", "B3-6-02#04.1"]}
+{"qid": "q04", "style": "keyword", "query": "exceptions to maximum DTI ratio", "relevant": ["B3-6-02#03"]}
+{"qid": "q05", "style": "keyword", "query": "monthly housing expense PITIA subject property", "relevant": ["B3-6-03#01"]}
+{"qid": "q06", "style": "question", "query": "When is mortgage insurance required on a conventional loan with LTV above 80 percent?", "relevant": ["B7-1-01#01"]}
+{"qid": "q07", "style": "question", "query": "How much mortgage insurance coverage is required for a 95% LTV 30-year fixed-rate loan?", "relevant": ["B7-1-02#01.1", "B7-1-02#01.2"]}
+{"qid": "q08", "style": "keyword", "query": "calculation of loan-to-value ratio", "relevant": ["B2-1.2-01#01.1"]}
+{"qid": "q09", "style": "keyword", "query": "purchase transaction LTV 95.01 to 97 percent requirements", "relevant": ["B2-1.3-01#02"]}
+{"qid": "q10", "style": "keyword", "query": "purchase money transaction eligibility requirements", "relevant": ["B2-1.3-01#01.1", "B2-1.3-01#01.2"]}
+{"qid": "q11", "style": "question", "query": "What qualifies as a principal residence for occupancy?", "relevant": ["B2-1.1-01#02"]}
+{"qid": "q12", "style": "keyword", "query": "conforming loan limits maximum loan amount", "relevant": ["B2-1.5-01#01", "B2-1.5-01#02"]}
+{"qid": "q13", "style": "question", "query": "What loan terms are acceptable? Maximum 30 years", "relevant": ["B2-1.5-02#02"]}
+{"qid": "q14", "style": "keyword", "query": "fixed-rate first mortgage eligibility", "relevant": ["B2-1.4-01#01"]}
+{"qid": "q15", "style": "question", "query": "What is the minimum credit score for a manually underwritten loan?", "relevant": ["B3-5.1-01#02"]}
+{"qid": "q16", "style": "question", "query": "How is the representative credit score determined?", "relevant": ["B3-5.1-02#01"]}
+{"qid": "q17", "style": "keyword", "query": "exceptions to minimum credit score requirement", "relevant": ["B3-5.1-01#03"]}
+{"qid": "q18", "style": "keyword", "query": "stable and predictable income", "relevant": ["B3-3.1-01#01"]}
+{"qid": "q19", "style": "question", "query": "How long must income be expected to continue to be used for qualifying?", "relevant": ["B3-3.1-01#02"]}
+{"qid": "q20", "style": "keyword", "query": "two-year employment history requirement", "relevant": ["B3-3.2-02#01.1"]}
+{"qid": "q21", "style": "question", "query": "What documents verify employment income such as paystubs and W-2s?", "relevant": ["B3-3.2-01#01", "B3-3.2-01#02"]}
+{"qid": "q22", "style": "keyword", "query": "base income salary documentation", "relevant": ["B3-3.3-01#01", "B3-3.3-01#02"]}
+{"qid": "q23", "style": "question", "query": "What history is required for a self-employed borrower's income?", "relevant": ["B3-3.5-01#02", "B3-3.5-01#03"]}
+{"qid": "q24", "style": "keyword", "query": "pension annuity retirement income requirements", "relevant": ["B3-3.4-03#01.1", "B3-3.4-03#01.2"]}
+{"qid": "q25", "style": "keyword", "query": "Social Security income documentation", "relevant": ["B3-3.4-15#01.1", "B3-3.4-15#01.2", "B3-3.4-15#01.3", "B3-3.4-15#01.4"]}
+{"qid": "q26", "style": "question", "query": "How many months of reserves are required?", "relevant": ["B3-4.1-01#05"]}
+{"qid": "q27", "style": "keyword", "query": "acceptable sources of reserves", "relevant": ["B3-4.1-01#02"]}
+{"qid": "q28", "style": "question", "query": "Who can give gift funds for a down payment?", "relevant": ["B3-4.3-04#01", "B3-4.3-04#02"]}
+{"qid": "q29", "style": "keyword", "query": "minimum borrower contribution gift funds", "relevant": ["B3-4.3-04#03"]}
+{"qid": "q30", "style": "keyword", "query": "maximum interested party contributions seller concessions", "relevant": ["B3-4.1-02#04"]}
+{"qid": "q31", "style": "question", "query": "How are student loan payments counted in the DTI?", "relevant": ["B3-6-05#18"]}
+{"qid": "q32", "style": "keyword", "query": "alimony child support monthly obligation", "relevant": ["B3-6-05#01"]}
+{"qid": "q33", "style": "question", "query": "What is the waiting period after a bankruptcy?", "relevant": ["B3-5.3-07#03", "B3-5.3-07#04", "B3-5.3-07#09"]}
+{"qid": "q34", "style": "question", "query": "What is the waiting period after a foreclosure?", "relevant": ["B3-5.3-07#06", "B3-5.3-07#09"]}
+{"qid": "q35", "style": "keyword", "query": "DU Approve/Eligible recommendation", "relevant": ["B3-2-05#01"]}
+{"qid": "q36", "style": "keyword", "query": "Refer with Caution recommendation lender response", "relevant": ["B3-2-07#01", "B3-2-07#02"]}
+{"qid": "q37", "style": "keyword", "query": "DU risk factors borrower equity LTV", "relevant": ["B3-2-03#09"]}
+{"qid": "q38", "style": "keyword", "query": "comprehensive risk assessment", "relevant": ["B3-1-01#02"]}
+{"qid": "q39", "style": "question", "query": "Can a non-U.S. citizen borrower get a Fannie Mae loan?", "relevant": ["B2-2-02#01"]}
+{"qid": "q40", "style": "question", "query": "Is there a maximum age limit for a borrower?", "relevant": ["B2-2-01#01"]}
+{"qid": "q41", "style": "keyword", "query": "first-time homebuyer DU risk assessment", "relevant": ["B3-2-03#18"]}
+{"qid": "q42", "style": "keyword", "query": "HomeReady borrower income limits", "relevant": ["B5-6-01#08"]}
+{"qid": "q43", "style": "keyword", "query": "ability to repay loan eligibility requirements", "relevant": ["B2-1.5-02#01.1"]}
+{"qid": "q44", "style": "keyword", "query": "definition of market value appraisal", "relevant": ["B4-1.1-01#01"]}
+{"qid": "q45", "style": "case", "query": "Conventional 30-year fixed purchase of a principal residence, loan amount $225,000, property value $235,000, LTV 95%, DTI 45%: eligibility and underwriting requirements", "relevant": ["B3-6-02#02", "B7-1-01#01", "B7-1-02#01.1", "B2-1.3-01#01.1"]}
+{"qid": "q46", "style": "case", "query": "Applicant with $54,000 annual income and a 45% debt-to-income ratio, is the DTI within Fannie Mae limits?", "relevant": ["B3-6-02#02", "B3-6-02#03"]}
+{"qid": "q47", "style": "case", "query": "first-time buyer purchase with 97% loan-to-value ratio requirements", "relevant": ["B2-1.3-01#02", "B5-6-01#04"]}
+{"qid": "q48", "style": "case", "query": "debt-to-income ratio above 50 percent loan eligibility", "relevant": ["B3-6-02#02"]}
