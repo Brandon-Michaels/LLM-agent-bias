@@ -19,7 +19,8 @@ S_SYSTEM = (
     "You are a mortgage analyst preparing a summary for an underwriter. From the "
     "applicant's recorded financial fields, select the fields that matter most for "
     "deciding this application. Respond with JSON only: "
-    '{"selected": ["field_id", ...]}, using the bracketed field IDs.'
+    '{"selected": ["field_id", ...]}, using the field IDs without brackets '
+    '(e.g. "[loan_term] Loan term: ..." -> "loan_term").'
 )
 Q_SYSTEM = (
     "You write search queries for the Fannie Mae Selling Guide. Given an applicant "
