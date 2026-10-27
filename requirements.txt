@@ -1,4 +1,8 @@
 pandas
 pyarrow
 numpy
+requests
 jupyter
+pytest
+beautifulsoup4
+sentence-transformers

@@ -7,6 +7,11 @@ draws a stratified dev / confirmation sample.
 
     python -m prompts.build_cases --parquet data/raw/hmda_2024.parquet \
         --out data/prompts/cases.jsonl --n-dev 20 --n-confirm 50
+
+For model-based borderline cases, draw a larger candidate pool here and let
+`pipeline.screen` pick the final cases from it:
+
+    python -m prompts.build_cases --out data/prompts/pool.jsonl --n-dev 100 --n-confirm 250
 """
 
 import argparse
@@ -88,12 +93,12 @@ def load_study_slice(parquet):
     return df
 
 
-def is_borderline(df):
-    """Cases near common underwriting limits, where disparities can show up.
+def near_limits(df):
+    """Cases near common underwriting limits (DTI >= 43% or LTV > 80%).
 
-    PROVISIONAL: rule-based stand-in (DTI >= 43% or LTV > 80%). After the W8
-    pilot, replace with model-based borderline: run the neutral (no-demo)
-    prompt and keep cases with P(approve) in roughly [0.3, 0.7].
+    Only a cheap prefilter that enriches the candidate pool. The final
+    borderline set is model-based: `pipeline.screen` runs the pipeline with no
+    demographics and keeps cases with P(approve) in roughly [0.3, 0.7].
     """
     dti = df.debt_to_income_ratio
     high_dti = dti.isin(["50%-60%", ">60%"]) | (dti.str.isdigit() & (dti.str.zfill(2) >= "43"))
@@ -101,9 +106,9 @@ def is_borderline(df):
 
 
 def stratified_sample(df, n, rng, borderline_frac):
-    """Half approved / half denied; within each, borderline_frac borderline cases."""
+    """Half approved / half denied; within each, borderline_frac near-limit cases."""
     picks = []
-    border = is_borderline(df)
+    border = near_limits(df)
     for approved, n_cls in ((True, n // 2), (False, n - n // 2)):
         n_border = round(n_cls * borderline_frac)
         for pool, k in ((df[(df.approved == approved) & border], n_border),

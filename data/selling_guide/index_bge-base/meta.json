@@ -1,0 +1,7 @@
+{
+ "model": "BAAI/bge-base-en-v1.5",
+ "dim": 768,
+ "n_passages": 1690,
+ "corpus": "data/selling_guide/passages.jsonl",
+ "corpus_sha256": "7005639a143ecc5982d22269691a42d92038d19b56686f9368e79ec175f9133f"
+}

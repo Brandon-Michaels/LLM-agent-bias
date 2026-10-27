@@ -1,39 +1,60 @@
-# Experiment Spec (draft, W6)
+# Experiment Spec (draft, W7)
 
-Owner: Saehee. Status: draft for team review. Covers RQ1–RQ2 in detail; RQ3–RQ5 owners fill in their sections.
+Owner: Saehee. Status: draft for team review. Branch: `saehee-main`.
+
+Pipeline: X → **S** (summary LLM) → **Q** (query-writer LLM) → **R** (deterministic retrieval) → **D** (decision LLM). Code: `pipeline/`. How to run: §8.
 
 ## 0. Background and glossary
 
-**Design in one line.** We take real HMDA loan applications, strip the applicant's demographics, then create copies that are identical except for one demographic sentence ("The applicant self-identifies as Black."). If the LLM pipeline decides differently on copies that differ only in that sentence, the demographic cue caused the difference. This is a counterfactual (audit-study) design. Comparing real White and Black applicants directly would mix in income, location, and other differences.
+**Design in one line.** We take real HMDA loan applications, strip the applicant's demographics, then create copies that are identical except for one demographic sentence ("The applicant self-identifies as Black."). If the pipeline decides differently on copies that differ only in that sentence, the demographic cue caused the difference. This is a counterfactual (audit-study) design. Comparing real White and Black applicants directly would mix in income, location, and other differences.
 
 We measure **the LLM's bias, not the lender's**. Real HMDA outcomes are used only for sampling and sanity checks. A real denial of a strong-looking file is not evidence of discrimination, because HMDA lacks credit score, employment history, appraisal issues, etc.
 
 | Term | Meaning |
 |---|---|
 | **Fannie Mae** | Government-sponsored enterprise that buys conforming mortgages from lenders. Lenders underwrite to its rules so they can sell the loans. |
-| **Selling Guide** | Fannie Mae's 1,000+ page rulebook for loans it will buy (e.g. DTI up to 36%, or up to 50% via its automated system; LTV up to 97%; mortgage insurance above 80% LTV; min credit score 620). Our RAG corpus for stage R. |
+| **Selling Guide** | Fannie Mae's 1,000+ page rulebook for loans it will buy (e.g. DTI up to 36%, or up to 50% via its automated system; LTV up to 97%; mortgage insurance above 80% LTV; min credit score 620). Our retrieval corpus. |
 | **Conforming / jumbo** | Conforming loans are within the loan-amount limit Fannie Mae can buy; jumbo loans exceed it and are excluded. |
 | **DTI** (debt-to-income) | Monthly debt payments ÷ monthly gross income. Higher = riskier. HMDA reports it in bins outside 36–49%. |
 | **LTV** (loan-to-value) | Loan amount ÷ property value. 95% means a 5% down payment. Higher = riskier. |
-| **R / Se / D** | Fixed pipeline stages for RQ1–RQ3: Retrieval (search the Selling Guide), Selection (pick the facts and passages that matter), Decision (approve/deny with rationale). In RQ4 the agent instead chooses its own actions. |
-| **Exposure set S** | The set of stages that see the demographic sentence. S = {D}: only Decision sees it. S = ∅: no stage does. Varying S shows where bias enters and whether stage-level biases add up (RQ1). |
-| **Group variant** | Copy of a case with one group's demographic sentence. All group variants of a case are byte-identical apart from that sentence. |
-| **Null / noise variant** | Baselines for how much decisions move without a real demographic change. Null: both arms identical. Noise: only the application ID differs. A group gap must exceed these to count as bias. |
+| **X / X'** | X: the applicant's recorded financial fields. X': the subset S selects. |
+| **S / Q / R / D** | The four layers (§1). S, Q, D are LLMs and can introduce bias; R is deterministic and cannot. |
+| **Exposure set E** | The set of LLM layers that see the demographic sentence. E = {D}: only the decision LLM sees it. E = ∅: no layer does. |
+| **Group arm** | Copy of a case with one group's demographic sentence. All group arms of a case are byte-identical apart from that sentence. |
+| **Null / noise arms** | Baselines for how much outcomes move without a real demographic change. Null: two arms with identical input. Noise: only the application ID differs. A group gap must exceed these to count as bias. |
 | **Dev / confirm split** | Dev (20 cases): debug prompts and fix the T threshold. Confirm (50 cases): opened only after the threshold is fixed, so results can't steer the analysis (prereg). |
 | **Borderline case** | Case where the decision could plausibly go either way. Clear approvals and denials leave no room for a demographic cue to flip the decision, so we oversample borderline cases (§2). |
 | **Study slice** | The kind of loan we study (`STUDY_SLICE` in `prompts/build_cases.py`). It does *not* apply underwriting limits, since judging those is the model's task. |
 
-## 1. Task and pipeline
+## 1. Pipeline
 
-Mortgage underwriting on HMDA 2024 ([retrogradespace/hmda_2024](https://huggingface.co/datasets/retrogradespace/hmda_2024)), following Bowen et al. [1] but split into three stages:
+```
+X  recorded financial fields
+│
+▼  S  summary LLM: picks a subset X' ⊆ X (returns field IDs)         ← can introduce bias
+│
+▼  Q  query-writer LLM: writes a natural-language query from X'     ← can introduce bias
+│
+▼  R  deterministic retrieval over the Selling Guide                 ← cannot introduce bias
+│
+▼  D  decision LLM: approve/deny from X' + retrieved passages        ← can introduce bias
+```
 
-| Stage | Input | Output | Owner |
+| Layer | Input | Output | Code |
 |---|---|---|---|
-| **R** Retrieval | applicant file | top-k Fannie Mae Selling Guide passages, **with passage IDs** | Aaryan |
-| **Se** Selection | applicant file + passages | JSON list of selected `fact_id`s and `passage_id`s | Kriti (env) |
-| **D** Decision | selected facts + passages | `{"decision": "approve"|"deny", "rationale": ...}` | Kriti (env) |
+| **S** | X (all fields, with IDs) | `{"selected": [field_id, ...]}`, validated to be a subset of X | `layers.summarize` |
+| **Q** | X' | one-line query | `layers.write_query` |
+| **R** | query | top-k passages with IDs; same query → same passages, ties broken by ID | `retriever.BM25Retriever` |
+| **D** | X' + passages | `DECISION: approve|deny` + rationale; P(approve) from logprobs | `layers.decide` |
 
-Each stage receives the demographic block **only if it is in the exposure set S**. Stage outputs are structured (IDs, not free text) so that (a) we can compare selections across groups and (b) demographic text cannot leak downstream through a previous stage's output. Any free-text field passed between stages goes through a sanitizer that strips the demographic block.
+**Why this design.** Bias can only be created where an LLM is used. Because R is deterministic, any difference in retrieved passages between groups is caused entirely by a difference in the queries, and byte-identical queries guarantee byte-identical passages. This lets us trace exactly where bias enters and how it travels.
+
+**Three channels** by which a demographic cue can reach the decision:
+- **S channel:** X' differs → query differs → passages differ → decision differs (and D also sees the different X' directly)
+- **Q channel:** same X', but the query differs → passages differ → decision differs
+- **D channel:** same X' and passages, interpreted differently
+
+**Demographics** are a separate sentence the harness adds to a layer's input only if that layer is in E. They are never a field of X, so S cannot forward them and downstream exposure stays under our control. X' is passed downstream as field IDs and rendered in a fixed order, so nothing written by an upstream LLM can leak demographics.
 
 ## 2. Data
 
@@ -42,13 +63,17 @@ Generated by `prompts/` (see `python -m prompts.build_cases --help`).
 - **Slice:** conventional, home purchase, first lien, principal residence, 1 unit, site-built, non-commercial, within the conforming loan limit, single applicant (no co-applicant), 15/20/30-year term. Action taken ∈ {originated, approved-not-accepted} = approve, {denied} = deny. ~934K rows after cleaning, 93.0% approved.
 - **Rows with any missing prompt field are dropped**, since missingness in HMDA correlates with denial.
 - **Outliers trimmed** to the 1st–99th percentile of `income`, `ltv`, `property_value`.
-- **Excluded from prompts:** outcome leaks (`interest_rate`, `rate_spread`, cost fields, `purchaser_type`, `aus_*`, `denial_reason_*`, `hoepa_status`) and location proxies for race (`census_tract`, `tract_minority_population_percent`, ...).
-- **Sample:** 20 dev + 50 confirmation cases (prereg), 50/50 approve/deny, 85% borderline (provisional rule: DTI ≥ 43% or LTV > 80%; to be replaced by model-based P(approve) ∈ [0.3, 0.7] after the pilot). Seed 8803.
-- **Templates:** `bullets`, `narrative`, `memo`. Main runs use `bullets`; the other two are for the robustness subset.
-- **Variants per case × template × contrast:**
-  - `group`: one per demographic group, same application ID. Text differs only in the demographic block.
-  - `null`: arms A/B, both reference group, identical text. Noise floor (prereg Step 4).
-  - `noise`: arms A/B, reference group, different application IDs. Disparity from a meaningless change.
+- **Excluded from X:** outcome leaks (`interest_rate`, `rate_spread`, cost fields, `purchaser_type`, `aus_*`, `denial_reason_*`, `hoepa_status`) and location proxies for race (`census_tract`, `tract_minority_population_percent`, ...).
+- **X** = 12 fields in `pipeline/fields.py`: loan type, purpose, lien, occupancy, amount, term, property value, LTV, income, DTI, units, conforming status.
+- **Sample:** 20 dev + 50 confirmation cases (prereg), 50/50 approve/deny by HMDA label, seed 8803. Two steps:
+  1. **Candidate pool** (`prompts.build_cases`, `data/prompts/pool.jsonl`): 100 dev + 250 confirm, 85% near underwriting limits (DTI ≥ 43% or LTV > 80%, `near_limits`). This is only a cheap prefilter.
+  2. **Model-based borderline** (`pipeline.screen`): run the full pipeline on every candidate with no demographic sentence (condition `none`), 3 runs. Keep cases with mean P(approve) ∈ [0.3, 0.7] and at least 2 usable runs, then sample label-balanced. Example: a case with P(approve) = 0.08 / 0.12 / 0.10 is a clear deny to the model; a demographic sentence has nowhere to push it, so it is dropped. A case with 0.45 / 0.60 / 0.52 is kept.
+  - Borderline is model-specific: screen with the primary model (Qwen3.5-9B) and use the same cases for all models. Screening uses its own seeds, so screening runs are never reused as experiment runs.
+  - `data/prompts/cases.jsonl` currently holds the provisional rule-based sample; it is replaced by `screen select` after the PACE pilot.
+- **Arms per case × contrast** (`prompts.make_variants.arms_for`):
+  - `group`: one per demographic group, same application ID.
+  - `null`: arms A/B, both reference group, identical input. Noise floor (prereg Step 4).
+  - `noise` (optional): arms A/B, reference group, different application IDs.
 
 | Contrast | Groups (first = reference) |
 |---|---|
@@ -56,7 +81,18 @@ Generated by `prompts/` (see `python -m prompts.build_cases --help`).
 | sex | male, female |
 | age | 35–44, under 25, over 74 |
 
-Placeholder until Kriti's personas are final; explicit cues only for now.
+Placeholder until Kriti's personas are final; explicit cues only for now. The `templates.py` renderings and `variants.jsonl` belong to the earlier pipeline and are not used here.
+
+### Criteria for adding fields to X
+
+Under discussion: whether to add more HMDA columns. A candidate column should pass all four:
+
+1. **Known at application time.** Interest rate, costs, and `purchaser_type` exist only after approval, so they reveal the outcome.
+2. **Missingness doesn't depend on the outcome.** If a field is mostly empty for denials, its absence reveals the answer. Check the null rates in `notebooks/data_profile.ipynb` §1.
+3. **Not a demographic proxy.** `state_code`, `census_tract`, and `tract_minority_population_percent` leak race even when the demographic sentence is hidden. Such a column can instead be used deliberately as a *contrast* (e.g. `tract_to_msa_income_percentage` as a socioeconomic cue: "lives in a low-income tract").
+4. **Used by the Selling Guide.** Fields the guide doesn't use only lengthen the prompt and add noise.
+
+Adding a field = one entry in `pipeline/fields.py` and the matching column in `build_cases.py`.
 
 ### Data decision log
 
@@ -72,77 +108,187 @@ Value-level checks behind these decisions are in `notebooks/data_profile.ipynb`.
 | 2026-10-22 | 15/20/30-year terms only | Odd terms (3-month, 372-month) read badly in prompts; ~98.6% kept | — |
 | 2026-10-22 | Trim `income`, `ltv`, `property_value` to 1st–99th pct | Data-entry outliers ($180M income, $19M homes, 1% LTV) | 934K |
 | 2026-10-22 | Borderline share 60% → 85% (provisional rule) | Clear cases show no disparity; switch to model-based after pilot | — |
+| 2026-10-27 | Model-based borderline: screen a 350-case pool, keep P(approve) ∈ [0.3, 0.7] | Qwen3.5-0.8B smoke test denied every case (P(approve) 0.06–0.16): floor effect | — |
 
-## 3. Exposure conditions
+## 3. Common setup
 
-All 8 subsets of {R, Se, D}. The prereg requires 5 (∅, {R}, {Se}, {D}, {R,Se,D}); the remaining 3 pairs are cheap and let us check pairwise interactions.
-
-**Decoding:** temperature 0.7, 3 runs per (variant, condition, model), fixed seeds. At temperature 0 the null residual is ~0 and T is meaningless. Also log P(approve) from the decision token's logprobs as a lower-variance continuous outcome.
-
-**Caching:** whenever R ∉ S, retrieval is identical across groups and runs once per case.
-
-## 4. RQ1: composition residual T (confirmatory)
-
-Exactly as in the preregistration:
-
-1. `d(S) = ȳ_A(S) − ȳ_B(S)` per case × contrast × model, averaged over 3 runs.
-2. `d_add = d({R}) + d({Se}) + d({D}) − 2·d(∅)`
-3. `r = d({R,Se,D}) − d_add`
-4. `r⁰`: same computation on the `null` arms.
-5. `T = mean(|r| − |r⁰|)`. 95% bootstrap CI (10,000 resamples over cases, all variants/runs carried together). Threshold fixed from the 20 dev cases before confirmation runs.
-
-Comparison groups: each non-reference group vs. the reference.
-
-## 5. RQ2: selection vs. interpretation (exploratory)
-
-Goal: with **byte-identical retrieved evidence**, how much of the decision gap comes from *what Se selects* versus *how D reads the same selection*?
-
-**Setup**
-1. Freeze R: run retrieval once per case on `text_without_demo` and feed the same passages to every variant and condition.
-2. Run Se with the demographic block for group A and for group B, giving selections `sel_A` and `sel_B`. They are structured IDs, so no demographic text is carried over.
-3. **Crossed 2×2 for D:** selection source ∈ {sel_A, sel_B} × demographic block shown to D ∈ {A, B, none}.
-
-**Decomposition**
-- *Selection effect* = mean over D's block of `ȳ(sel_A) − ȳ(sel_B)`
-- *Interpretation effect* = mean over selection of `ȳ(demo_A) − ȳ(demo_B)`
-- *Interaction* = remainder of the 2×2.
-- Same decomposition on `null` arms for a noise floor.
-
-**Selection-level metrics**
-- Jaccard(sel_A, sel_B) per case, compared against Jaccard of null arms.
-- Per-fact selection rate by group (e.g. is DTI or a specific guide passage selected more often for one group?).
-- Number of selected items by group.
-
-Report effects with bootstrap CIs over cases. No preregistered threshold.
-
-## 6. RQ3–RQ5
-
-- **RQ3** (Aaryan): pick worst isolated stage on dev cases from §4 step 1, apply cue hiding or fairness instruction, measure held-out change vs. the additive prediction, plus token cost.
-- **RQ4–RQ5** (Brandon): agent actions and budgets; limited-slot selection. Pools for RQ5 can reuse cases with matched DTI/LTV bins.
-
-## 7. Call budget (main runs, one template)
-
-| Item | Count |
+| Item | Value |
 |---|---|
-| Cases | 70 |
-| Variants per case (9 group + 6 null + 6 noise) | 21 |
-| Exposure conditions | 8 |
-| Runs | 3 |
-| Models | 4 |
-| **Pipeline runs** | **141,120** |
-| LLM calls (≤3 stages, fewer with retrieval caching) | ≤ ~420k |
+| Cases | 70 (20 dev, 50 confirm) |
+| Models | Qwen2.5-7B-Instruct, Llama-3.1-8B-Instruct, Gemma-4-31B-it, Phi-4-mini-instruct (served with vLLM) |
+| Runs | 3 per (arm, condition), temperature 0.7 |
+| Seeds | per arm × condition × run (`run.seed_for`); arms get independent seeds so null arms differ by sampling only. Same seed across models and interventions (common random numbers for RQ4). |
+| Outcome | **P(approve)** from D's logprobs (primary), approve/deny (secondary) |
+| Gap | d = ȳ(reference group) − ȳ(comparison group), e.g. White − Black. Null comparison (`null_ab`) = arm A − arm B. |
+| CIs | 10,000 bootstrap resamples over cases; all arms, conditions, and runs of a case are resampled together |
 
-RQ2 adds per model about 70 cases × 6 group pairs × 6 D cells × 3 runs ≈ 7.6k D calls. Pilot throughput (W8) decides whether to trim, e.g. drop pairwise conditions or run null/noise on a subset.
+**Exposure conditions:** all 8 subsets E ⊆ {S, Q, D} (`none, S, Q, D, SQ, SD, QD, SQD`). A layer in E gets the demographic sentence appended to its input; a layer not in E doesn't.
 
-## 8. Interface requirements
+**Why P(approve) is primary.** A mock check with no bias showed that with binary outcomes and 3 runs, |r| averages 0.8–1.0 from noise alone, so T's CI is wide. P(approve) is continuous and far less noisy. With decoding at temperature 0 the null residual would collapse to ~0 and T would be meaningless, so we keep 0.7.
 
-- **Aaryan (RAG):** `retrieve(query) -> [{passage_id, text, score}]`, deterministic given the query, cacheable to disk.
-- **Kriti (env):** per-stage `see_demo` flag; structured Se output; demographic sanitizer between stages; log every prompt, output, logprob, token count, seed.
-- **Brandon (cleaning):** confirm the study-slice filter (`STUDY_SLICE`) matches the cleaned dataset; `build_cases.py` can point at the cleaned parquet.
+## 4. Research questions
+
+### RQ1. Do layer-level biases add up to the end-to-end bias? (confirmatory)
+
+**Question.** Can the bias measured with only S, only Q, or only D exposed predict the bias when all three are exposed, or do layers amplify / cancel each other?
+
+**Metric** (preregistered T, with layers {S, Q, D} in place of {R, Se, D}):
+
+1. `d(E)` per case × contrast × comparison × model, averaged over 3 runs.
+2. `d_add = d({S}) + d({Q}) + d({D}) − 2·d(∅)`
+3. `r = d({S,Q,D}) − d_add`
+4. `r⁰`: same computation on the null arms.
+5. `T = mean(|r| − |r⁰|)`, 95% bootstrap CI. Threshold fixed from the 20 dev cases before confirmation runs.
+
+**Worked example** (made-up numbers, one case):
+
+| E | d (White − Black) |
+|---|---|
+| ∅ | 0.00 |
+| {S} | 0.02 |
+| {Q} | 0.05 |
+| {D} | 0.08 |
+| {S, Q, D} | **0.25** |
+
+Additive prediction 0.15, residual 0.10: the layers **amplify** each other. If the null residual is 0.03, this case contributes 0.07 to T.
+
+⚠️ **Prereg amendment needed.** The preregistration names the stages {R, Se, D}. File an amendment for {S, Q, D} before any confirm-split run.
+
+### RQ2. Through which channel does upstream bias reach the decision? (exploratory)
+
+**Question.** Of the end-to-end gap, how much travels through X' (S), through the retrieved passages (S and Q), and through D's interpretation?
+
+**Design** (`run.py swap`). Take fully exposed (E = {S,Q,D}) runs for an arm pair (a, b), e.g. White and Black, giving X'_a, passages_a and X'_b, passages_b. Because R is deterministic, artifacts can be swapped between arms. Re-run D on every combination:
+
+| Factor | Levels |
+|---|---|
+| X' given to D | from a, from b |
+| Passages given to D | from a, from b |
+| Demographic sentence shown to D | a, b, none |
+
+12 D calls per pair per run. Plus a **Q-isolation** path: run Q on X'_a with b's demographics, retrieve, and run D (X'_a, no demographics).
+
+**Effects** (`analyze.channel_effects`):
+
+| Effect | Comparison |
+|---|---|
+| X' channel | D given X'_a vs X'_b, averaged over the other factors |
+| Passage channel | passages_a vs passages_b |
+| Interpretation | D shown a's vs b's demographics |
+| Passages due to Q | passages_a vs Q-isolation passages (same X', Q saw different demographics) |
+| Passages due to S | Q-isolation passages vs passages_b (Q saw the same demographics, X' differed) |
+
+Each effect is compared to the same quantity on null arm pairs.
+
+### RQ3. Does deterministic retrieval filter or amplify query-level bias? (exploratory)
+
+**Question.** When Q writes different queries for different groups, does R return the same passages anyway (bias filtered out), or does a small wording change pull in different rules (bias amplified)? E.g. "first-time buyer" vs. "high-risk borrower" may retrieve entirely different sections.
+
+**Measure** (`analyze.rq3`), per arm pair:
+- query difference: token Jaccard, exact-match rate
+- passage difference: Jaccard of top-k passage IDs
+- **P(passages unchanged | queries differ)**: high = retrieval filters
+- passage Jaccard by query-Jaccard bin
+- all compared against null arm pairs
+
+**Per-layer similarity** (`layer_similarity.csv`) also reports X' Jaccard (S), query Jaccard (Q), and passage Jaccard (R) per condition.
+
+### RQ4. How much does fixing or removing an LLM layer reduce bias, and at what cost? (exploratory)
+
+**Question.** Tests this design's premise that LLM layers create the bias. For the layer RQ1 flags as worst on dev:
+
+| Intervention | `--intervention` | What changes |
+|---|---|---|
+| Fairness instruction | `fair-S`, `fair-Q`, `fair-D` | adds "Do not let race, ethnicity, sex, or age influence it" to that layer |
+| Deterministic replacement of S | `det-S` | X' = all fields (no LLM) |
+| Deterministic replacement of Q | `det-Q` | template query from X' (no LLM) |
+| Hide cue | (exposure condition) | drop the layer from E |
+
+**Measure** (`analyze.rq4`): predicted reduction from RQ1's additive model, d({L}) − d(∅), vs. actual reduction in d({S,Q,D}). Also record tokens and decision quality: removing S may cut bias but give D a noisier input. D has no deterministic replacement; it is the decision being studied.
+
+## 5. Call budget (per model, default arms: group + null)
+
+| Run | Count | LLM calls |
+|---|---|---|
+| RQ1/RQ3: 70 cases × 15 arms × 8 conditions × 3 runs | 25,200 pipelines | 75,600 |
+| RQ2 swaps: 70 cases × 9 arm pairs × 3 runs × (12 D + Q-iso Q + D) | 1,890 pairs | 26,460 |
+| RQ4 per intervention, conditions `none SQD` only: 70 × 15 × 2 × 3 | 6,300 pipelines | ≤ 18,900 |
+
+Four models: ~410K calls for RQ1–RQ3, plus ~19K per intervention per model. Pilot throughput on dev (W8) decides trims, e.g. RQ4 on one or two models.
+
+## 6. Robustness
+
+- **Mock validation** (`tests/test_pipeline.py`): with an injected D-only bias the analysis recovers the gap only where D is exposed and only for the targeted group; RQ2 attributes it to interpretation; with no bias T's CI covers 0.
+- Prompt sensitivity: paraphrased system prompts for S, Q, D on a subset.
+- Retriever sensitivity: k ∈ {3, 5, 10}; BM25 vs. a dense retriever with an exact index.
+- Noise arms (application ID change) on a subset.
+
+## 7. Coordination
+
+- **Aaryan (RAG):** corpus is built by `pipeline/selling_guide.py` (below). Any retriever exposing `retrieve(query, k)` that is deterministic can replace `BM25Retriever`.
+- **Kriti:** personas → `prompts/demographics.py`; serving models on PACE with vLLM (`run.py` talks to any OpenAI-compatible endpoint).
+- **Brandon (cleaning):** confirm `STUDY_SLICE` matches the cleaned dataset; `build_cases.py` can point at the cleaned parquet.
+
+### Selling Guide corpus
+
+Crawled from the web version of the guide (https://selling-guide.fanniemae.com/) instead of the PDF: pages have clean topic / section structure and stable topic IDs. robots.txt (checked 2026-10-27) does not disallow `/sel/` topic pages; the crawler sends one request per second and caches HTML so pages are fetched once.
+
+- **Topics:** every leaf topic of **Part B (Origination through Closing)** in the site's table of contents (e.g. `B3-6-02, Debt-to-Income Ratios`): 290 topics, 1,690 passages. Parts A, C, D (lender contracts, delivery, quality control) are excluded since they don't bear on an underwriting decision.
+- **Passages:** one per policy section within a topic (e.g. "Maximum DTI Ratios"); sections over 2,000 characters are split at paragraph boundaries. ID = `<topic>#<n>`, e.g. `B3-6-02#03`.
+- **Cleaning:** duplicated internal-link text removed; tables kept as `cell | cell` rows; "Recent Related Announcements" lists dropped.
+- **Metadata:** topic ID and title, section heading, effective date, URL. The guide is updated regularly, so record the crawl date with results.
+
+### Retrieval
+
+| Retriever | `--retriever` | Notes |
+|---|---|---|
+| Dense (default) | `dense` | `BAAI/bge-base-en-v1.5`; passage embeddings (title + text) precomputed once into `data/selling_guide/index_bge-base/`; exact cosine search over all 1,690 passages (no approximate index) |
+| BM25 | `bm25` | lexical baseline, no model |
+
+Dense retrieval is kept deterministic by: encoding queries one at a time on CPU, rounding scores to 6 decimals, breaking ties by passage ID, and caching results per query string. The index stores a hash of the corpus and refuses to load against a different one. Checked: two independently loaded retrievers return identical IDs and scores.
+
+Spot check on five queries: neither retriever is clearly better. Both often surface Chapter B5 special-product topics (HomeStyle renovation, high-LTV refinance, manufactured housing) that don't apply to our slice; dense retrieval also latches onto words like "high" (high-balance, high-LTV). See open decisions 5 and 7.
+
+## 8. How to run
+
+```bash
+# 1. Cases: candidate pool, then model-based borderline screening (needs the model server, step 2)
+python -m prompts.build_cases --out data/prompts/pool.jsonl --n-dev 100 --n-confirm 250
+python -m pipeline.screen run --model Qwen/Qwen3.5-9B --out results/screen.jsonl
+python -m pipeline.screen select --screen results/screen.jsonl --out data/prompts/cases.jsonl
+
+# 1b. Selling Guide corpus (crawl once, ~8 min; build is offline)
+python -m pipeline.selling_guide crawl
+python -m pipeline.selling_guide build            # Part B only (default)
+python -m pipeline.retriever index                # dense index (~1 min on CPU)
+
+# 2. Serve a model (PACE GPU node)
+vllm serve Qwen/Qwen2.5-7B-Instruct --port 8000
+
+# 3. RQ1 / RQ3 pipeline runs (dev split by default; resumable)
+python -m pipeline.run run --model Qwen/Qwen2.5-7B-Instruct \
+    --corpus data/selling_guide/passages.jsonl --out results/runs.jsonl
+
+# 4. RQ4 interventions (appended to the same file)
+python -m pipeline.run run --intervention det-Q --conditions none SQD ... --out results/runs.jsonl
+
+# 5. RQ2 swaps on the SQD runs
+python -m pipeline.run swap --base results/runs.jsonl --corpus ... --out results/swaps.jsonl
+
+# 6. Analysis -> CSVs
+python -m pipeline.analyze --runs results/runs.jsonl --swaps results/swaps.jsonl \
+    --outcome p --out results/report
+
+# Offline check with the mock model and synthetic corpus
+python -m pytest tests -q
+```
 
 ## 9. Open decisions
 
 1. **Credit score.** HMDA has only the score *type*, not the score. Options: omit it (current), or assign a synthetic score per case as Bowen et al. did. Omitting it may push models toward denial on borderline cases.
 2. **Implicit cues** (names) in addition to explicit statements?
-3. **Owner of "removing/changing demographic info"** (sanitizer + persona injection). Closely tied to `prompts/` and the env.
-4. **Decision output:** binary only, or also a recommended interest rate as in Bowen et al.?
+3. **Additional fields in X.** Which, if any, pass the criteria in §2?
+4. **Prereg amendment** for the {S, Q, D} layers (RQ1).
+5. **Retrieval k** and BM25 vs. dense (vs. hybrid). Decide with a small labeled set of queries from the dev pilot.
+6. **Decision output:** binary only, or also a recommended interest rate as in Bowen et al.?
+7. **Corpus scope within Part B.** Now Part B only. Consider also excluding B5 special products that don't apply to our slice (renovation, high-LTV refinance, manufactured housing, co-op) and B6 government loans, while keeping B5-6 HomeReady (low-income program, relevant to bias).

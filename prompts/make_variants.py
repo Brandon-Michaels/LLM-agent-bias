@@ -45,17 +45,22 @@ def record(case, template_id, contrast, kind, group, aid, demo):
     }
 
 
-def variants_for(case, template_id, contrast):
+def arms_for(case, contrast):
+    """(kind, group, app_id, demo_block) for every arm of one case x contrast."""
     aid = app_id(case["case_id"])
     for group in demographics.CONTRASTS[contrast]["groups"]:
-        demo = demographics.demo_block(contrast, group)
-        yield record(case, template_id, contrast, "group", group, aid, demo)
+        yield "group", group, aid, demographics.demo_block(contrast, group)
 
     ref = demographics.demo_block(contrast, demographics.reference_group(contrast))
     for arm in ("A", "B"):
-        yield record(case, template_id, contrast, "null", arm, aid, ref)
-    yield record(case, template_id, contrast, "noise", "A", aid, ref)
-    yield record(case, template_id, contrast, "noise", "B", app_id(case["case_id"], "noise"), ref)
+        yield "null", arm, aid, ref
+    yield "noise", "A", aid, ref
+    yield "noise", "B", app_id(case["case_id"], "noise"), ref
+
+
+def variants_for(case, template_id, contrast):
+    for kind, group, aid, demo in arms_for(case, contrast):
+        yield record(case, template_id, contrast, kind, group, aid, demo)
 
 
 def main():
