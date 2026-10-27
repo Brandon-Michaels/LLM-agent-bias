@@ -1,9 +1,10 @@
 #!/bin/bash
-# Serve the model with vLLM on one PACE-ICE GPU, then run `pipeline.screen run`.
-# Extra args go to pipeline.screen run, e.g.
-#   sbatch scripts/pace_screen.sbatch --limit 10 --out results/screen_pilot.jsonl
-#   sbatch scripts/pace_screen.sbatch --out results/screen.jsonl
-#SBATCH -J screen
+# Serve the model with vLLM on one PACE-ICE GPU, then run a pipeline command
+# against it. Args are a `python -m` module and its args, e.g.
+#   sbatch scripts/pace_vllm.sbatch pipeline.screen run --out results/screen.jsonl
+#   sbatch -J run -t 8:00:00 scripts/pace_vllm.sbatch pipeline.run run --out results/runs.jsonl
+# MODEL=... picks another model (default Qwen/Qwen3.5-9B).
+#SBATCH -J vllm
 #SBATCH -A coc
 #SBATCH -p ice-gpu
 #SBATCH -G h100:1
@@ -30,4 +31,5 @@ until curl -sf "localhost:$PORT/v1/models" > /dev/null; do
 done
 echo "vllm ready: $MODEL"
 
-python -m pipeline.screen run --model "$MODEL" --base-url "http://localhost:$PORT/v1" "$@"
+module=$1; shift
+python -m "$module" "$@" --model "$MODEL" --base-url "http://localhost:$PORT/v1"
