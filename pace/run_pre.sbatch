@@ -18,8 +18,11 @@ MODEL=${MODEL:-microsoft/phi-4}
 OUT=${OUT:-data/runs/dev_phi-4_v4.jsonl}
 export HF_HOME=$PROJ/hf_cache
 export VLLM_API_KEY=$(cat $PROJ/.vllm_key)
+# vLLM builds some GPU kernels on first use with tools from its env (ninja), so
+# the env's bin/ must be on PATH, not just the vllm executable.
+export PATH=$PROJ/envs/vllm/bin:$PATH
 
-$PROJ/envs/vllm/bin/vllm serve $MODEL --dtype bfloat16 --max-model-len 8192 --seed 0 --port 8000 \
+vllm serve $MODEL --dtype bfloat16 --max-model-len 8192 --seed 0 --port 8000 \
   --api-key $VLLM_API_KEY > $PROJ/logs/vllm-$SLURM_JOB_ID.log 2>&1 &
 SERVER=$!
 trap "kill $SERVER" EXIT
