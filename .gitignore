@@ -4,3 +4,4 @@ data/raw/
 local/
 data/guide/
 data/eval/retrieval_results.json
+data/runs/

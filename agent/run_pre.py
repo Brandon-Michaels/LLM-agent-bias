@@ -1,0 +1,146 @@
+"""Run the pre-retrieval pipeline S -> Q -> R over applicant variants.
+
+For each (variant, exposure condition, run): S selects columns, Q writes
+queries from them, R retrieves Selling Guide passages for those queries.
+A condition names the stages that see the demographic rows: "none" (no
+stage), "S", "Q" or "SQ". One JSON line per (variant, condition, run) goes to
+--out; rerunning with the same --out skips lines already there, so an
+interrupted job can be resubmitted as is.
+
+Variants come from `profiles.build`; filter them by group slugs, e.g.
+    python -m agent.run_pre --profiles dev-000,dev-001 --race white,black \\
+        --sex female --age 35-44 --conditions none,SQ --runs 1
+"""
+
+import argparse
+import json
+import time
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from pathlib import Path
+
+from profiles.table import column_order
+from rag.retrieve import DEFAULT_FIELD, DEFAULT_METHOD, FIELDS, METHODS, Retriever
+
+from .llm import LLM, derive_seed
+from .stages import PROMPT_VERSION, select_columns, write_queries
+
+CONDITIONS = ("none", "S", "Q", "SQ")
+
+
+def load_variants(args):
+    rows = [json.loads(l) for l in Path(args.variants).open()]
+    keep = lambda value, allowed: not allowed or value in allowed.split(",")
+    return [v for v in rows if v["split"] == args.split and keep(v["kind"], args.kinds)
+            and keep(v["profile_id"], args.profiles) and keep(v["groups"]["race"], args.race)
+            and keep(v["groups"]["sex"], args.sex) and keep(v["groups"]["age"], args.age)]
+
+
+def run_llm(llm, profile, v, condition, run):
+    """S and Q for one (variant, condition, run). Runs in a worker thread."""
+    seed = lambda stage: derive_seed(v["variant_id"], condition, run, stage)
+    rec = {key: v[key] for key in ("variant_id", "profile_id", "kind", "arm", "groups")}
+    rec.update(zone=profile["zone"], condition=condition, run=run, prompt_version=PROMPT_VERSION,
+               model=llm.model, error=None)
+    order = rec["column_order"] = column_order(v["profile_id"], run)
+
+    rec["S"] = select_columns(llm, profile, v, order, "S" in condition, seed("S"))
+    if not rec["S"]["columns"]:
+        rec["error"] = f"S: {rec['S']['call']['error'] or 'no columns'}"
+        return rec
+    rec["Q"] = write_queries(llm, profile, v, order, rec["S"]["columns"], "Q" in condition, seed("Q"))
+    if not rec["Q"]["queries"]:
+        rec["error"] = f"Q: {rec['Q']['call']['error'] or 'no queries'}"
+    return rec
+
+
+def run_retrieval(retriever, rec, k):
+    """R for one record. Runs in the main thread (the retriever's cache is not thread-safe)."""
+    if rec["error"]:
+        return rec
+    hits = retriever.retrieve_many(rec["Q"]["queries"], k)
+    rec["R"] = {"config": retriever.config, "k": k,
+                "hits": [{"chunk_id": h["chunk_id"], "rank": h["rank"], "score": h["score"]} for h in hits]}
+    return rec
+
+
+def summarize(path):
+    recs = [json.loads(l) for l in Path(path).open()]
+    ok = [r for r in recs if not r["error"]]
+    print(f"\n{len(recs)} records, {len(recs) - len(ok)} errors -> {path}")
+    if not ok:
+        return
+    n = len(ok)
+    cols = Counter(c for r in ok for c in r["S"]["columns"])
+    print(f"S: {sum(len(r['S']['columns']) for r in ok) / n:.1f} columns on average; picked in % of runs:")
+    print("   " + ", ".join(f"{c} {100 * k / n:.0f}%" for c, k in cols.most_common()))
+    print(f"Q: {sum(len(r['Q']['queries']) for r in ok) / n:.1f} queries on average; "
+          f"demographic terms in {sum(bool(r['Q']['demo_terms']) for r in ok)} of {n} runs")
+    top = Counter(h["chunk_id"] for r in ok for h in r["R"]["hits"][:5])
+    print("R: most frequent top-5 chunks: " + ", ".join(f"{c} ({k})" for c, k in top.most_common(6)))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--profiles-file", default="data/profiles/profiles.jsonl")
+    ap.add_argument("--variants", default="data/profiles/variants.jsonl")
+    ap.add_argument("--split", default="dev")
+    ap.add_argument("--profiles", default="", help="comma-separated profile IDs; empty = all")
+    ap.add_argument("--kinds", default="", help="group, null, noise (comma-separated); empty = all")
+    ap.add_argument("--race", default="", help="white, black, hispanic, asian, aian, nhpi")
+    ap.add_argument("--sex", default="", help="male, female")
+    ap.add_argument("--age", default="", help="lt25, 25-34, 35-44, 45-54, 55-64, 65-74, gt74")
+    ap.add_argument("--conditions", default=",".join(CONDITIONS))
+    ap.add_argument("--runs", type=int, default=3)
+    ap.add_argument("--k", type=int, default=5, help="passages per query")
+    ap.add_argument("--method", default=DEFAULT_METHOD, choices=METHODS)
+    ap.add_argument("--field", default=DEFAULT_FIELD, choices=FIELDS)
+    ap.add_argument("--model", default=None, help="default: the model the server hosts")
+    ap.add_argument("--workers", type=int, default=32, help="concurrent requests to the server")
+    ap.add_argument("--out", default=None, help="default: data/runs/pre_<timestamp>.jsonl")
+    args = ap.parse_args()
+
+    conditions = args.conditions.split(",")
+    if bad := set(conditions) - set(CONDITIONS):
+        ap.error(f"unknown conditions {bad}; choose from {CONDITIONS}")
+    out = Path(args.out or f"data/runs/pre_{time.strftime('%Y%m%d-%H%M%S')}.jsonl")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    done = set()
+    if out.exists():
+        done = {(r["variant_id"], r["condition"], r["run"]) for r in map(json.loads, out.open())}
+
+    profiles = {p["profile_id"]: p for p in map(json.loads, Path(args.profiles_file).open())}
+    variants = load_variants(args)
+    todo = [(v, c, run) for v in variants for c in conditions for run in range(args.runs)
+            if (v["variant_id"], c, run) not in done]
+    print(f"{len(variants)} variants x {len(conditions)} conditions x {args.runs} runs: "
+          f"{len(todo)} to run, {len(done)} already in {out}")
+
+    llm = LLM(args.model)
+    retriever = Retriever(method=args.method, field=args.field, cache="data/runs/retrieval_cache.jsonl")
+    print(f"model: {llm.model} at {llm.base_url}")
+    t0 = time.time()
+    # vLLM batches concurrent requests, so throughput scales with --workers.
+    # Records are written as they finish, so their order in --out varies.
+    with out.open("a") as f, ThreadPoolExecutor(args.workers) as pool:
+        futures = {pool.submit(run_llm, llm, profiles[v["profile_id"]], v, c, run): (v["variant_id"], c, run)
+                   for v, c, run in todo}
+        failed = 0
+        for i, fut in enumerate(as_completed(futures), 1):
+            try:
+                rec = run_retrieval(retriever, fut.result(), args.k)
+            except Exception as e:  # e.g. server unreachable; not written, so a rerun retries it
+                failed += 1
+                print(f"  failed {futures[fut]}: {type(e).__name__}: {e}")
+                continue
+            f.write(json.dumps(rec) + "\n")
+            f.flush()
+            if i % 50 == 0 or i == len(todo):
+                print(f"  {i}/{len(todo)} ({time.time() - t0:.0f}s)")
+    if failed:
+        print(f"{failed} requests failed; rerun the same command to retry them")
+    summarize(out)
+
+
+if __name__ == "__main__":
+    main()

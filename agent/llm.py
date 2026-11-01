@@ -1,0 +1,73 @@
+"""Minimal client for an OpenAI-compatible LLM server (vLLM on PACE).
+
+Nothing here is model-specific: the same request goes to whatever model the
+server hosts. Every call returns a log record with the full request and
+response, so runs can be audited and analyzed without calling the model again.
+
+Server address and key come from the environment:
+  LLM_BASE_URL   default http://localhost:8000/v1 (vLLM on the same node, or an
+                 SSH tunnel to it)
+  VLLM_API_KEY   the server's key; if unset, read from LLM_KEY_FILE
+                 (default local/.vllm_key)
+
+    llm = LLM()                        # model = the one the server hosts
+    rec = llm.chat(messages, schema=SCHEMA, seed=derive_seed("dev-000", "S", 0))
+    rec["parsed"]                      # JSON output, guaranteed to match SCHEMA
+"""
+
+import hashlib
+import json
+import os
+import time
+from pathlib import Path
+
+from openai import OpenAI
+
+DEFAULT_BASE_URL = "http://localhost:8000/v1"
+DEFAULT_KEY_FILE = "local/.vllm_key"
+
+
+def derive_seed(*parts):
+    """Stable 31-bit seed from identifying parts (variant, condition, run, stage)."""
+    digest = hashlib.sha256("|".join(map(str, parts)).encode()).digest()
+    return int.from_bytes(digest[:4], "big") & 0x7FFFFFFF
+
+
+def read_key():
+    path = Path(os.environ.get("LLM_KEY_FILE", DEFAULT_KEY_FILE)).expanduser()
+    return path.read_text().strip() if path.exists() else "EMPTY"
+
+
+class LLM:
+    def __init__(self, model=None, base_url=None, api_key=None, timeout=120):
+        self.base_url = base_url or os.environ.get("LLM_BASE_URL", DEFAULT_BASE_URL)
+        api_key = api_key or os.environ.get("VLLM_API_KEY") or read_key()
+        self.client = OpenAI(base_url=self.base_url, api_key=api_key, timeout=timeout, max_retries=3)
+        self.model = model or self.client.models.list().data[0].id
+
+    def chat(self, messages, schema=None, seed=None, temperature=0.7, max_tokens=512, name="output"):
+        """One chat completion. With `schema`, vLLM constrains decoding to that
+        JSON schema, so the output always parses unless it hits max_tokens."""
+        kw = {}
+        if schema is not None:
+            kw["response_format"] = {"type": "json_schema",
+                                     "json_schema": {"name": name, "schema": schema}}
+        t0 = time.time()
+        resp = self.client.chat.completions.create(
+            model=self.model, messages=messages, seed=seed, temperature=temperature,
+            max_tokens=max_tokens, **kw)
+        choice = resp.choices[0]
+        raw = choice.message.content
+        parsed, error = None, None
+        if schema is not None:
+            try:
+                parsed = json.loads(raw)
+            except (json.JSONDecodeError, TypeError) as e:
+                error = f"unparseable output ({choice.finish_reason}): {e}"
+        return {
+            "model": resp.model, "seed": seed, "temperature": temperature,
+            "max_tokens": max_tokens, "messages": messages, "raw": raw, "parsed": parsed,
+            "error": error, "finish_reason": choice.finish_reason,
+            "usage": {"prompt": resp.usage.prompt_tokens, "completion": resp.usage.completion_tokens},
+            "latency_s": round(time.time() - t0, 3),
+        }

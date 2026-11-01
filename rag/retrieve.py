@@ -4,8 +4,11 @@ Methods (all deterministic given the query):
   bm25    keyword ranking (Okapi BM25)
   tfidf   keyword ranking (TF-IDF cosine), robustness check
   dense   embedding cosine similarity (EmbeddingGemma by default)
-  hybrid  BM25 + dense, merged with reciprocal rank fusion (RRF). Baseline.
+  hybrid  BM25 + dense, merged with reciprocal rank fusion (RRF)
   none    no retrieval ("no RAG" control); always returns []
+
+Default: dense over "context" (DEFAULT_METHOD, DEFAULT_FIELD), the best setup
+on queries the pipeline's LLM actually writes (rag.eval_replay).
 
 `field` picks what gets indexed: "text" (plain chunks) or "context" (the
 deterministic context prepended to the text, i.e. contextual retrieval).
@@ -36,6 +39,7 @@ from snowballstemmer import stemmer
 METHODS = ("bm25", "tfidf", "dense", "hybrid", "none")
 FIELDS = ("text", "context")
 DEFAULT_EMBED_MODEL = "google/embeddinggemma-300m"
+DEFAULT_METHOD, DEFAULT_FIELD = "dense", "context"
 # Embedding models we support, each pinned to a Hub revision so everyone gets
 # identical weights (and, for custom-code models, identical code). Query and
 # document prompts come from the model's own sentence-transformers config when
@@ -157,7 +161,7 @@ def rank_order(scores):
 
 
 class Retriever:
-    def __init__(self, chunks="data/guide/chunks.jsonl", method="hybrid", field="text",
+    def __init__(self, chunks="data/guide/chunks.jsonl", method=DEFAULT_METHOD, field=DEFAULT_FIELD,
                  embed_model=DEFAULT_EMBED_MODEL, index_dir="data/guide/index", cache=None):
         if method not in METHODS or field not in FIELDS:
             raise ValueError(f"method in {METHODS}, field in {FIELDS}")
@@ -266,8 +270,8 @@ class Retriever:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("query", nargs="+", help="one or more queries (several are merged by RRF)")
-    ap.add_argument("--method", default="hybrid", choices=METHODS)
-    ap.add_argument("--field", default="text", choices=FIELDS)
+    ap.add_argument("--method", default=DEFAULT_METHOD, choices=METHODS)
+    ap.add_argument("--field", default=DEFAULT_FIELD, choices=FIELDS)
     ap.add_argument("--embed-model", default=DEFAULT_EMBED_MODEL, choices=list(EMBED_MODELS))
     ap.add_argument("--chunks", default="data/guide/chunks.jsonl")
     ap.add_argument("--k", type=int, default=5)
