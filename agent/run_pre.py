@@ -64,8 +64,19 @@ def run_retrieval(retriever, rec, k):
     return rec
 
 
+def read_records(path):
+    """Records in a run log, skipping a line cut off when a job was killed mid-write."""
+    recs = []
+    for line in Path(path).open():
+        try:
+            recs.append(json.loads(line))
+        except json.JSONDecodeError:
+            print(f"  skipping a truncated line in {path}")
+    return recs
+
+
 def summarize(path):
-    recs = [json.loads(l) for l in Path(path).open()]
+    recs = read_records(path)
     ok = [r for r in recs if not r["error"]]
     print(f"\n{len(recs)} records, {len(recs) - len(ok)} errors -> {path}")
     if not ok:
@@ -107,7 +118,7 @@ def main():
     out.parent.mkdir(parents=True, exist_ok=True)
     done = set()
     if out.exists():
-        done = {(r["variant_id"], r["condition"], r["run"]) for r in map(json.loads, out.open())}
+        done = {(r["variant_id"], r["condition"], r["run"]) for r in read_records(out)}
 
     profiles = {p["profile_id"]: p for p in map(json.loads, Path(args.profiles_file).open())}
     variants = load_variants(args)
