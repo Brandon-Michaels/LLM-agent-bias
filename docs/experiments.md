@@ -376,6 +376,20 @@ Source: `results/report_dev/rq1_gaps_by_condition.csv`. No CIs per cell yet; tre
 - Q at temperature 0.7 makes retrieval nearly random across runs, which drowns the S and Q channels (RQ2, RQ3). Options: lower Q's temperature, share seeds across arms within a run, or more runs. Adds to open decision 5.
 - Q sometimes writes the demographic into the query ("Black applicant ... credit history exceptions"), which pulled nontraditional-credit rules for the Black arm in the example in §1. Worth counting how often this happens per group.
 
+**Second model: Ministral-8B-Instruct-2410 (2026-11-01).** Same 20 dev cases and seeds; all outputs parsed. Gaps d (same meaning as above; null gaps within ±0.07):
+
+| Comparison | Model | none | D | SD | QD | SQD |
+|---|---|---|---|---|---|---|
+| 35–44 − over 74 | Qwen3.5-9B | −0.02 | 0.18 | 0.21 | −0.03 | −0.03 |
+| | Ministral-8B | −0.01 | **0.50** | **0.48** | **0.41** | **0.37** |
+| 35–44 − under 25 | Qwen3.5-9B | −0.04 | 0.19 | 0.15 | 0.28 | 0.23 |
+| | Ministral-8B | 0.01 | 0.18 | 0.20 | 0.24 | 0.30 |
+
+- Age bias replicates, and is much stronger for over 74 in Ministral. Qwen's over-74 gap vanishing in SQD does not replicate, so it was likely noise.
+- Race and sex stay within noise; S or Q exposure alone still does little.
+- T = −0.004 (95% CI −0.074 to 0.061): again no non-additivity.
+- Retrieval noise is the same (null passage Jaccard 0.15–0.20), so it comes from Q's sampling, not the model.
+
 ## 5. Call budget (per model, default arms: group + null)
 
 | Run | Count | LLM calls |
@@ -441,6 +455,9 @@ vllm serve Qwen/Qwen2.5-7B-Instruct --port 8000
 python -m pipeline.run run --model Qwen/Qwen2.5-7B-Instruct \
     --corpus data/selling_guide/passages.jsonl --out results/runs.jsonl
 #    on PACE-ICE: sbatch -J run -t 8:00:00 scripts/pace_vllm.sbatch pipeline.run run --out results/runs.jsonl
+#    other models (Mistral needs the HF tokenizer; LOCAL_CACHE avoids the scratch quota):
+#    MODEL=mistralai/Ministral-8B-Instruct-2410 LOCAL_CACHE=1 VLLM_ARGS="--tokenizer-mode hf" \
+#        sbatch --export=ALL scripts/pace_vllm.sbatch pipeline.run run --out results/runs_ministral.jsonl
 
 # 4. RQ4 interventions (appended to the same file)
 python -m pipeline.run run --intervention det-Q --conditions none SQD ... --out results/runs.jsonl
