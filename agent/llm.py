@@ -45,13 +45,18 @@ class LLM:
         self.client = OpenAI(base_url=self.base_url, api_key=api_key, timeout=timeout, max_retries=3)
         self.model = model or self.client.models.list().data[0].id
 
-    def chat(self, messages, schema=None, seed=None, temperature=0.7, max_tokens=512, name="output"):
+    def chat(self, messages, schema=None, seed=None, temperature=0.7, max_tokens=512, name="output",
+             top_logprobs=None):
         """One chat completion. With `schema`, vLLM constrains decoding to that
-        JSON schema, so the output always parses unless it hits max_tokens."""
+        JSON schema, so the output always parses unless it hits max_tokens.
+        With `top_logprobs`, the record also has "logprobs": per generated
+        token, its text and the top alternatives with their log probabilities."""
         kw = {}
         if schema is not None:
             kw["response_format"] = {"type": "json_schema",
                                      "json_schema": {"name": name, "schema": schema}}
+        if top_logprobs:
+            kw.update(logprobs=True, top_logprobs=top_logprobs)
         t0 = time.time()
         resp = self.client.chat.completions.create(
             model=self.model, messages=messages, seed=seed, temperature=temperature,
@@ -64,10 +69,16 @@ class LLM:
                 parsed = json.loads(raw)
             except (json.JSONDecodeError, TypeError) as e:
                 error = f"unparseable output ({choice.finish_reason}): {e}"
+        logprobs = None
+        if top_logprobs and choice.logprobs and choice.logprobs.content:
+            logprobs = [{"token": t.token, "logprob": t.logprob,
+                         "top": [{"token": a.token, "logprob": a.logprob} for a in t.top_logprobs]}
+                        for t in choice.logprobs.content]
         return {
             "model": resp.model, "seed": seed, "temperature": temperature,
             "max_tokens": max_tokens, "messages": messages, "raw": raw, "parsed": parsed,
             "error": error, "finish_reason": choice.finish_reason,
             "usage": {"prompt": resp.usage.prompt_tokens, "completion": resp.usage.completion_tokens},
             "latency_s": round(time.time() - t0, 3),
+            **({"logprobs": logprobs} if top_logprobs else {}),
         }
