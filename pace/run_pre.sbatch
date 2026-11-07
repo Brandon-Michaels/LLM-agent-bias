@@ -33,19 +33,26 @@ export VLLM_API_KEY=$(cat $PROJ/.vllm_key)
 # the env's bin/ must be on PATH, not just the vllm executable.
 export PATH=$PROJ/envs/vllm/bin:$PATH
 
-vllm serve $MODEL --dtype bfloat16 --max-model-len 8192 --seed 0 --port 8000 \
+# GPU nodes are shared, and other users' servers may already hold port 8000, so
+# take a free port and make sure the server answering is ours, with our model.
+PORT=$($PROJ/envs/bias/bin/python -c "import socket; s = socket.socket(); s.bind(('', 0)); print(s.getsockname()[1])")
+export LLM_BASE_URL=http://localhost:$PORT/v1 LLM_MODEL=$MODEL
+
+vllm serve $MODEL --dtype bfloat16 --max-model-len 8192 --seed 0 --port $PORT \
   --api-key $VLLM_API_KEY --max-logprobs 20 > $PROJ/logs/vllm-$SLURM_JOB_ID.log 2>&1 &
 SERVER=$!
 trap "kill $SERVER" EXIT
 
-until curl -sf localhost:8000/health > /dev/null; do
+until curl -sf localhost:$PORT/health > /dev/null; do
   kill -0 $SERVER 2>/dev/null || { echo "vLLM exited, see logs/vllm-$SLURM_JOB_ID.log"; exit 1; }
   sleep 10
 done
-echo "server up after ${SECONDS}s on $(hostname)"
+curl -sf -H "Authorization: Bearer $VLLM_API_KEY" localhost:$PORT/v1/models | grep -q "\"id\":\"$MODEL\"" \
+  || { echo "the server on port $PORT is not serving $MODEL"; exit 1; }
+echo "server up after ${SECONDS}s on $(hostname):$PORT"
 
 if [ $# -eq 0 ]; then
-  echo "serving only; tunnel from your Mac: ssh -N -L 8000:$(hostname):8000 $USER@login-ice.pace.gatech.edu"
+  echo "serving only; tunnel from your Mac: ssh -N -L 8000:$(hostname):$PORT $USER@login-ice.pace.gatech.edu"
   wait $SERVER
   exit
 fi

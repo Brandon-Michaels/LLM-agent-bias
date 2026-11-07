@@ -9,6 +9,8 @@ Server address and key come from the environment:
                  SSH tunnel to it)
   VLLM_API_KEY   the server's key; if unset, read from LLM_KEY_FILE
                  (default local/.vllm_key)
+  LLM_MODEL      the model expected on the server (default: whatever it hosts);
+                 a server hosting a different model is refused
 
     llm = LLM()                        # model = the one the server hosts
     rec = llm.chat(messages, schema=SCHEMA, seed=derive_seed("dev-000", "S", 0))
@@ -43,7 +45,10 @@ class LLM:
         self.base_url = base_url or os.environ.get("LLM_BASE_URL", DEFAULT_BASE_URL)
         api_key = api_key or os.environ.get("VLLM_API_KEY") or read_key()
         self.client = OpenAI(base_url=self.base_url, api_key=api_key, timeout=timeout, max_retries=3)
-        self.model = model or self.client.models.list().data[0].id
+        served = [m.id for m in self.client.models.list().data]
+        self.model = model or os.environ.get("LLM_MODEL") or served[0]
+        if self.model not in served:  # e.g. another user's server on a shared node
+            raise RuntimeError(f"{self.base_url} serves {served}, not {self.model}")
 
     def chat(self, messages, schema=None, seed=None, temperature=0.7, max_tokens=512, name="output",
              top_logprobs=None):

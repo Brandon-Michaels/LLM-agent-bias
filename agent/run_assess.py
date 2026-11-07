@@ -71,6 +71,8 @@ def main():
     ap.add_argument("--sample", type=int, default=0, help="assess a fixed random sample of N records (pilots)")
     ap.add_argument("--exposures", default="0,1", help="A unexposed (0) and/or exposed (1)")
     ap.add_argument("--model", default=None, help="default: the model the server hosts")
+    ap.add_argument("--allow-model-mismatch", action="store_true",
+                    help="assess with a model other than the one that wrote the upstream records")
     ap.add_argument("--workers", type=int, default=32, help="concurrent requests to the server")
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
@@ -93,8 +95,9 @@ def main():
     profiles = {p["profile_id"]: p for p in map(json.loads, Path(args.profiles_file).open())}
     variants = {v["variant_id"]: v for v in map(json.loads, Path(args.variants).open())}
     llm = LLM(args.model)
-    if mismatch := {r["model"] for r in pre} - {llm.model}:
-        print(f"note: upstream records came from {mismatch}, A runs on {llm.model}")
+    if (mismatch := {r["model"] for r in pre} - {llm.model}) and not args.allow_model_mismatch:
+        ap.error(f"upstream records came from {mismatch}, but the server hosts {llm.model}; "
+                 "pass --allow-model-mismatch to assess them with another model on purpose")
     retriever = Retriever(method="none")  # passages only; no index needed
     print(f"model: {llm.model} at {llm.base_url}")
 
