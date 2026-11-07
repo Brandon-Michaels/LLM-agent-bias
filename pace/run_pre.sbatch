@@ -1,7 +1,12 @@
 #!/bin/bash
 #SBATCH -J bias
 #SBATCH -p ice-gpu
-#SBATCH --gres=gpu:a40:1
+#SBATCH --gres=gpu:1
+# Any of these GPUs (node features on ice-gpu). Each fits Phi-4 (27 GB of
+# weights) with room for many concurrent requests; A40 is left out as the
+# slowest, A100-40GB as too small for Phi-4's request cache. For an 8B model,
+# A100-40GB can be added at submit time: sbatch -C "H200|H100|L40S|A100-80GB|A100-40GB" ...
+#SBATCH -C H200|H100|L40S|A100-80GB
 #SBATCH -c 8
 #SBATCH --mem=64G
 #SBATCH -t 04:00:00
@@ -19,6 +24,7 @@
 # Other models: sbatch --export=ALL,MODEL=meta-llama/Llama-3.1-8B-Instruct ...
 
 set -eo pipefail
+echo "GPU: $(nvidia-smi --query-gpu=name --format=csv,noheader)"
 PROJ=${PROJ:-$HOME/scratch/cse8803-project}
 MODEL=${MODEL:-microsoft/phi-4}
 export HF_HOME=$PROJ/hf_cache
