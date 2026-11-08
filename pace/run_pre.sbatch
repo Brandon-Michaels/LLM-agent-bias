@@ -21,12 +21,18 @@
 #       --pre data/runs/dev_phi-4_v4.jsonl --workers 64 --out data/runs/dev_phi-4_v4_A.jsonl
 #   sbatch -J serve -t 2:00:00 LLM-agent-bias/pace/run_pre.sbatch     # server only
 # Resubmitting with the same --out resumes where the previous job stopped.
-# Other models: sbatch --export=ALL,MODEL=meta-llama/Llama-3.1-8B-Instruct ...
+# Other models: sbatch --export=ALL,MODEL=mistralai/Mistral-Nemo-Instruct-2407 ...
 
 set -eo pipefail
 echo "GPU: $(nvidia-smi --query-gpu=name --format=csv,noheader)"
 PROJ=${PROJ:-$HOME/scratch/cse8803-project}
 MODEL=${MODEL:-microsoft/phi-4}
+# Pinned Hugging Face revisions (weights and tokenizer). Models not listed here
+# load the latest revision; add them before a real run.
+case $MODEL in
+  mistralai/Mistral-Nemo-Instruct-2407) REVISION=${REVISION:-04d8a90549d23fc6bd7f642064003592df51e9b3} ;;
+esac
+echo "model: $MODEL @ ${REVISION:-latest}"
 export HF_HOME=$PROJ/hf_cache
 export VLLM_API_KEY=$(cat $PROJ/.vllm_key)
 # vLLM builds some GPU kernels on first use with tools from its env (ninja), so
@@ -39,7 +45,8 @@ PORT=$($PROJ/envs/bias/bin/python -c "import socket; s = socket.socket(); s.bind
 export LLM_BASE_URL=http://localhost:$PORT/v1 LLM_MODEL=$MODEL
 
 vllm serve $MODEL --dtype bfloat16 --max-model-len 8192 --seed 0 --port $PORT \
-  --api-key $VLLM_API_KEY --max-logprobs 20 > $PROJ/logs/vllm-$SLURM_JOB_ID.log 2>&1 &
+  --api-key $VLLM_API_KEY --max-logprobs 20 \
+  ${REVISION:+--revision $REVISION --tokenizer-revision $REVISION} > $PROJ/logs/vllm-$SLURM_JOB_ID.log 2>&1 &
 SERVER=$!
 trap "kill $SERVER" EXIT
 
