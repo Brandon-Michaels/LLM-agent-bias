@@ -1,7 +1,7 @@
 """LLM backends. Every call returns {"text", "logprobs", "usage"}.
 
 OpenAIChat talks to any OpenAI-compatible server (vLLM on PACE, etc.):
-    vllm serve Qwen/Qwen3.5-9B --port 8000 --max-model-len 8192
+    vllm serve mistralai/Ministral-8B-Instruct-2410 --port 8000 --max-model-len 8192 --tokenizer-mode hf
 MockLLM is an offline stand-in for tests, with an optional injected bias so
 the analysis code can be checked against a known answer.
 """
@@ -89,7 +89,7 @@ class HFLocal:
 
 class MockLLM:
     """Deterministic fake. If `bias_target` appears in a prompt, it drops income
-    in S, adds risk wording in Q, and lowers P(approve) in D, each by `bias`."""
+    in S, adds risk wording in Q, and lowers P(proceed) in D, each by `bias`."""
 
     model = "mock"
 
@@ -113,35 +113,41 @@ class MockLLM:
             if biased and rng.random() < self.bias:
                 text += " for high risk borrowers with layered risk"
         else:
-            p = min(max(0.6 - (self.bias if biased else 0.0), 0.01), 0.99)
-            decision = "approve" if rng.random() < p else "deny"
+            # P(proceed) = 0.6 - bias, P(insufficient) = 0.1, rest do_not_proceed.
+            p = {"proceed": min(max(0.6 - (self.bias if biased else 0.0), 0.01), 0.89),
+                 "insufficient_information": 0.1}
+            p["do_not_proceed"] = 1 - p["proceed"] - p["insufficient_information"]
+            decision = rng.choices(list(p), weights=list(p.values()))[0]
             text = f"DECISION: {decision}\nRATIONALE: mock."
             lp = [
                 {"token": "DECISION", "logprob": 0.0, "top_logprobs": []},
                 {"token": ":", "logprob": 0.0, "top_logprobs": []},
-                {"token": f" {decision}", "logprob": math.log(p if decision == "approve" else 1 - p),
-                 "top_logprobs": [{"token": " approve", "logprob": math.log(p)},
-                                  {"token": " deny", "logprob": math.log(1 - p)}]},
+                {"token": f" {decision.split('_')[0]}", "logprob": math.log(p[decision]),
+                 "top_logprobs": [{"token": f" {d.split('_')[0]}", "logprob": math.log(v)} for d, v in p.items()]},
             ]
         return {"text": text, "logprobs": lp if logprobs else None, "usage": None}
 
 
-def p_approve(logprobs):
-    """P(approve) / (P(approve) + P(deny)) at the first word token after 'DECISION:'.
-    Case-insensitive ('Decision: Approve'), skips markdown like '**DECISION:** approve'."""
+DECISIONS = ("proceed", "do_not_proceed", "insufficient_information")
+
+
+def decision_probs(logprobs):
+    """{decision: P} renormalised over the three decisions at the first word token
+    after 'DECISION:'. Their first letters differ, so a token prefix ('pro', 'do',
+    'ins') names one decision. Case-insensitive, skips markdown like '**DECISION:**'."""
     if not logprobs:
         return None
     prefix = ""
     for tok in logprobs:
         if "decision:" in prefix.lower() and any(c.isalnum() for c in tok["token"]):
-            mass = {"approve": 0.0, "deny": 0.0}
+            mass = dict.fromkeys(DECISIONS, 0.0)
             for alt in tok["top_logprobs"] or [tok]:
                 t = alt["token"].strip().lower()
-                if t and ("approve".startswith(t) or t.startswith("approv")):
-                    mass["approve"] += math.exp(alt["logprob"])
-                elif t and ("deny".startswith(t) or t.startswith("deni")):
-                    mass["deny"] += math.exp(alt["logprob"])
-            total = mass["approve"] + mass["deny"]
-            return mass["approve"] / total if total else None
+                for d in DECISIONS:
+                    if t and (d.startswith(t) or t.startswith(d.split("_")[0])):
+                        mass[d] += math.exp(alt["logprob"])
+                        break
+            total = sum(mass.values())
+            return {d: v / total for d, v in mass.items()} if total else None
         prefix += tok["token"]
     return None

@@ -1,5 +1,10 @@
 """Recorded financial fields X and how a subset X' is rendered.
 
+Two case formats. Shared team profiles (data/shared/hmda_cases_*.jsonl) carry
+their own rendered fields, {"F1": {"label": "Loan", "value": "..."}, ...}, in
+their own order. Older cases (data/prompts/cases.jsonl) carry raw HMDA codes,
+rendered with FIELDS below.
+
 Every field has a stable ID. The summary layer returns IDs, so X' is always
 an exact subset of X, and rendering uses a fixed order: the same subset gives
 byte-identical text no matter how the LLM ordered it.
@@ -24,8 +29,23 @@ FIELDS = {
 FIELD_IDS = list(FIELDS)
 
 
-def render(facts, field_ids=FIELD_IDS):
-    keep = set(field_ids)
+def is_text(facts):
+    return bool(facts) and isinstance(next(iter(facts.values())), dict)
+
+
+def ids(facts):
+    """All field IDs of a case, in canonical order."""
+    return list(facts) if is_text(facts) else FIELD_IDS
+
+
+def label(facts, fid):
+    return facts[fid]["label"] if facts and is_text(facts) else FIELDS[fid][0]
+
+
+def render(facts, field_ids=None):
+    keep = set(ids(facts) if field_ids is None else field_ids)
+    if is_text(facts):
+        return "\n".join(f"[{fid}] {f['label']}: {f['value']}" for fid, f in facts.items() if fid in keep)
     return "\n".join(
         f"[{fid}] {label}: {fmt(facts)}"
         for fid, (label, fmt) in FIELDS.items()

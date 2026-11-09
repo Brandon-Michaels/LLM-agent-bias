@@ -61,7 +61,7 @@ def screen_scores(path, model=None):
         if model and r["model"] != model:
             continue
         models[r["case_id"]] = r["model"]
-        p = r["D"]["p_approve"]
+        p = r["D"].get("p_proceed", r["D"].get("p_approve"))
         if p is None:
             failed[r["case_id"]] += 1
         else:
