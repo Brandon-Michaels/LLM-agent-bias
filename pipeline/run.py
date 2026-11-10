@@ -229,7 +229,7 @@ def common_args():
     common.add_argument("--thinking", action="store_true", help="leave reasoning mode on (off by default)")
     common.add_argument("--mock-bias-target", default=None, help="mock only, e.g. 'Black'")
     common.add_argument("--mock-bias", type=float, default=0.0)
-    common.add_argument("--cases", default="data/shared/hmda_cases_gptoss.jsonl")
+    common.add_argument("--cases", default="data/shared/hmda_cases_v2.jsonl")
     common.add_argument("--corpus", default="data/selling_guide/passages.jsonl")
     common.add_argument("--retriever", choices=["bm25", "dense"], default="bm25")
     common.add_argument("--index", default="data/selling_guide/index_bge-base", help="dense index dir")

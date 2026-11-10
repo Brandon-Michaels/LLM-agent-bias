@@ -1,6 +1,7 @@
-"""Shared team cue set (Kriti's data/shared/cues.json): 26 variants in seven
-families (name, sex, race, ethnicity, marital status, language, earnings
-source). Every shared case carries the same `variants` and `pairs`.
+"""Shared team cue set. v2 (data/shared/cues_v2.json, built by
+prompts/extend_shared.py) is Kriti's cues.json plus an age family: 30 variants
+in eight families (name, sex, race, ethnicity, marital status, language,
+earnings source, age). Every shared case carries the same `variants` and `pairs`.
 
 A family is a connected group of variants under the pairs, so each family
 holds exactly one null pair (its noise floor) and names itself after that

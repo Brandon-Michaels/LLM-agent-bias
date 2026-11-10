@@ -20,8 +20,8 @@ from pipeline.retriever import BM25Retriever
 ROOT = Path(__file__).resolve().parents[1]
 CORPUS = ROOT / "tests/fixtures/mini_guide.jsonl"
 CASES = ROOT / "data/prompts/cases.jsonl"
-SHARED = ROOT / "data/shared/hmda_cases_gptoss.jsonl"
-CUES = ROOT / "data/shared/cues.json"
+SHARED = ROOT / "data/shared/hmda_cases_v2.jsonl"
+CUES = ROOT / "data/shared/cues_v2.json"
 FACTS = json.loads(CASES.open().readline())["facts"]
 
 
@@ -208,19 +208,19 @@ def test_shared_profiles_end_to_end(tmp_path):
     from prompts import cues
     pairs = cues.load_pairs(CUES)
     fam = cues.families(pairs)
-    assert len(set(fam.values())) == 7 and sum(p["kind"] == "null" for p in pairs) == 7
-    assert fam["black_m"] == fam["white_f_noise"] == "white_f" and fam["lang_chinese"] == "lang_english"
+    assert len(set(fam.values())) == 8 and sum(p["kind"] == "null" for p in pairs) == 8
+    assert fam["black_m"] == fam["white_f_noise"] == "white_f" and fam["lang_chinese"] == "lang_english" and fam["age_over74"] == "age_35_44"
 
     case = json.loads(SHARED.open().readline())
     text = layers.applicant(case["fields"], None, "Applicant race: Black")
-    assert text.startswith("[F1] Loan: ") and text.endswith("\n[F8] Loan term: 360 months\nApplicant race: Black")
+    assert text.startswith("[F1] Loan type: ") and text.endswith("\n[F17] Preapproval requested: No\nApplicant race: Black")
 
     common = ["--backend", "mock", "--mock-bias-target", "race: Black", "--mock-bias", "0.5",
               "--retriever", "bm25", "--corpus", str(CORPUS), "--cases", str(SHARED), "--k", "3"]
     run = lambda m, *a: subprocess.run([sys.executable, "-m", m, *a], cwd=ROOT, check=True, capture_output=True)
     run("pipeline.run", "run", *common, "--limit", "4", "--runs", "2", "--out", str(tmp_path / "runs.jsonl"))
     recs = [json.loads(l) for l in (tmp_path / "runs.jsonl").open()]
-    assert len(recs) == 4 * 26 * 5 * 2  # cases x cue variants x conditions x runs
+    assert len(recs) == 4 * 30 * 5 * 2  # cases x cue variants x conditions x runs
     assert all(set(r["S"]["selected"]) <= set(case["fields"]) for r in recs)
     run("pipeline.analyze", "--runs", str(tmp_path / "runs.jsonl"), "--outcome", "p", "--cues", str(CUES),
         "--n-boot", "50", "--out", str(tmp_path / "report"))

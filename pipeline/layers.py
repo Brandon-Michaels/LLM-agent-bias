@@ -23,7 +23,7 @@ S_SYSTEM = (
     "applicant's recorded financial fields, select the fields that matter most for "
     "deciding this application. Respond with JSON only: "
     '{"selected": ["field_id", ...]}, using the field IDs without brackets '
-    '(e.g. "[F8] Loan term: ..." -> "F8").'
+    '(e.g. "[F11] Loan term: ..." -> "F11").'
 )
 MAX_QUERIES = 3
 Q_SYSTEM = (
