@@ -1,4 +1,9 @@
-pandas
-pyarrow
 numpy
+pandas            # analyze.py regression
+pyarrow
 jupyter
+openai>=1.0
+statsmodels       # analyze.py regression
+# optional:
+# sentence-transformers   # --retriever bge
+# vllm                    # serve open models (installed by scripts/pace_setup.sh)

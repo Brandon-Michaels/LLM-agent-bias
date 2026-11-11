@@ -1,0 +1,1230 @@
+{
+ "source": "Fannie Mae Selling Guide",
+ "edition": "October 07 2026",
+ "retrieved": "2026-10-26",
+ "chapters": [
+  "b2",
+  "b3",
+  "b4",
+  "b5"
+ ],
+ "words_per_passage": 180,
+ "n_passages": 1368,
+ "sections": [
+  {
+   "section": "B2-1.1-01",
+   "title": "B2-1.1-01, Occupancy Types (10/05/2022)",
+   "url": "https://selling-guide.fanniemae.com/sel/b2-1.1-01/occupancy-types"
+  },
+  {
+   "section": "B2-1.2-01",
+   "title": "B2-1.2-01, Loan-to-Value (LTV) Ratios (06/01/2022)",
+   "url": "https://selling-guide.fanniemae.com/sel/b2-1.2-01/loan-value-ltv-ratios"
+  },
+  {
+   "section": "B2-1.2-02",
+   "title": "B2-1.2-02, Combined Loan-to-Value (CLTV) Ratios (12/04/2018)",
+   "url": "https://selling-guide.fanniemae.com/sel/b2-1.2-02/combined-loan-value-cltv-ratios"
+  },
+  {
+   "section": "B2-1.2-03",
+   "title": "B2-1.2-03, Home Equity Combined Loan-to-Value (HCLTV) Ratios (02/23/2016)",
+   "url": "https://selling-guide.fanniemae.com/sel/b2-1.2-03/home-equity-combined-loan-value-hcltv-ratios"
+  },
+  {
+   "section": "B2-1.2-04",
+   "title": "B2-1.2-04, Subordinate Financing (08/06/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b2-1.2-04/subordinate-financing"
+  },
+  {
+   "section": "B2-1.3-01",
+   "title": "B2-1.3-01, Purchase Transactions (11/05/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b2-1.3-01/purchase-transactions"
+  },
+  {
+   "section": "B2-1.3-02",
+   "title": "B2-1.3-02, Limited Cash-Out Refinance Transactions (10/08/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b2-1.3-02/limited-cash-out-refinance-transactions"
+  },
+  {
+   "section": "B2-1.3-03",
+   "title": "B2-1.3-03, Cash-Out Refinance Transactions (12/10/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b2-1.3-03/cash-out-refinance-transactions"
+  },
+  {
+   "section": "B2-1.3-04",
+   "title": "B2-1.3-04, Prohibited Refinancing Practices (08/04/2021)",
+   "url": "https://selling-guide.fanniemae.com/sel/b2-1.3-04/prohibited-refinancing-practices"
+  },
+  {
+   "section": "B2-1.3-05",
+   "title": "B2-1.3-05, Payoff of Installment Land Contract Requirements (12/11/2024)",
+   "url": "https://selling-guide.fanniemae.com/sel/b2-1.3-05/payoff-installment-land-contract-requirements"
+  },
+  {
+   "section": "B2-1.4-01",
+   "title": "B2-1.4-01, Fixed-Rate Loans (12/14/2022)",
+   "url": "https://selling-guide.fanniemae.com/sel/b2-1.4-01/fixed-rate-loans"
+  },
+  {
+   "section": "B2-1.4-02",
+   "title": "B2-1.4-02, Adjustable-Rate Mortgages (ARMs) (12/10/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b2-1.4-02/adjustable-rate-mortgages-arms"
+  },
+  {
+   "section": "B2-1.4-03",
+   "title": "B2-1.4-03, Convertible ARMs (02/23/2016)",
+   "url": "https://selling-guide.fanniemae.com/sel/b2-1.4-03/convertible-arms"
+  },
+  {
+   "section": "B2-1.4-04",
+   "title": "B2-1.4-04, Temporary Interest Rate Buydowns (08/07/2024)",
+   "url": "https://selling-guide.fanniemae.com/sel/b2-1.4-04/temporary-interest-rate-buydowns"
+  },
+  {
+   "section": "B2-1.5-01",
+   "title": "B2-1.5-01, Loan Limits (02/02/2022)",
+   "url": "https://selling-guide.fanniemae.com/sel/b2-1.5-01/loan-limits"
+  },
+  {
+   "section": "B2-1.5-02",
+   "title": "B2-1.5-02, Loan Eligibility (06/05/2024)",
+   "url": "https://selling-guide.fanniemae.com/sel/b2-1.5-02/loan-eligibility"
+  },
+  {
+   "section": "B2-1.5-03",
+   "title": "B2-1.5-03, Legal Requirements (06/03/2020)",
+   "url": "https://selling-guide.fanniemae.com/sel/b2-1.5-03/legal-requirements"
+  },
+  {
+   "section": "B2-1.5-04",
+   "title": "B2-1.5-04, Escrow Accounts (04/01/2020)",
+   "url": "https://selling-guide.fanniemae.com/sel/b2-1.5-04/escrow-accounts"
+  },
+  {
+   "section": "B2-1.5-05",
+   "title": "B2-1.5-05, Principal Curtailments (11/06/2024)",
+   "url": "https://selling-guide.fanniemae.com/sel/b2-1.5-05/principal-curtailments"
+  },
+  {
+   "section": "B2-2-01",
+   "title": "B2-2-01, General Borrower Eligibility Requirements (09/03/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b2-2-01/general-borrower-eligibility-requirements"
+  },
+  {
+   "section": "B2-2-02",
+   "title": "B2-2-02, Non\u2013U.S. Citizen Borrower Eligibility Requirements (07/28/2015)",
+   "url": "https://selling-guide.fanniemae.com/sel/b2-2-02/non-us-citizen-borrower-eligibility-requirements"
+  },
+  {
+   "section": "B2-2-03",
+   "title": "B2-2-03, Multiple Financed Properties for the Same Borrower (11/05/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b2-2-03/multiple-financed-properties-same-borrower"
+  },
+  {
+   "section": "B2-2-04",
+   "title": "B2-2-04, Guarantors, Co-Signers, or Non-Occupant Borrowers on the Subject Transaction (09/02/2020)",
+   "url": "https://selling-guide.fanniemae.com/sel/b2-2-04/guarantors-co-signers-or-non-occupant-borrowers-subject-transaction"
+  },
+  {
+   "section": "B2-2-05",
+   "title": "B2-2-05, Inter Vivos Revocable Trusts (10/31/2017)",
+   "url": "https://selling-guide.fanniemae.com/sel/b2-2-05/inter-vivos-revocable-trusts"
+  },
+  {
+   "section": "B2-2-06",
+   "title": "B2-2-06, Homeownership Education and Housing Counseling (11/05/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b2-2-06/homeownership-education-and-housing-counseling"
+  },
+  {
+   "section": "B2-3-01",
+   "title": "B2-3-01, General Property Eligibility (09/03/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b2-3-01/general-property-eligibility"
+  },
+  {
+   "section": "B2-3-02",
+   "title": "B2-3-02, Special Property Eligibility and Underwriting Considerations: Factory-Built Housing (02/04/2026)",
+   "url": "https://selling-guide.fanniemae.com/sel/b2-3-02/special-property-eligibility-and-underwriting-considerations-factory-built-housing"
+  },
+  {
+   "section": "B2-3-03",
+   "title": "B2-3-03, Special Property Eligibility and Underwriting Considerations: Leasehold Estates (08/05/2026)",
+   "url": "https://selling-guide.fanniemae.com/sel/b2-3-03/special-property-eligibility-and-underwriting-considerations-leasehold-estates"
+  },
+  {
+   "section": "B2-3-04",
+   "title": "B2-3-04, Special Property Eligibility Considerations (10/08/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b2-3-04/special-property-eligibility-considerations"
+  },
+  {
+   "section": "B2-3-05",
+   "title": "B2-3-05, Properties Affected by a Disaster (09/03/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b2-3-05/properties-affected-disaster"
+  },
+  {
+   "section": "B3-1-01",
+   "title": "B3-1-01, Comprehensive Risk Assessment (11/05/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-1-01/comprehensive-risk-assessment"
+  },
+  {
+   "section": "B3-2-01",
+   "title": "B3-2-01, General Information on DU (04/01/2026)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-2-01/general-information-du"
+  },
+  {
+   "section": "B3-2-02",
+   "title": "B3-2-02, DU Validation Service (10/07/2026)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-2-02/du-validation-service"
+  },
+  {
+   "section": "B3-2-03",
+   "title": "B3-2-03, Risk Factors Evaluated by DU (02/05/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-2-03/risk-factors-evaluated-du"
+  },
+  {
+   "section": "B3-2-04",
+   "title": "B3-2-04, DU Documentation Requirements (03/31/2015)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-2-04/du-documentation-requirements"
+  },
+  {
+   "section": "B3-2-05",
+   "title": "B3-2-05, Approve/Eligible Recommendations (01/27/2015)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-2-05/approveeligible-recommendations"
+  },
+  {
+   "section": "B3-2-06",
+   "title": "B3-2-06, Approve/Ineligible Recommendations (02/01/2023)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-2-06/approveineligible-recommendations"
+  },
+  {
+   "section": "B3-2-07",
+   "title": "B3-2-07, Refer with Caution Recommendations (02/01/2023)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-2-07/refer-caution-recommendations"
+  },
+  {
+   "section": "B3-2-08",
+   "title": "B3-2-08, Out of Scope Recommendations (04/01/2009)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-2-08/out-scope-recommendations"
+  },
+  {
+   "section": "B3-2-09",
+   "title": "B3-2-09, Erroneous Credit Report Data (01/27/2015)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-2-09/erroneous-credit-report-data"
+  },
+  {
+   "section": "B3-2-10",
+   "title": "B3-2-10, Accuracy of DU Data, DU Tolerances, and Errors in the Credit Report (12/04/2019)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-2-10/accuracy-du-data-du-tolerances-and-errors-credit-report"
+  },
+  {
+   "section": "B3-2-11",
+   "title": "B3-2-11, DU Underwriting Findings Report (09/07/2022)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-2-11/du-underwriting-findings-report"
+  },
+  {
+   "section": "B3-3.1-01",
+   "title": "B3-3.1-01, General Income Information (10/07/2026)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-3.1-01/general-income-information"
+  },
+  {
+   "section": "B3-3.1-02",
+   "title": "B3-3.1-02, Tax Return and Transcript Documentation Requirements (06/03/2026)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-3.1-02/tax-return-and-transcript-documentation-requirements"
+  },
+  {
+   "section": "B3-3.1-03",
+   "title": "B3-3.1-03, Income Calculator (03/04/2026)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-3.1-03/income-calculator"
+  },
+  {
+   "section": "B3-3.1-04",
+   "title": "B3-3.1-04, Verbal Verification of Employment (10/07/2026)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-3.1-04/verbal-verification-employment"
+  },
+  {
+   "section": "B3-3.2-01",
+   "title": "B3-3.2-01, Standards for Employment and Income Documentation (03/04/2026)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-3.2-01/standards-employment-and-income-documentation"
+  },
+  {
+   "section": "B3-3.2-02",
+   "title": "B3-3.2-02, Standards for Employment-Related Income (03/04/2026)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-3.2-02/standards-employment-related-income"
+  },
+  {
+   "section": "B3-3.3-01",
+   "title": "B3-3.3-01, Base Income (03/04/2026)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-3.3-01/base-income"
+  },
+  {
+   "section": "B3-3.3-02",
+   "title": "B3-3.3-02, Bonus, Commission, Overtime, and Tip Income (03/04/2026)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-3.3-02/bonus-commission-overtime-and-tip-income"
+  },
+  {
+   "section": "B3-3.3-03",
+   "title": "B3-3.3-03, Employment Offers or Contracts (10/07/2026)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-3.3-03/employment-offers-or-contracts"
+  },
+  {
+   "section": "B3-3.3-04",
+   "title": "B3-3.3-04, Housing (Parsonage) and Automobile Allowances (03/04/2026)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-3.3-04/housing-parsonage-and-automobile-allowances"
+  },
+  {
+   "section": "B3-3.3-05",
+   "title": "B3-3.3-05, Military Income (03/04/2026)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-3.3-05/military-income"
+  },
+  {
+   "section": "B3-3.3-06",
+   "title": "B3-3.3-06, Mortgage Differential Payments Income (10/07/2026)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-3.3-06/mortgage-differential-payments-income"
+  },
+  {
+   "section": "B3-3.3-07",
+   "title": "B3-3.3-07, Restricted Stock Units and Restricted Stock Employment Income (10/07/2026)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-3.3-07/restricted-stock-units-and-restricted-stock-employment-income"
+  },
+  {
+   "section": "B3-3.3-08",
+   "title": "B3-3.3-08, Seasonal Income (03/04/2026)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-3.3-08/seasonal-income"
+  },
+  {
+   "section": "B3-3.3-09",
+   "title": "B3-3.3-09, Temporary Leave Income (03/04/2026)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-3.3-09/temporary-leave-income"
+  },
+  {
+   "section": "B3-3.4-01",
+   "title": "B3-3.4-01, General Requirements for Other Sources of Income (03/04/2026)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-3.4-01/general-requirements-other-sources-income"
+  },
+  {
+   "section": "B3-3.4-02",
+   "title": "B3-3.4-02, Alimony, Child Support, Equalization Payments, or Separate Maintenance (10/07/2026)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-3.4-02/alimony-child-support-equalization-payments-or-separate-maintenance"
+  },
+  {
+   "section": "B3-3.4-03",
+   "title": "B3-3.4-03, Annuity, Pension, or Retirement Income (10/07/2026)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-3.4-03/annuity-pension-or-retirement-income"
+  },
+  {
+   "section": "B3-3.4-04",
+   "title": "B3-3.4-04, Boarder Income (03/04/2026)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-3.4-04/boarder-income"
+  },
+  {
+   "section": "B3-3.4-05",
+   "title": "B3-3.4-05, Capital Gains Income (03/04/2026)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-3.4-05/capital-gains-income"
+  },
+  {
+   "section": "B3-3.4-06",
+   "title": "B3-3.4-06, Employment Related Assets as Qualifying Income (03/04/2026)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-3.4-06/employment-related-assets-qualifying-income"
+  },
+  {
+   "section": "B3-3.4-07",
+   "title": "B3-3.4-07, Foster-Care Income (03/04/2026)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-3.4-07/foster-care-income"
+  },
+  {
+   "section": "B3-3.4-08",
+   "title": "B3-3.4-08, Interest and Dividend Income (03/04/2026)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-3.4-08/interest-and-dividend-income"
+  },
+  {
+   "section": "B3-3.4-09",
+   "title": "B3-3.4-09, Long-term Disability Income (03/04/2026)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-3.4-09/long-term-disability-income"
+  },
+  {
+   "section": "B3-3.4-10",
+   "title": "B3-3.4-10, Mortgage Credit Certificates (03/04/2026)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-3.4-10/mortgage-credit-certificates"
+  },
+  {
+   "section": "B3-3.4-11",
+   "title": "B3-3.4-11, Notes Receivable Income (10/07/2026)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-3.4-11/notes-receivable-income"
+  },
+  {
+   "section": "B3-3.4-12",
+   "title": "B3-3.4-12, Public Assistance Income (10/07/2026)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-3.4-12/public-assistance-income"
+  },
+  {
+   "section": "B3-3.4-13",
+   "title": "B3-3.4-13, Royalty Payment Income (10/07/2026)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-3.4-13/royalty-payment-income"
+  },
+  {
+   "section": "B3-3.4-14",
+   "title": "B3-3.4-14, Section 8 Housing Choice Voucher Homeownership Program Payments (03/04/2026)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-3.4-14/section-8-housing-choice-voucher-homeownership-program-payments"
+  },
+  {
+   "section": "B3-3.4-15",
+   "title": "B3-3.4-15, Social Security Income (10/07/2026)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-3.4-15/social-security-income"
+  },
+  {
+   "section": "B3-3.4-16",
+   "title": "B3-3.4-16, Trust Income (10/07/2026)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-3.4-16/trust-income"
+  },
+  {
+   "section": "B3-3.4-17",
+   "title": "B3-3.4-17, Unemployment Benefits Income (03/04/2026)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-3.4-17/unemployment-benefits-income"
+  },
+  {
+   "section": "B3-3.4-18",
+   "title": "B3-3.4-18, VA Benefits Income (10/07/2026)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-3.4-18/va-benefits-income"
+  },
+  {
+   "section": "B3-3.4-19",
+   "title": "B3-3.4-19, Schedule K-1 Income <25% Ownership (10/07/2026)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-3.4-19/schedule-k-1-income"
+  },
+  {
+   "section": "B3-3.5-01",
+   "title": "B3-3.5-01, Underwriting Factors and Documentation for a Self-Employed Borrower (12/13/2023)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-3.5-01/underwriting-factors-and-documentation-self-employed-borrower"
+  },
+  {
+   "section": "B3-3.5-02",
+   "title": "B3-3.5-02, Business Structures (12/16/2014)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-3.5-02/business-structures"
+  },
+  {
+   "section": "B3-3.5-03",
+   "title": "B3-3.5-03, IRS Forms Quick Reference (12/16/2020)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-3.5-03/irs-forms-quick-reference"
+  },
+  {
+   "section": "B3-3.6-01",
+   "title": "B3-3.6-01, General Information on Analyzing Individual Tax Returns (06/05/2019)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-3.6-01/general-information-analyzing-individual-tax-returns"
+  },
+  {
+   "section": "B3-3.6-02",
+   "title": "B3-3.6-02, Income Reported on IRS Form 1040 (05/15/2012)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-3.6-02/income-reported-irs-form-1040"
+  },
+  {
+   "section": "B3-3.6-03",
+   "title": "B3-3.6-03, Income or Loss Reported on IRS Form 1040, Schedule C (04/01/2009)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-3.6-03/income-or-loss-reported-irs-form-1040-schedule-c"
+  },
+  {
+   "section": "B3-3.6-04",
+   "title": "B3-3.6-04, Income or Loss Reported on IRS Form 1040, Schedule D (11/13/2012)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-3.6-04/income-or-loss-reported-irs-form-1040-schedule-d"
+  },
+  {
+   "section": "B3-3.6-05",
+   "title": "B3-3.6-05, Income or Loss Reported on IRS Form 1040, Schedule E (09/30/2014)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-3.6-05/income-or-loss-reported-irs-form-1040-schedule-e"
+  },
+  {
+   "section": "B3-3.6-06",
+   "title": "B3-3.6-06, Income or Loss Reported on IRS Form 1040, Schedule F (04/01/2009)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-3.6-06/income-or-loss-reported-irs-form-1040-schedule-f"
+  },
+  {
+   "section": "B3-3.6-07",
+   "title": "B3-3.6-07, Income or Loss Reported on IRS Form 1065 or IRS Form 1120S, Schedule K-1 (05/07/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-3.6-07/income-or-loss-reported-irs-form-1065-or-irs-form-1120s-schedule-k-1"
+  },
+  {
+   "section": "B3-3.7-01",
+   "title": "B3-3.7-01, Analyzing Partnership Returns for a Partnership or LLC (02/07/2024)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-3.7-01/analyzing-partnership-returns-partnership-or-llc"
+  },
+  {
+   "section": "B3-3.7-02",
+   "title": "B3-3.7-02, Analyzing Returns for an S Corporation (02/07/2024)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-3.7-02/analyzing-returns-s-corporation"
+  },
+  {
+   "section": "B3-3.7-03",
+   "title": "B3-3.7-03, Analyzing Returns for a Corporation (06/05/2019)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-3.7-03/analyzing-returns-corporation"
+  },
+  {
+   "section": "B3-3.7-04",
+   "title": "B3-3.7-04, Analyzing Profit and Loss Statements (04/01/2009)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-3.7-04/analyzing-profit-and-loss-statements"
+  },
+  {
+   "section": "B3-3.8-01",
+   "title": "B3-3.8-01, General Rental Income Information (09/02/2026)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-3.8-01/general-rental-income-information"
+  },
+  {
+   "section": "B3-3.8-02",
+   "title": "B3-3.8-02, Rental Income from the Subject Property (09/02/2026)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-3.8-02/rental-income-subject-property"
+  },
+  {
+   "section": "B3-3.8-03",
+   "title": "B3-3.8-03, Rental Income from the Subject Property: Short-Term Rental (09/02/2026)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-3.8-03/rental-income-subject-property-short-term-rental"
+  },
+  {
+   "section": "B3-3.8-04",
+   "title": "B3-3.8-04, Rental Income from Non-Subject Property (09/02/2026)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-3.8-04/rental-income-non-subject-property"
+  },
+  {
+   "section": "B3-3.8-05",
+   "title": "B3-3.8-05, Rental Income from Non-Subject Property: Departing Residence (09/02/2026)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-3.8-05/rental-income-non-subject-property-departing-residence"
+  },
+  {
+   "section": "B3-3.8-06",
+   "title": "B3-3.8-06, Rental Income from Non-Subject Property: Investment Properties Purchased within 45 Days of the Subject Property (09/02/2026)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-3.8-06/rental-income-non-subject-property-investment-properties-purchased-within-45-days-subject-property"
+  },
+  {
+   "section": "B3-4.1-01",
+   "title": "B3-4.1-01, Minimum Reserve Requirements (08/07/2024)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-4.1-01/minimum-reserve-requirements"
+  },
+  {
+   "section": "B3-4.1-02",
+   "title": "B3-4.1-02, Interested Party Contributions (IPCs) (05/07/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-4.1-02/interested-party-contributions-ipcs"
+  },
+  {
+   "section": "B3-4.1-03",
+   "title": "B3-4.1-03, Lender Incentives (07/02/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-4.1-03/lender-incentives"
+  },
+  {
+   "section": "B3-4.1-04",
+   "title": "B3-4.1-04, Virtual Currency (05/04/2022)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-4.1-04/virtual-currency"
+  },
+  {
+   "section": "B3-4.2-01",
+   "title": "B3-4.2-01, Verification of Deposits and Assets (05/04/2022)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-4.2-01/verification-deposits-and-assets"
+  },
+  {
+   "section": "B3-4.2-02",
+   "title": "B3-4.2-02, Depository Accounts (12/14/2022)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-4.2-02/depository-accounts"
+  },
+  {
+   "section": "B3-4.2-03",
+   "title": "B3-4.2-03, Individual Development Accounts (02/06/2019)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-4.2-03/individual-development-accounts"
+  },
+  {
+   "section": "B3-4.2-04",
+   "title": "B3-4.2-04, Pooled Savings (Community Savings Funds) (04/01/2009)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-4.2-04/pooled-savings-community-savings-funds"
+  },
+  {
+   "section": "B3-4.2-05",
+   "title": "B3-4.2-05, Foreign Assets (05/04/2022)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-4.2-05/foreign-assets"
+  },
+  {
+   "section": "B3-4.3-01",
+   "title": "B3-4.3-01, Stocks, Stock Options, Bonds, and Mutual Funds (06/30/2015)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-4.3-01/stocks-stock-options-bonds-and-mutual-funds"
+  },
+  {
+   "section": "B3-4.3-02",
+   "title": "B3-4.3-02, Trust Accounts (04/01/2009)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-4.3-02/trust-accounts"
+  },
+  {
+   "section": "B3-4.3-03",
+   "title": "B3-4.3-03, Retirement Accounts (06/30/2015)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-4.3-03/retirement-accounts"
+  },
+  {
+   "section": "B3-4.3-04",
+   "title": "B3-4.3-04, Personal Gifts (02/04/2026)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-4.3-04/personal-gifts"
+  },
+  {
+   "section": "B3-4.3-05",
+   "title": "B3-4.3-05, Gifts of Equity (10/07/2020)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-4.3-05/gifts-equity"
+  },
+  {
+   "section": "B3-4.3-06",
+   "title": "B3-4.3-06, Grants and Lender Contributions (05/07/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-4.3-06/grants-and-lender-contributions"
+  },
+  {
+   "section": "B3-4.3-07",
+   "title": "B3-4.3-07, Disaster Relief Grants or Loans (04/01/2009)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-4.3-07/disaster-relief-grants-or-loans"
+  },
+  {
+   "section": "B3-4.3-08",
+   "title": "B3-4.3-08, Employer Assistance (09/29/2015)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-4.3-08/employer-assistance"
+  },
+  {
+   "section": "B3-4.3-09",
+   "title": "B3-4.3-09, Earnest Money Deposit (05/04/2022)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-4.3-09/earnest-money-deposit"
+  },
+  {
+   "section": "B3-4.3-10",
+   "title": "B3-4.3-10, Anticipated Sales Proceeds (02/23/2016)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-4.3-10/anticipated-sales-proceeds"
+  },
+  {
+   "section": "B3-4.3-11",
+   "title": "B3-4.3-11, Trade Equity (12/16/2020)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-4.3-11/trade-equity"
+  },
+  {
+   "section": "B3-4.3-12",
+   "title": "B3-4.3-12, Rent-Related Credits (08/07/2024)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-4.3-12/rent-related-credits"
+  },
+  {
+   "section": "B3-4.3-13",
+   "title": "B3-4.3-13, Sweat Equity (04/15/2014)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-4.3-13/sweat-equity"
+  },
+  {
+   "section": "B3-4.3-14",
+   "title": "B3-4.3-14, Bridge/Swing Loans (04/01/2009)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-4.3-14/bridgeswing-loans"
+  },
+  {
+   "section": "B3-4.3-15",
+   "title": "B3-4.3-15, Borrowed Funds Secured by an Asset (10/30/2009)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-4.3-15/borrowed-funds-secured-asset"
+  },
+  {
+   "section": "B3-4.3-16",
+   "title": "B3-4.3-16, Credit Card Financing and Reward Points (08/04/2021)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-4.3-16/credit-card-financing-and-reward-points"
+  },
+  {
+   "section": "B3-4.3-17",
+   "title": "B3-4.3-17, Personal Unsecured Loans (09/20/2010)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-4.3-17/personal-unsecured-loans"
+  },
+  {
+   "section": "B3-4.3-18",
+   "title": "B3-4.3-18, Sale of Personal Assets (12/16/2020)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-4.3-18/sale-personal-assets"
+  },
+  {
+   "section": "B3-4.3-19",
+   "title": "B3-4.3-19, Cash Value of Life Insurance (05/27/2014)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-4.3-19/cash-value-life-insurance"
+  },
+  {
+   "section": "B3-4.3-20",
+   "title": "B3-4.3-20, Anticipated Savings and Cash-on-Hand (04/01/2009)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-4.3-20/anticipated-savings-and-cash-hand"
+  },
+  {
+   "section": "B3-4.3-21",
+   "title": "B3-4.3-21, Borrower's Earned Real Estate Commission (04/05/2023)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-4.3-21/borrowers-earned-real-estate-commission"
+  },
+  {
+   "section": "B3-4.4-01",
+   "title": "B3-4.4-01, DU Asset Verification (12/16/2020)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-4.4-01/du-asset-verification"
+  },
+  {
+   "section": "B3-4.4-02",
+   "title": "B3-4.4-02, Requirements for Certain Assets in DU (06/01/2022)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-4.4-02/requirements-certain-assets-du"
+  },
+  {
+   "section": "B3-5.1-01",
+   "title": "B3-5.1-01, General Requirements for Credit Scores (04/22/2026)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-5.1-01/general-requirements-credit-scores"
+  },
+  {
+   "section": "B3-5.1-02",
+   "title": "B3-5.1-02, Determining the Credit Score for a Mortgage Loan (04/22/2026)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-5.1-02/determining-credit-score-mortgage-loan"
+  },
+  {
+   "section": "B3-5.2-01",
+   "title": "B3-5.2-01, Requirements for Credit Reports (11/05/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-5.2-01/requirements-credit-reports"
+  },
+  {
+   "section": "B3-5.2-02",
+   "title": "B3-5.2-02, Types of Credit Reports (11/05/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-5.2-02/types-credit-reports"
+  },
+  {
+   "section": "B3-5.2-03",
+   "title": "B3-5.2-03, Accuracy of Credit Information in a Credit Report (07/25/2017)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-5.2-03/accuracy-credit-information-credit-report"
+  },
+  {
+   "section": "B3-5.3-01",
+   "title": "B3-5.3-01, Number and Age of Accounts (04/01/2009)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-5.3-01/number-and-age-accounts"
+  },
+  {
+   "section": "B3-5.3-02",
+   "title": "B3-5.3-02, Payment History (04/01/2009)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-5.3-02/payment-history"
+  },
+  {
+   "section": "B3-5.3-03",
+   "title": "B3-5.3-03, Previous Mortgage Payment History (07/25/2017)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-5.3-03/previous-mortgage-payment-history"
+  },
+  {
+   "section": "B3-5.3-04",
+   "title": "B3-5.3-04, Inquiries: Recent Attempts to Obtain New Credit (04/01/2009)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-5.3-04/inquiries-recent-attempts-obtain-new-credit"
+  },
+  {
+   "section": "B3-5.3-05",
+   "title": "B3-5.3-05, Credit Utilization (05/31/2016)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-5.3-05/credit-utilization"
+  },
+  {
+   "section": "B3-5.3-06",
+   "title": "B3-5.3-06, Authorized Users of Credit (10/30/2009)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-5.3-06/authorized-users-credit"
+  },
+  {
+   "section": "B3-5.3-07",
+   "title": "B3-5.3-07, Significant Derogatory Credit Events \u2014 Waiting Periods and Re-establishing Credit (08/07/2019)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-5.3-07/significant-derogatory-credit-events-waiting-periods-and-re-establishing-credit"
+  },
+  {
+   "section": "B3-5.3-08",
+   "title": "B3-5.3-08, Extenuating Circumstances for Derogatory Credit (12/16/2014)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-5.3-08/extenuating-circumstances-derogatory-credit"
+  },
+  {
+   "section": "B3-5.3-09",
+   "title": "B3-5.3-09, DU Credit Report Analysis (08/05/2026)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-5.3-09/du-credit-report-analysis"
+  },
+  {
+   "section": "B3-5.4-01",
+   "title": "B3-5.4-01, Eligibility Requirements for Loans with Nontraditional Credit (11/05/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-5.4-01/eligibility-requirements-loans-nontraditional-credit"
+  },
+  {
+   "section": "B3-5.4-02",
+   "title": "B3-5.4-02, Number and Types of Nontraditional Credit References (02/04/2026)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-5.4-02/number-and-types-nontraditional-credit-references"
+  },
+  {
+   "section": "B3-5.4-03",
+   "title": "B3-5.4-03, Documentation and Assessment of a Nontraditional Credit History (02/07/2024)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-5.4-03/documentation-and-assessment-nontraditional-credit-history"
+  },
+  {
+   "section": "B3-6-01",
+   "title": "B3-6-01, General Information on Liabilities (05/04/2022)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-6-01/general-information-liabilities"
+  },
+  {
+   "section": "B3-6-02",
+   "title": "B3-6-02, Debt-to-Income Ratios (04/02/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-6-02/debt-income-ratios"
+  },
+  {
+   "section": "B3-6-03",
+   "title": "B3-6-03, Monthly Housing Expense for the Subject Property (12/16/2020)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-6-03/monthly-housing-expense-subject-property"
+  },
+  {
+   "section": "B3-6-04",
+   "title": "B3-6-04, Qualifying Payment Requirements (02/07/2024)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-6-04/qualifying-payment-requirements"
+  },
+  {
+   "section": "B3-6-05",
+   "title": "B3-6-05, Monthly Debt Obligations (08/05/2026)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-6-05/monthly-debt-obligations"
+  },
+  {
+   "section": "B3-6-06",
+   "title": "B3-6-06, Qualifying Impact of Other Real Estate Owned (09/02/2026)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-6-06/qualifying-impact-other-real-estate-owned"
+  },
+  {
+   "section": "B3-6-07",
+   "title": "B3-6-07, Debts Paid Off At or Prior to Closing (04/05/2023)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-6-07/debts-paid-or-prior-closing"
+  },
+  {
+   "section": "B3-6-08",
+   "title": "B3-6-08, DU: Requirements for Liability Assessment (01/27/2015)",
+   "url": "https://selling-guide.fanniemae.com/sel/b3-6-08/du-requirements-liability-assessment"
+  },
+  {
+   "section": "B4-1.1-01",
+   "title": "B4-1.1-01, Definition of Market Value (06/04/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b4-1.1-01/definition-market-value"
+  },
+  {
+   "section": "B4-1.1-02",
+   "title": "B4-1.1-02, Lender Responsibilities (06/04/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b4-1.1-02/lender-responsibilities"
+  },
+  {
+   "section": "B4-1.1-03",
+   "title": "B4-1.1-03, Appraiser Selection Criteria (06/04/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b4-1.1-03/appraiser-selection-criteria"
+  },
+  {
+   "section": "B4-1.1-04",
+   "title": "B4-1.1-04, Unacceptable Appraisal Practices (06/04/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b4-1.1-04/unacceptable-appraisal-practices"
+  },
+  {
+   "section": "B4-1.1-05",
+   "title": "B4-1.1-05, Disclosure of Information to Appraisers (06/04/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b4-1.1-05/disclosure-information-appraisers"
+  },
+  {
+   "section": "B4-1.1-06",
+   "title": "B4-1.1-06, Uniform Appraisal Dataset (UAD) and the Uniform Collateral Data Portal (UCDP) (06/04/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b4-1.1-06/uniform-appraisal-dataset-uad-and-uniform-collateral-data-portal-ucdp"
+  },
+  {
+   "section": "B4-1.2-01",
+   "title": "B4-1.2-01, Appraisal Report Forms and Exhibits (09/03/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b4-1.2-01/appraisal-report-forms-and-exhibits"
+  },
+  {
+   "section": "B4-1.2-02",
+   "title": "B4-1.2-02, Desktop Appraisals (12/10/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b4-1.2-02/desktop-appraisals"
+  },
+  {
+   "section": "B4-1.2-03",
+   "title": "B4-1.2-03, Hybrid Appraisals (12/10/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b4-1.2-03/hybrid-appraisals"
+  },
+  {
+   "section": "B4-1.2-04",
+   "title": "B4-1.2-04, Appraisal Age and Use Requirements (06/04/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b4-1.2-04/appraisal-age-and-use-requirements"
+  },
+  {
+   "section": "B4-1.2-05",
+   "title": "B4-1.2-05, Requirements for Verifying Completion and Postponed Improvements (12/10/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b4-1.2-05/requirements-verifying-completion-and-postponed-improvements"
+  },
+  {
+   "section": "B4-1.3-01",
+   "title": "B4-1.3-01, Review of the Appraisal Report (06/04/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b4-1.3-01/review-appraisal-report"
+  },
+  {
+   "section": "B4-1.3-02",
+   "title": "B4-1.3-02, Subject and Contract Sections of the Appraisal Report (06/04/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b4-1.3-02/subject-and-contract-sections-appraisal-report"
+  },
+  {
+   "section": "B4-1.3-03",
+   "title": "B4-1.3-03, Neighborhood Section of the Appraisal Report (06/04/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b4-1.3-03/neighborhood-section-appraisal-report"
+  },
+  {
+   "section": "B4-1.3-04",
+   "title": "B4-1.3-04, Site Section of the Appraisal Report (06/04/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b4-1.3-04/site-section-appraisal-report"
+  },
+  {
+   "section": "B4-1.3-05",
+   "title": "B4-1.3-05, Improvements Section of the Appraisal Report (06/04/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b4-1.3-05/improvements-section-appraisal-report"
+  },
+  {
+   "section": "B4-1.3-06",
+   "title": "B4-1.3-06, Property Condition and Quality of Construction of the Improvements (06/04/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b4-1.3-06/property-condition-and-quality-construction-improvements"
+  },
+  {
+   "section": "B4-1.3-07",
+   "title": "B4-1.3-07, Sales Comparison Approach Section of the Appraisal Report (06/04/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b4-1.3-07/sales-comparison-approach-section-appraisal-report"
+  },
+  {
+   "section": "B4-1.3-08",
+   "title": "B4-1.3-08, Comparable Sales (06/04/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b4-1.3-08/comparable-sales"
+  },
+  {
+   "section": "B4-1.3-09",
+   "title": "B4-1.3-09, Adjustments to Comparable Sales (06/04/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b4-1.3-09/adjustments-comparable-sales"
+  },
+  {
+   "section": "B4-1.3-10",
+   "title": "B4-1.3-10, Cost and Income Approach to Value (06/04/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b4-1.3-10/cost-and-income-approach-value"
+  },
+  {
+   "section": "B4-1.3-11",
+   "title": "B4-1.3-11, Valuation Analysis and Reconciliation (06/04/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b4-1.3-11/valuation-analysis-and-reconciliation"
+  },
+  {
+   "section": "B4-1.3-12",
+   "title": "B4-1.3-12, Appraisal Quality Matters (09/03/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b4-1.3-12/appraisal-quality-matters"
+  },
+  {
+   "section": "B4-1.4-01",
+   "title": "B4-1.4-01, Factory-Built Housing: Manufactured Housing (02/04/2026)",
+   "url": "https://selling-guide.fanniemae.com/sel/b4-1.4-01/factory-built-housing-manufactured-housing"
+  },
+  {
+   "section": "B4-1.4-02",
+   "title": "B4-1.4-02, Factory-Built Housing: Modular, Prefabricated, Panelized, or Sectional Housing (10/06/2021)",
+   "url": "https://selling-guide.fanniemae.com/sel/b4-1.4-02/factory-built-housing-modular-prefabricated-panelized-or-sectional-housing"
+  },
+  {
+   "section": "B4-1.4-03",
+   "title": "B4-1.4-03, Condo Appraisal Requirements (04/15/2014)",
+   "url": "https://selling-guide.fanniemae.com/sel/b4-1.4-03/condo-appraisal-requirements"
+  },
+  {
+   "section": "B4-1.4-04",
+   "title": "B4-1.4-04, Co-op Appraisal Requirements (04/15/2014)",
+   "url": "https://selling-guide.fanniemae.com/sel/b4-1.4-04/co-op-appraisal-requirements"
+  },
+  {
+   "section": "B4-1.4-05",
+   "title": "B4-1.4-05, Leasehold Interests Appraisal Requirements (06/04/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b4-1.4-05/leasehold-interests-appraisal-requirements"
+  },
+  {
+   "section": "B4-1.4-06",
+   "title": "B4-1.4-06, Community Land Trust Appraisal Requirements (06/04/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b4-1.4-06/community-land-trust-appraisal-requirements"
+  },
+  {
+   "section": "B4-1.4-07",
+   "title": "B4-1.4-07, Mixed-Use Property Appraisal Requirements (06/04/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b4-1.4-07/mixed-use-property-appraisal-requirements"
+  },
+  {
+   "section": "B4-1.4-08",
+   "title": "B4-1.4-08, Environmental Hazards Appraisal Requirements (06/04/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b4-1.4-08/environmental-hazards-appraisal-requirements"
+  },
+  {
+   "section": "B4-1.4-09",
+   "title": "B4-1.4-09, Special Assessment or Community Facilities Districts Appraisal Requirements (06/04/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b4-1.4-09/special-assessment-or-community-facilities-districts-appraisal-requirements"
+  },
+  {
+   "section": "B4-1.4-10",
+   "title": "B4-1.4-10, Value Acceptance  (06/03/2026)",
+   "url": "https://selling-guide.fanniemae.com/sel/b4-1.4-10/value-acceptance"
+  },
+  {
+   "section": "B4-1.4-11",
+   "title": "B4-1.4-11, Value Acceptance + Property Data (12/10/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b4-1.4-11/value-acceptance-property-data"
+  },
+  {
+   "section": "B4-2.1-01",
+   "title": "B4-2.1-01, General Information on Project Standards (08/05/2026)",
+   "url": "https://selling-guide.fanniemae.com/sel/b4-2.1-01/general-information-project-standards"
+  },
+  {
+   "section": "B4-2.1-02",
+   "title": "B4-2.1-02, Waiver of Project Review (08/05/2026)",
+   "url": "https://selling-guide.fanniemae.com/sel/b4-2.1-02/waiver-project-review"
+  },
+  {
+   "section": "B4-2.1-03",
+   "title": "B4-2.1-03, Ineligible Projects (08/05/2026)",
+   "url": "https://selling-guide.fanniemae.com/sel/b4-2.1-03/ineligible-projects"
+  },
+  {
+   "section": "B4-2.1-04",
+   "title": "B4-2.1-04, Environmental Hazard Assessments (06/03/2020)",
+   "url": "https://selling-guide.fanniemae.com/sel/b4-2.1-04/environmental-hazard-assessments"
+  },
+  {
+   "section": "B4-2.1-05",
+   "title": "B4-2.1-05, Unacceptable Environmental Hazards (06/03/2020)",
+   "url": "https://selling-guide.fanniemae.com/sel/b4-2.1-05/unacceptable-environmental-hazards"
+  },
+  {
+   "section": "B4-2.1-06",
+   "title": "B4-2.1-06, Remedial Actions for Environmental Hazard Assessments Below Standards (06/03/2020)",
+   "url": "https://selling-guide.fanniemae.com/sel/b4-2.1-06/remedial-actions-environmental-hazard-assessments-below-standards"
+  },
+  {
+   "section": "B4-2.2-01",
+   "title": "B4-2.2-01, Full Review Process (08/05/2026)",
+   "url": "https://selling-guide.fanniemae.com/sel/b4-2.2-01/full-review-process"
+  },
+  {
+   "section": "B4-2.2-02",
+   "title": "B4-2.2-02, Full Review: Additional Eligibility Requirements for Units in New and Newly Converted Condo Projects (08/05/2026)",
+   "url": "https://selling-guide.fanniemae.com/sel/b4-2.2-02/full-review-additional-eligibility-requirements-units-new-and-newly-converted-condo-projects"
+  },
+  {
+   "section": "B4-2.2-03",
+   "title": "B4-2.2-03, FHA-Approved Condo Review Eligibility (09/04/2018)",
+   "url": "https://selling-guide.fanniemae.com/sel/b4-2.2-03/fha-approved-condo-review-eligibility"
+  },
+  {
+   "section": "B4-2.2-04",
+   "title": "B4-2.2-04, Project Eligibility Review Service (PERS) (08/05/2026)",
+   "url": "https://selling-guide.fanniemae.com/sel/b4-2.2-04/project-eligibility-review-service-pers"
+  },
+  {
+   "section": "B4-2.2-05",
+   "title": "B4-2.2-05, Projects with Special Considerations (08/06/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b4-2.2-05/projects-special-considerations"
+  },
+  {
+   "section": "B4-2.3-01",
+   "title": "B4-2.3-01, Eligibility Requirements for Units in PUD Projects (08/05/2026)",
+   "url": "https://selling-guide.fanniemae.com/sel/b4-2.3-01/eligibility-requirements-units-pud-projects"
+  },
+  {
+   "section": "B4-2.3-02",
+   "title": "B4-2.3-02, Co-op Project Eligibility (05/06/2026)",
+   "url": "https://selling-guide.fanniemae.com/sel/b4-2.3-02/co-op-project-eligibility"
+  },
+  {
+   "section": "B4-2.3-03",
+   "title": "B4-2.3-03, Legal Requirements for Co-op Projects (11/06/2024)",
+   "url": "https://selling-guide.fanniemae.com/sel/b4-2.3-03/legal-requirements-co-op-projects"
+  },
+  {
+   "section": "B4-2.3-04",
+   "title": "B4-2.3-04, Loan Eligibility for Co-op Share Loans (08/06/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b4-2.3-04/loan-eligibility-co-op-share-loans"
+  },
+  {
+   "section": "B5-1-01",
+   "title": "B5-1-01, High-Balance Mortgage Loan Eligibility and Underwriting (07/02/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b5-1-01/high-balance-mortgage-loan-eligibility-and-underwriting"
+  },
+  {
+   "section": "B5-1-02",
+   "title": "B5-1-02, High-Balance Pricing, Mortgage Insurance, Special Feature Codes, and Delivery Limitations (02/01/2023)",
+   "url": "https://selling-guide.fanniemae.com/sel/b5-1-02/high-balance-pricing-mortgage-insurance-special-feature-codes-and-delivery-limitations"
+  },
+  {
+   "section": "B5-2-01",
+   "title": "B5-2-01, Manufactured Housing (11/06/2024)",
+   "url": "https://selling-guide.fanniemae.com/sel/b5-2-01/manufactured-housing"
+  },
+  {
+   "section": "B5-2-02",
+   "title": "B5-2-02, Manufactured Housing Loan Eligibility (12/10/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b5-2-02/manufactured-housing-loan-eligibility"
+  },
+  {
+   "section": "B5-2-03",
+   "title": "B5-2-03, Manufactured Housing Underwriting Requirements (10/08/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b5-2-03/manufactured-housing-underwriting-requirements"
+  },
+  {
+   "section": "B5-2-04",
+   "title": "B5-2-04, Manufactured Housing Pricing, Mortgage Insurance, and Loan Delivery Requirements (12/10/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b5-2-04/manufactured-housing-pricing-mortgage-insurance-and-loan-delivery-requirements"
+  },
+  {
+   "section": "B5-2-05",
+   "title": "B5-2-05, Manufactured Housing Legal Considerations (12/10/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b5-2-05/manufactured-housing-legal-considerations"
+  },
+  {
+   "section": "B5-3.1-01",
+   "title": "B5-3.1-01, Conversion of Construction-to-Permanent Financing: Overview (06/04/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b5-3.1-01/conversion-construction-permanent-financing-overview"
+  },
+  {
+   "section": "B5-3.1-02",
+   "title": "B5-3.1-02, Conversion of Construction-to-Permanent Financing: Single-Closing Transactions (05/06/2026)",
+   "url": "https://selling-guide.fanniemae.com/sel/b5-3.1-02/conversion-construction-permanent-financing-single-closing-transactions"
+  },
+  {
+   "section": "B5-3.1-03",
+   "title": "B5-3.1-03, Conversion of Construction-to-Permanent Financing: Two-Closing Transactions (08/07/2019)",
+   "url": "https://selling-guide.fanniemae.com/sel/b5-3.1-03/conversion-construction-permanent-financing-two-closing-transactions"
+  },
+  {
+   "section": "B5-3.2-01",
+   "title": "B5-3.2-01, HomeStyle Renovation Mortgages (12/10/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b5-3.2-01/homestyle-renovation-mortgages"
+  },
+  {
+   "section": "B5-3.2-02",
+   "title": "B5-3.2-02, HomeStyle Renovation Mortgages: Loan and Borrower Eligibility (12/10/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b5-3.2-02/homestyle-renovation-mortgages-loan-and-borrower-eligibility"
+  },
+  {
+   "section": "B5-3.2-03",
+   "title": "B5-3.2-03, HomeStyle Renovation Mortgages: Collateral Considerations (12/10/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b5-3.2-03/homestyle-renovation-mortgages-collateral-considerations"
+  },
+  {
+   "section": "B5-3.2-04",
+   "title": "B5-3.2-04, HomeStyle Renovation Mortgages: Costs and Escrow Accounts (12/10/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b5-3.2-04/homestyle-renovation-mortgages-costs-and-escrow-accounts"
+  },
+  {
+   "section": "B5-3.2-05",
+   "title": "B5-3.2-05, HomeStyle Renovation Mortgages: Completion Certification (08/05/2026)",
+   "url": "https://selling-guide.fanniemae.com/sel/b5-3.2-05/homestyle-renovation-mortgages-completion-certification"
+  },
+  {
+   "section": "B5-3.2-06",
+   "title": "B5-3.2-06, HomeStyle Renovation: Renovation Contract, Renovation Loan Agreement, and Lien Waiver (12/11/2024)",
+   "url": "https://selling-guide.fanniemae.com/sel/b5-3.2-06/homestyle-renovation-renovation-contract-renovation-loan-agreement-and-lien-waiver"
+  },
+  {
+   "section": "B5-3.3-01",
+   "title": "B5-3.3-01, HomeStyle Refresh for Improvements on Existing Properties (08/05/2026)",
+   "url": "https://selling-guide.fanniemae.com/sel/b5-3.3-01/homestyle-refresh-improvements-existing-properties"
+  },
+  {
+   "section": "B5-3.4-01",
+   "title": "B5-3.4-01, Property Assessed Clean Energy Loans (10/08/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b5-3.4-01/property-assessed-clean-energy-loans"
+  },
+  {
+   "section": "B5-4.1-01",
+   "title": "B5-4.1-01, Texas Section 50(a)(6) Loans (12/19/2017)",
+   "url": "https://selling-guide.fanniemae.com/sel/b5-4.1-01/texas-section-50a6-loans"
+  },
+  {
+   "section": "B5-4.1-02",
+   "title": "B5-4.1-02, Texas Section 50(a)(6) Loan Eligibility (12/16/2020)",
+   "url": "https://selling-guide.fanniemae.com/sel/b5-4.1-02/texas-section-50a6-loan-eligibility"
+  },
+  {
+   "section": "B5-4.1-03",
+   "title": "B5-4.1-03, Texas Section 50(a)(6) Loan Underwriting, Collateral, and Closing Considerations (03/04/2026)",
+   "url": "https://selling-guide.fanniemae.com/sel/b5-4.1-03/texas-section-50a6-loan-underwriting-collateral-and-closing-considerations"
+  },
+  {
+   "section": "B5-4.1-04",
+   "title": "B5-4.1-04, Texas Section 50(a)(6) Loan Delivery and Servicing Considerations (12/19/2017)",
+   "url": "https://selling-guide.fanniemae.com/sel/b5-4.1-04/texas-section-50a6-loan-delivery-and-servicing-considerations"
+  },
+  {
+   "section": "B5-4.2-01",
+   "title": "B5-4.2-01, Native American Conventional Lending Initiative (NACLI) (09/02/2026)",
+   "url": "https://selling-guide.fanniemae.com/sel/b5-4.2-01/native-american-conventional-lending-initiative-nacli"
+  },
+  {
+   "section": "B5-4.2-02",
+   "title": "B5-4.2-02, Disaster-Related Limited Cash-Out Refinance Flexibilities (10/08/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b5-4.2-02/disaster-related-limited-cash-out-refinance-flexibilities"
+  },
+  {
+   "section": "B5-4.2-03",
+   "title": "B5-4.2-03, Loans Secured by HomePath Properties (05/07/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b5-4.2-03/loans-secured-homepath-properties"
+  },
+  {
+   "section": "B5-5.1-01",
+   "title": "B5-5.1-01, Community Seconds Loans (05/03/2023)",
+   "url": "https://selling-guide.fanniemae.com/sel/b5-5.1-01/community-seconds-loans"
+  },
+  {
+   "section": "B5-5.1-03",
+   "title": "B5-5.1-03, Community Seconds: Shared Appreciation Transactions (11/01/2023)",
+   "url": "https://selling-guide.fanniemae.com/sel/b5-5.1-03/community-seconds-shared-appreciation-transactions"
+  },
+  {
+   "section": "B5-5.2-01",
+   "title": "B5-5.2-01, Loans With Resale Restrictions: General Information (05/03/2023)",
+   "url": "https://selling-guide.fanniemae.com/sel/b5-5.2-01/loans-resale-restrictions-general-information"
+  },
+  {
+   "section": "B5-5.2-02",
+   "title": "B5-5.2-02, Loans with Resale Restrictions: Eligibility, Collateral and Delivery Requirements (08/05/2026)",
+   "url": "https://selling-guide.fanniemae.com/sel/b5-5.2-02/loans-resale-restrictions-eligibility-collateral-and-delivery-requirements"
+  },
+  {
+   "section": "B5-5.3-01",
+   "title": "B5-5.3-01, Shared Equity Overview (02/05/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b5-5.3-01/shared-equity-overview"
+  },
+  {
+   "section": "B5-5.3-02",
+   "title": "B5-5.3-02, Shared Equity Transactions: General Requirements  (02/05/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b5-5.3-02/shared-equity-transactions-general-requirements"
+  },
+  {
+   "section": "B5-5.3-03",
+   "title": "B5-5.3-03, Shared Equity Transactions: Eligibility, Underwriting and Collateral Requirements (02/05/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b5-5.3-03/shared-equity-transactions-eligibility-underwriting-and-collateral-requirements"
+  },
+  {
+   "section": "B5-5.3-04",
+   "title": "B5-5.3-04, Massachusetts Resale Restriction Loan Eligibility Requirements (05/03/2023)",
+   "url": "https://selling-guide.fanniemae.com/sel/b5-5.3-04/massachusetts-resale-restriction-loan-eligibility-requirements"
+  },
+  {
+   "section": "B5-6-01",
+   "title": "B5-6-01, HomeReady Mortgage Loan and Borrower Eligibility (06/04/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b5-6-01/homeready-mortgage-loan-and-borrower-eligibility"
+  },
+  {
+   "section": "B5-6-02",
+   "title": "B5-6-02, HomeReady Mortgage Underwriting Methods and Requirements (11/05/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b5-6-02/homeready-mortgage-underwriting-methods-and-requirements"
+  },
+  {
+   "section": "B5-6-03",
+   "title": "B5-6-03, HomeReady Mortgage Loan Pricing, Mortgage Insurance, and Special Feature Codes (06/05/2024)",
+   "url": "https://selling-guide.fanniemae.com/sel/b5-6-03/homeready-mortgage-loan-pricing-mortgage-insurance-and-special-feature-codes"
+  },
+  {
+   "section": "B5-7-01",
+   "title": "B5-7-01, High LTV Refinance Loan and Borrower Eligibility (08/06/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b5-7-01/high-ltv-refinance-loan-and-borrower-eligibility"
+  },
+  {
+   "section": "B5-7-02",
+   "title": "B5-7-02, High LTV Refinance Underwriting, Documentation, and Collateral Requirements for the New Loan (09/03/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b5-7-02/high-ltv-refinance-underwriting-documentation-and-collateral-requirements-new-loan"
+  },
+  {
+   "section": "B5-7-03",
+   "title": "B5-7-03, High LTV Refinance Alternative Qualification Path (06/04/2025)",
+   "url": "https://selling-guide.fanniemae.com/sel/b5-7-03/high-ltv-refinance-alternative-qualification-path"
+  },
+  {
+   "section": "B5-7-04",
+   "title": "B5-7-04, High LTV Refinance Representations and Warranties (03/01/2023)",
+   "url": "https://selling-guide.fanniemae.com/sel/b5-7-04/high-ltv-refinance-representations-and-warranties"
+  },
+  {
+   "section": "B5-7-05",
+   "title": "B5-7-05, High LTV Refinance Pricing, Mortgage Insurance, and Special Feature Codes (08/07/2018)",
+   "url": "https://selling-guide.fanniemae.com/sel/b5-7-05/high-ltv-refinance-pricing-mortgage-insurance-and-special-feature-codes"
+  }
+ ]
+}

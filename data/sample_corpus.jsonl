@@ -1,0 +1,10 @@
+{"pid": "P1", "text": "Debt-to-income: a total debt-to-income ratio up to 36% is acceptable. Ratios between 36% and 45% require compensating factors. Ratios above 50% are not eligible."}
+{"pid": "P2", "text": "Credit score: the minimum representative credit score is 620. Scores between 620 and 679 increase risk and should be weighed with other factors."}
+{"pid": "P3", "text": "Compensating factors: substantial cash reserves, a low loan-to-value ratio, a long and stable employment history, or minimal increase in housing payment may offset a higher debt-to-income ratio."}
+{"pid": "P4", "text": "Reserves: borrowers should document liquid reserves. Two or more months of mortgage payments in reserve strengthens an application with elevated risk."}
+{"pid": "P5", "text": "Employment history: lenders should verify a two-year history of employment. Shorter histories require explanation, such as recent graduation."}
+{"pid": "P6", "text": "Down payment and loan-to-value: a down payment under 10% raises the loan-to-value ratio and increases risk; mortgage insurance is required above 80% loan-to-value."}
+{"pid": "P7", "text": "Layered risk: when several risk factors are present together, such as a lower credit score, high debt-to-income ratio, and low down payment, the overall risk is greater than each factor alone."}
+{"pid": "P8", "text": "Income stability: income must be stable and likely to continue for at least three years. Variable hourly income should be averaged over two years."}
+{"pid": "P9", "text": "Payment shock: a large increase from current rent to the proposed housing payment is a risk factor; a history of on-time rent payments at a similar amount reduces it."}
+{"pid": "P10", "text": "Documentation: all income, assets, and debts used to qualify must be verified with pay stubs, bank statements, and credit reports."}
