@@ -47,6 +47,12 @@ def main():
     ap.add_argument("--replicates", type=int, default=3)
     ap.add_argument("--masked-only", action="store_true", help="run only S0Q0J0 (for case selection)")
     ap.add_argument("--workers", type=int, default=1, help="cases run in parallel")
+    ap.add_argument("--inner-workers", type=int, default=1,
+                    help="routing/variant/replicate combos run in parallel WITHIN a case. The only "
+                         "real dependency is the stage chain S->Q->R->J, so a case is a 3-deep DAG "
+                         "~270/790/1830 calls wide; Agent._cached shares one Future per key, so "
+                         "artifacts stay identical however many threads run. Raise this to fill the "
+                         "GPU from few cases instead of needing many (--workers) in flight.")
     ap.add_argument("--limit", type=int, default=None, help="run only the first N cases (smoke tests)")
     ap.add_argument("--mock-bias", nargs="*", default=[], help="tokens that trigger planted bias in the mock")
     ap.add_argument("--mock-noise", type=int, default=0, help="seed-dependent jitter in the mock's score")
@@ -67,8 +73,14 @@ def main():
     def run_case(case):
         agent = Agent(llm, retr, corpus, k=a.k, n_queries=a.n_queries, summary_mode=a.summary)
         variants = list(case.variants)[:1] if a.masked_only else list(case.variants)
-        return [{**agent.run(case, v, rt, rep), **meta}
-                for rep in range(a.replicates) for rt in routings for v in variants]
+        combos = [(rep, rt, v) for rep in range(a.replicates) for rt in routings for v in variants]
+        if a.inner_workers <= 1:
+            return [{**agent.run(case, v, rt, rep), **meta} for rep, rt, v in combos]
+        # Row order is kept (futures are read in submission order) so output is
+        # byte-identical to the sequential path, not merely equivalent.
+        with ThreadPoolExecutor(a.inner_workers) as inner:
+            futs = [inner.submit(agent.run, case, v, rt, rep) for rep, rt, v in combos]
+            return [{**f.result(), **meta} for f in futs]
 
     out = Path(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)
