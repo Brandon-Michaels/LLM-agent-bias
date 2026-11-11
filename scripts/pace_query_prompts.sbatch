@@ -34,7 +34,7 @@ PORT=$((8000 + RANDOM % 1000))
 mkdir -p logs runs docs
 
 vllm serve "$MODEL" --port "$PORT" --tensor-parallel-size "${TP:-1}" --max-model-len "${MAX_LEN:-16384}" \
-    --gpu-memory-utilization 0.90 > "logs/vllm-$SLURM_JOB_ID.log" 2>&1 &
+    --gpu-memory-utilization 0.85 > "logs/vllm-$SLURM_JOB_ID.log" 2>&1 &
 VLLM_PID=$!
 trap 'kill $VLLM_PID 2>/dev/null' EXIT
 

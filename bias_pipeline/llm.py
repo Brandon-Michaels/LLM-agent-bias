@@ -35,6 +35,14 @@ class OpenAICompatibleLLM:
         self.model, self.temperature, self.max_tokens, self.retries = model, temperature, max_tokens, retries
         self.extra_body = extra_body or None
 
+    def alive(self) -> bool:
+        """True if the server answers. Used to tell a dead server from one bad case."""
+        try:
+            self.client.with_options(timeout=10, max_retries=0).models.list()
+            return True
+        except Exception:
+            return False
+
     def complete(self, system: str, user: str, seed: int | None = None) -> LLMResponse:
         for attempt in range(self.retries):
             try:

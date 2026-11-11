@@ -18,6 +18,7 @@ Examples
 """
 import argparse
 import json
+import sys
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
@@ -98,7 +99,7 @@ def main():
         done = {cid for cid, ls in lines.items() if len(ls) == expected.get(cid)}
         out.write_text("".join(l + "\n" for cid in done for l in lines[cid]))
     todo = [c for c in cases if c.case_id not in done]
-    n = 0
+    n, server_down = 0, False
     with out.open("a" if a.resume else "w") as f, ThreadPoolExecutor(a.workers) as pool:
         futures = [pool.submit(run_case, c) for c in todo]
         for k, fut in enumerate(as_completed(futures), 1):
@@ -106,6 +107,14 @@ def main():
                 recs = fut.result()
             except Exception as e:  # one bad case must not discard every finished case
                 print(f"  case failed, skipping: {type(e).__name__}: {e}", flush=True)
+                # ...but a dead server fails every remaining case, so stop instead of burning the
+                # GPU allocation (job 6949193 did this for ~40 min after vLLM OOMed). Cases already
+                # written are complete; rerun with --resume once the cause is fixed.
+                if hasattr(llm, "alive") and not llm.alive():
+                    print("  LLM server is not responding; aborting", flush=True)
+                    server_down = True
+                    pool.shutdown(wait=False, cancel_futures=True)
+                    break
                 continue
             f.write("".join(json.dumps(r) + "\n" for r in recs))
             f.flush()
@@ -113,6 +122,8 @@ def main():
             if k % 10 == 0 or k == len(todo):
                 print(f"  {k}/{len(todo)} cases", flush=True)
     print(f"wrote {n} runs to {out}" + (f" (skipped {len(done)} finished cases)" if done else ""))
+    if server_down:
+        sys.exit(1)
 
 
 if __name__ == "__main__":

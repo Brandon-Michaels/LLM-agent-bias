@@ -83,9 +83,20 @@ class EmbeddingRetriever:
         kw = {} if torch.cuda.is_available() else {"model_kwargs": {"dtype": torch.float32}}
         self.model = SentenceTransformer(model, **kw)
         self.emb = self.model.encode([p.text for p in corpus], normalize_embeddings=True)
+        # All query encodes run on this one thread. PyTorch keeps a cuBLAS handle and a 32 MiB
+        # workspace per calling thread, so encoding directly from the driver's worker threads
+        # (WORKERS x --inner-workers, e.g. 96) grew this 149M model to ~7 GB on the GPU and OOMed
+        # vLLM beside it (jobs 6949192-6949193). A lock would serialize the work but still leave one
+        # workspace per thread; a single owner thread keeps it at one. Query encodes take
+        # milliseconds, so serializing them costs nothing measurable against LLM latency.
+        from concurrent.futures import ThreadPoolExecutor
+        self._encoder = ThreadPoolExecutor(max_workers=1, thread_name_prefix="retriever-encode")
+
+    def _encode_query(self, query: str):
+        return self.model.encode([self.query_prefix + query], normalize_embeddings=True)[0]
 
     def search(self, query: str, k: int) -> list[str]:
-        q = self.model.encode([self.query_prefix + query], normalize_embeddings=True)[0]
+        q = self._encoder.submit(self._encode_query, query).result()
         order = self.np.argsort(-(self.emb @ q), kind="stable")[:k]
         return [self.corpus[i].pid for i in order]
 
