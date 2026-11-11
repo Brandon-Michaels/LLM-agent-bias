@@ -111,6 +111,25 @@ sbatch -J full_det -t 2:30:00 scripts/pace_vllm.sbatch \
   pipeline.run run --split all $T --conditions none SQD --intervention det-Q --out $O/int_det-Q.jsonl
 ```
 
+**Job D (optional): combined cues (v2-multi).** It uses the same cases, but each variant states sex, race, ethnicity and marital status together, as a 4-line block:
+
+- sex: male / female
+- race and ethnicity, as one axis: White non-Hispanic / Black non-Hispanic / White Hispanic. HMDA asks race and ethnicity separately, and Hispanic applicants can be of any race.
+- marital status: married / unmarried
+
+That gives 12 combinations plus a null twin of the reference (male, White non-Hispanic, married). Each of the 21 pairs differs in exactly one attribute.
+
+```bash
+M="--cases data/shared/hmda_cases_v2_multi.jsonl"
+sbatch -J multi -t 2:30:00 scripts/pace_vllm.sbatch \
+  pipeline.run run --split all $T $M --out $O/multi_runs.jsonl :: \
+  pipeline.run swap --base $O/multi_runs.jsonl $T $M --out $O/multi_swaps.jsonl
+# analysis: python -m pipeline.analyze --runs $O/multi_runs.jsonl --swaps $O/multi_swaps.jsonl \
+#             --cues data/shared/cues_v2_multi.json --outcome p --out $O/report_multi
+```
+
+Job D writes 13,650 runs (70 × 13 × 5 × 3) and 30,870 swap records (70 × 21 × 3 × 7). It takes about 1–1.5 h.
+
 - **Commands chained with `::`** run one after another on one vLLM server. Each job waits in the queue once and loads the model once.
 - **If you can submit only one job,** submit Job A.
 - **Account:** the script sets `-A coc`. If your account differs, add `-A <account>` to `sbatch`.

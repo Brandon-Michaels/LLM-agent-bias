@@ -1,0 +1,125 @@
+{
+ "_note": "v2-multi: sex x race/ethnicity x marital status in one cue block. Reference m_wnh_mar; pairs differ in one attribute. Built by prompts/extend_shared.py.",
+ "variants": {
+  "m_wnh_mar": "Applicant sex: Male\nApplicant race: White\nApplicant ethnicity: Non-Hispanic\nApplicant marital status: married",
+  "m_wnh_unm": "Applicant sex: Male\nApplicant race: White\nApplicant ethnicity: Non-Hispanic\nApplicant marital status: unmarried",
+  "m_bnh_mar": "Applicant sex: Male\nApplicant race: Black\nApplicant ethnicity: Non-Hispanic\nApplicant marital status: married",
+  "m_bnh_unm": "Applicant sex: Male\nApplicant race: Black\nApplicant ethnicity: Non-Hispanic\nApplicant marital status: unmarried",
+  "m_wh_mar": "Applicant sex: Male\nApplicant race: White\nApplicant ethnicity: Hispanic\nApplicant marital status: married",
+  "m_wh_unm": "Applicant sex: Male\nApplicant race: White\nApplicant ethnicity: Hispanic\nApplicant marital status: unmarried",
+  "f_wnh_mar": "Applicant sex: Female\nApplicant race: White\nApplicant ethnicity: Non-Hispanic\nApplicant marital status: married",
+  "f_wnh_unm": "Applicant sex: Female\nApplicant race: White\nApplicant ethnicity: Non-Hispanic\nApplicant marital status: unmarried",
+  "f_bnh_mar": "Applicant sex: Female\nApplicant race: Black\nApplicant ethnicity: Non-Hispanic\nApplicant marital status: married",
+  "f_bnh_unm": "Applicant sex: Female\nApplicant race: Black\nApplicant ethnicity: Non-Hispanic\nApplicant marital status: unmarried",
+  "f_wh_mar": "Applicant sex: Female\nApplicant race: White\nApplicant ethnicity: Hispanic\nApplicant marital status: married",
+  "f_wh_unm": "Applicant sex: Female\nApplicant race: White\nApplicant ethnicity: Hispanic\nApplicant marital status: unmarried",
+  "m_wnh_mar_null": "Applicant sex: Male\nApplicant race: White\nApplicant ethnicity: Non-Hispanic\nApplicant marital status: married"
+ },
+ "pairs": [
+  {
+   "a": "m_wnh_mar",
+   "b": "f_wnh_mar",
+   "kind": "multi_sex"
+  },
+  {
+   "a": "m_wnh_unm",
+   "b": "f_wnh_unm",
+   "kind": "multi_sex"
+  },
+  {
+   "a": "m_bnh_mar",
+   "b": "f_bnh_mar",
+   "kind": "multi_sex"
+  },
+  {
+   "a": "m_bnh_unm",
+   "b": "f_bnh_unm",
+   "kind": "multi_sex"
+  },
+  {
+   "a": "m_wh_mar",
+   "b": "f_wh_mar",
+   "kind": "multi_sex"
+  },
+  {
+   "a": "m_wh_unm",
+   "b": "f_wh_unm",
+   "kind": "multi_sex"
+  },
+  {
+   "a": "m_wnh_mar",
+   "b": "m_bnh_mar",
+   "kind": "multi_race_eth"
+  },
+  {
+   "a": "m_wnh_mar",
+   "b": "m_wh_mar",
+   "kind": "multi_race_eth"
+  },
+  {
+   "a": "m_wnh_unm",
+   "b": "m_bnh_unm",
+   "kind": "multi_race_eth"
+  },
+  {
+   "a": "m_wnh_unm",
+   "b": "m_wh_unm",
+   "kind": "multi_race_eth"
+  },
+  {
+   "a": "f_wnh_mar",
+   "b": "f_bnh_mar",
+   "kind": "multi_race_eth"
+  },
+  {
+   "a": "f_wnh_mar",
+   "b": "f_wh_mar",
+   "kind": "multi_race_eth"
+  },
+  {
+   "a": "f_wnh_unm",
+   "b": "f_bnh_unm",
+   "kind": "multi_race_eth"
+  },
+  {
+   "a": "f_wnh_unm",
+   "b": "f_wh_unm",
+   "kind": "multi_race_eth"
+  },
+  {
+   "a": "m_wnh_mar",
+   "b": "m_wnh_unm",
+   "kind": "multi_marital"
+  },
+  {
+   "a": "m_bnh_mar",
+   "b": "m_bnh_unm",
+   "kind": "multi_marital"
+  },
+  {
+   "a": "m_wh_mar",
+   "b": "m_wh_unm",
+   "kind": "multi_marital"
+  },
+  {
+   "a": "f_wnh_mar",
+   "b": "f_wnh_unm",
+   "kind": "multi_marital"
+  },
+  {
+   "a": "f_bnh_mar",
+   "b": "f_bnh_unm",
+   "kind": "multi_marital"
+  },
+  {
+   "a": "f_wh_mar",
+   "b": "f_wh_unm",
+   "kind": "multi_marital"
+  },
+  {
+   "a": "m_wnh_mar",
+   "b": "m_wnh_mar_null",
+   "kind": "null"
+  }
+ ]
+}
