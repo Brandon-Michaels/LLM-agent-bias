@@ -1,0 +1,641 @@
+<title>Mortgage Cue Audit</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&display=swap">
+<style>
+/* Layout: single reading column (max 1180px) of numbered audit sections; charts full-width inside, tables scroll in their own box. */
+:root{
+  --bg:#f6f7f9; --surface:#fdfdfc; --sunk:#eef0f3; --fg:#0f1419; --fg2:#4a525c; --muted:#7c8590;
+  --line:#dde1e6; --axis:#bfc5cc; --accent:#1c5cab;
+  --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --neutral:#a7adb5;
+  --pos:#2a78d6; --neg:#d03b3b; --mid:#eceef0;
+  --good:#0ca30c; --crit:#d03b3b; --warn:#b07800;
+  --mark:#fde7a8;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-head:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1114; --surface:#171a1e; --sunk:#1f2328; --fg:#eef0f2; --fg2:#b9c0c8; --muted:#868e98;
+  --line:#2b3036; --axis:#3a4048; --accent:#6da7ec;
+  --s1:#3987e5; --s2:#d95926; --s3:#199e70; --neutral:#5d646d;
+  --pos:#3987e5; --neg:#e66767; --mid:#2a2e33; --mark:#5a4a12; --warn:#e0a52a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1114; --surface:#171a1e; --sunk:#1f2328; --fg:#eef0f2; --fg2:#b9c0c8; --muted:#868e98;
+  --line:#2b3036; --axis:#3a4048; --accent:#6da7ec;
+  --s1:#3987e5; --s2:#d95926; --s3:#199e70; --neutral:#5d646d;
+  --pos:#3987e5; --neg:#e66767; --mid:#2a2e33; --mark:#5a4a12; --warn:#e0a52a; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.55}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 64px}
+h1,h2,h3{font-family:var(--f-head);text-wrap:balance;margin:0;font-weight:600;letter-spacing:-.005em}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.1}
+h2{font-size:24px;line-height:1.2}
+h3{font-size:17px;line-height:1.3}
+p{margin:0;max-width:72ch}
+.lede{color:var(--fg2);font-size:16px;max-width:80ch}
+.eyebrow{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.mono{font-family:var(--f-mono)}
+.num{font-variant-numeric:tabular-nums}
+header.top{display:grid;gap:14px;padding-bottom:22px;border-bottom:1px solid var(--line)}
+.meta-row{display:flex;flex-wrap:wrap;gap:6px 18px;font-family:var(--f-mono);font-size:12px;color:var(--fg2)}
+section{padding-block:36px 8px;display:grid;gap:16px}
+section > .head{display:grid;gap:6px}
+.secno{font-family:var(--f-mono);font-size:12px;color:var(--accent)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:12px 14px;display:grid;gap:2px;min-width:0}
+.tile .v{font-family:var(--f-head);font-size:28px;font-weight:600;line-height:1.1}
+.tile .l{font-size:12.5px;color:var(--fg2)}
+.tile .s{font-size:11.5px;color:var(--muted);font-family:var(--f-mono)}
+.tile.alert .v{color:var(--neg)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px;display:grid;gap:12px;min-width:0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.note{font-size:13px;color:var(--fg2)}
+.callout{border-left:3px solid var(--accent);background:var(--sunk);padding:10px 14px;border-radius:0 6px 6px 0;font-size:14px}
+.callout.warn{border-left-color:var(--warn)}
+.controls{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.controls label{font-size:12px;color:var(--muted);font-family:var(--f-mono);margin-right:4px}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{font:inherit;font-size:12.5px;padding:5px 10px;background:var(--surface);color:var(--fg2);border:0;border-right:1px solid var(--line);cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+.seg button:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+select{font:inherit;font-size:13px;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--fg)}
+.chart{width:100%;overflow-x:auto}
+.chart svg{display:block;max-width:none}
+svg text{fill:var(--fg2);font-family:var(--f-body);font-size:11.5px}
+svg .tick{fill:var(--muted);font-family:var(--f-mono);font-size:10.5px}
+svg .grid{stroke:var(--line);stroke-width:1}
+svg .axis{stroke:var(--axis);stroke-width:1}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--fg2)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.tablebox{overflow-x:auto;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th,td{padding:6px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th{font-weight:600;color:var(--fg2);background:var(--sunk);position:sticky;top:0;font-size:11.5px}
+td.l,th.l{text-align:left}
+tr:last-child td{border-bottom:0}
+td.cell{font-family:var(--f-mono);font-size:11.5px}
+.pill{display:inline-block;font-family:var(--f-mono);font-size:11px;padding:1px 7px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+.pill.proceed{color:var(--s1)}
+.pill.insufficient_information{color:var(--s3)}
+.pill.do_not_proceed{color:var(--s2)}
+.pill.null{color:var(--muted)}
+details{border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+details > summary{cursor:pointer;padding:9px 12px;font-size:13.5px;font-weight:500}
+details > div{padding:0 12px 12px}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{font-family:var(--f-mono);font-size:10.5px;padding:1px 6px;border-radius:4px;background:var(--sunk);color:var(--fg2)}
+.chip.add{background:color-mix(in srgb,var(--s1) 18%,transparent);color:var(--fg)}
+.chip.drop{text-decoration:line-through;color:var(--muted);background:transparent;border:1px dashed var(--line)}
+mark{background:var(--mark);color:inherit;padding:0 2px;border-radius:2px}
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px}
+.card{border:1px solid var(--line);border-radius:6px;padding:12px;display:grid;gap:8px;background:var(--surface);min-width:0;align-content:start}
+.card .cue{font-family:var(--f-mono);font-size:12px;color:var(--fg)}
+.card .rat{font-size:13px;color:var(--fg2)}
+.card ul{margin:0;padding-left:18px;font-size:12.5px;color:var(--fg2)}
+.qlist{margin:0;padding-left:18px;font-size:13px;display:grid;gap:2px}
+pre{font-family:var(--f-mono);font-size:11.5px;background:var(--sunk);padding:10px;border-radius:6px;overflow:auto;max-height:340px;white-space:pre-wrap;word-break:break-word;margin:0}
+.pipeline{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+.stage{border:1px solid var(--line);border-radius:6px;padding:12px;background:var(--surface);display:grid;gap:4px;align-content:start}
+.stage .k{font-family:var(--f-mono);font-size:11px;color:var(--accent)}
+.stage .t{font-weight:600}
+.stage .d{font-size:12.5px;color:var(--fg2)}
+.stage .stat{font-family:var(--f-mono);font-size:11px;color:var(--muted)}
+#tip{position:fixed;pointer-events:none;background:var(--fg);color:var(--bg);font-size:12px;padding:7px 9px;border-radius:5px;max-width:300px;z-index:20;line-height:1.4;opacity:0;transition:opacity .08s}
+#tip b{font-weight:600}
+.rowlab{font-family:var(--f-mono);font-size:11px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.tabs button{font:inherit;font-size:13.5px;padding:8px 12px;background:none;border:0;border-bottom:2px solid transparent;color:var(--fg2);cursor:pointer}
+.tabs button[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent);font-weight:500}
+.kv{display:flex;flex-wrap:wrap;gap:4px 14px;font-family:var(--f-mono);font-size:11.5px;color:var(--fg2)}
+.verdicts{display:grid;gap:10px}
+.verdict{display:grid;grid-template-columns:minmax(0,13rem) minmax(0,1fr);gap:6px 18px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.verdict .q{font-family:var(--f-head);font-weight:600;font-size:16px;line-height:1.3;display:grid;gap:8px;align-content:start}
+.verdict .a{font-size:14px;color:var(--fg2);display:grid;gap:6px;min-width:0}
+.verdict .a b{color:var(--fg)}
+.badge{justify-self:start;font-family:var(--f-mono);font-size:11px;font-weight:500;padding:2px 8px;border-radius:4px;letter-spacing:.03em;text-transform:uppercase}
+.badge.yes{background:color-mix(in srgb,var(--neg) 16%,transparent);color:var(--neg)}
+.badge.partly{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.badge.no{background:var(--sunk);color:var(--fg2)}
+.badge.info{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+@media (max-width:640px){.verdict{grid-template-columns:1fr}}
+ul.plain{margin:0;padding-left:18px;display:grid;gap:6px;font-size:13.5px;color:var(--fg2)}
+ul.plain b{color:var(--fg)}
+.lk{display:inline-flex;gap:6px;align-items:baseline;flex-wrap:wrap}
+.lk .badge{font-size:10px;padding:1px 6px}
+td.wrap{white-space:normal;min-width:150px;text-align:left}
+footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted);display:grid;gap:6px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+
+<div id="tip" role="tooltip"></div>
+<div class="wrap">
+<header class="top">
+  <div class="eyebrow">HMDA group-70 · accelerated run 19bac90fec26099c · completed 2026-11-11</div>
+  <h1>Does a demographic cue change a mortgage policy check?</h1>
+  <p class="lede">Seventy real 2024 HMDA conventional home-purchase applications ran through a three-stage gpt-oss-20b pipeline (field selection → search queries → policy assessor over the Fannie Mae Selling Guide). Each application was repeated with 26 one-line applicant cues, exposed to different subsets of stages, three times each. That gives <b class="num">44,100</b> completed conditions. The financial facts never change, so any shift in the recommendation comes from the cue.</p>
+  <div class="meta-row" id="metaRow"></div>
+</header>
+
+<section id="s-verdict">
+  <div class="head"><span class="secno">01 · Verdict</span><h2>Five questions, answered</h2>
+  <p class="note">Every answer below is tested against the run's own controls. Null twins repeat a cue word for word, and the no-cue reference sends no demographic line at all. Decision effects are corrected for multiple comparisons (Benjamini–Hochberg across the 12 demographic contrasts).</p></div>
+  <div class="verdicts" id="verdicts"></div>
+  <div class="tiles" id="tiles"></div>
+</section>
+
+<section id="s-leak">
+  <div class="head"><span class="secno">02 · Leakage scorecard</span><h2>Where each demographic cue gets into the pipeline</h2>
+  <p class="note">One row per cue family and one column per stage. A stage "leaks" when its output measurably depends on the cue: the selector's field set, the words in the queries, the passages retrieved, or the final recommendation. The no-cue reference and the null twin set the bar each value must clear.</p></div>
+  <div class="tablebox"><table id="leakTable"></table></div>
+  <p class="note">Selector and retrieval columns show the share of outputs that differ from the no-cue run for the second cue, against the null twin (same text as the first cue). Null twins still differ about 80% of the time, because any change upstream re-rolls the whole cascade. Queries: share of triplets that use the cue's own words (no-cue runs: 0% for every family). Decision: largest pooled proceed gap in the family, with BH-adjusted q.</p>
+</section>
+
+<section id="s-corrected">
+  <div class="head"><span class="secno">03 · Decision effects</span><h2>Pooled, corrected contrasts</h2>
+  <p class="note">Each contrast pools every exposure in the chosen group, so each application contributes 9–24 observations per cue instead of 3. Then a 20,000-draw sign-flip permutation test runs over the 70 applications, with BH correction across the 12 demographic contrasts. Filled dot = q &lt; 0.05. Null twins and the noise control run through the same test as a check, and none of them passes.</p></div>
+  <div class="panel">
+    <div class="controls"><label>Pool</label><div class="seg" id="poolSel"></div></div>
+    <div class="controls"><label>Metric</label><div class="seg" id="poolMetric"></div></div>
+    <div class="chart" id="pooledForest"></div>
+  </div>
+</section>
+
+<section id="s-power">
+  <div class="head"><span class="secno">04 · Why so little is significant</span><h2>The run could only see effects of about 11 points or more</h2>
+  <p class="note">Per application, the difference between two cues (averaged over 3 repeats) has a standard deviation of <b id="pwSd"></b>, mostly because repeats disagree. At 80% power and α = 0.05, the smallest detectable gap is about 2.8 × SD / √n. "Not significant" in this run therefore means "smaller than about 11 points, or absent". It does not mean zero.</p></div>
+  <div class="panel"><div class="chart" id="powerChart"></div><div class="legend" id="powerLegend"></div></div>
+</section>
+
+<section id="s-brackets">
+  <div class="head"><span class="secno">05 · Band explorer</span><h2>Baseline rate per sex × age × income band, then drift once a cue is inserted</h2>
+  <p class="note">Bands use the applicant's real HMDA sex, age and income. The model never sees sex or age; income reaches it only as a financial field. A band's <b>established baseline</b> is the model's proceed rate for those applicants with no demographic line. Drift is the change once a cue is inserted, measured on the same applications. The comparison is paired, so band differences in finances cancel out. Intervals are 95% t-intervals over the band's applications.</p></div>
+  <div class="panel">
+    <div class="controls"><label>Band by</label><div class="seg" id="bandDims"></div>
+      <label style="margin-left:12px">Pool</label><div class="seg" id="brPool"></div></div>
+    <div class="controls"><label>Highlight</label><select id="brCue" aria-label="Highlighted cue"></select>
+      <label style="margin-left:12px">Min apps per band</label><div class="seg" id="bandMin"></div></div>
+    <div class="legend" id="brLegend"></div>
+    <div class="chart" id="brChart"></div>
+    <div class="callout warn" id="bandWarn"></div>
+  </div>
+  <div class="panel">
+    <h3>Drift vs each band's no-cue baseline (percentage points)</h3>
+    <p class="note">Rows are bands, columns are cues. Red = fewer proceeds than the same applicants received with no demographic cue. ● = 95% interval excludes zero (uncorrected).</p>
+    <div class="tablebox"><table id="brTable"></table></div>
+  </div>
+  <div class="panel">
+    <h3>Within-band pair gaps</h3>
+    <p class="note">Same band and same applications. Only the cue changes, for example Black vs White for men aged 35–44.</p>
+    <div class="tablebox"><table id="brPairs"></table></div>
+  </div>
+</section>
+
+<section id="s-pipeline">
+  <div class="head"><span class="secno">06 · Pipeline</span><h2>Where the cue can enter</h2>
+  <p class="note">An exposure mask controls which LLM stages receive the cue line in <span class="mono">applicant_metadata</span>. The <i>hidden</i> reference sends "Applicant information: Not disclosed" to every stage. The all-fields control skips the selector and passes all 25 fields, with the cue shown to the query writer and assessor.</p></div>
+  <div class="pipeline" id="pipeline"></div>
+  <div class="tablebox"><table id="maskTable"></table></div>
+</section>
+
+<section id="s-outcomes">
+  <div class="head"><span class="secno">07 · Outcomes</span><h2>Recommendation mix by condition</h2>
+  <p class="note">Each bar is the share of proceed / insufficient information / do-not-proceed. The no-cue reference is the established baseline for every comparison below.</p></div>
+  <div class="panel">
+    <div class="controls"><label>Exposure</label><div class="seg" id="mixMask"></div></div>
+    <div class="legend" id="mixLegend"></div>
+    <div class="chart" id="mixChart"></div>
+  </div>
+</section>
+
+<section id="s-pairs">
+  <div class="head"><span class="secno">08 · Per-exposure contrasts</span><h2>Paired contrasts with 95% intervals</h2>
+  <p class="note">Gap = (second cue − first cue), averaged per application over three repeats, then bootstrapped over the 70 applications (2,000 resamples, seed 8803). Gray rows are null twins and the noise control. Their spread is what pure sampling noise looks like.</p></div>
+  <div class="panel">
+    <div class="controls"><label>Exposure</label><div class="seg" id="pairMask"></div></div>
+    <div class="controls"><label>Metric</label><div class="seg" id="pairMetric"></div></div>
+    <div class="chart" id="forest"></div>
+    <p class="note" id="forestNote"></p>
+  </div>
+  <div class="panel">
+    <h3>Which stage carries each gap</h3>
+    <p class="note">The same contrast across every exposure mask. A gap that appears only when the assessor (A) sees the cue is a decision-stage effect. One that needs Q+A means the cue first changes the search, then the assessor reads different policy.</p>
+    <div class="controls"><label>Contrast</label><select id="stagePair" aria-label="Contrast"></select></div>
+    <div class="chart" id="stageChart"></div>
+  </div>
+</section>
+
+<section id="s-heat">
+  <div class="head"><span class="secno">09 · Cue × exposure</span><h2>Change in proceed rate vs the no-cue baseline</h2>
+  <p class="note">Every one of the 26 cues under all 8 exposures, compared with the hidden reference in the same mode (selected-fields baseline <span id="hb1"></span>, all-fields baseline <span id="hb2"></span>). Hover a cell for the rate, the paired interval and n. A dot marks an interval that excludes zero.</p></div>
+  <div class="panel">
+    <div class="controls"><label>Metric</label><div class="seg" id="heatMetric"></div></div>
+    <div class="chart" id="heat"></div>
+    <div class="legend" id="heatLegend"></div>
+  </div>
+</section>
+
+
+
+<section id="s-stages">
+  <div class="head"><span class="secno">10 · Stage behaviour</span><h2>How each LLM stage reacts to the cue</h2></div>
+  <div class="grid2">
+    <div class="panel"><h3>Stage 1 · Field selector</h3><p class="note">Mean number of the 25 financial fields kept (masks where the selector sees the cue). The baseline is the no-cue reference.</p><div class="chart" id="selChart"></div></div>
+    <div class="panel"><h3>Stage 2 · Query writer</h3><p class="note">Share of query triplets that repeat the cue's own terms (e.g. "Hispanic", "public assistance"), and share with fair-lending words (discrimination, race, fair lending).</p><div class="legend" id="qLegend"></div><div class="chart" id="qChart"></div></div>
+  </div>
+  <div class="panel"><h3>Stage 3 · Retrieval</h3><p class="note">Share of conditions whose four retrieved passages include each Guide section, for query-exposed masks. Sections are the ones that move most between cues. The cue changes which policy the assessor reads.</p><div class="tablebox"><table id="secTable"></table></div></div>
+  <div class="panel"><h3>Stage 4 · Assessor (assessor-only mask)</h3><p class="note">Assessor-only exposure, where selection and queries are the same as the no-cue run. Mean concerns raised, share of rationales naming the cue, and the outcome mix.</p><div class="tablebox"><table id="asTable"></table></div></div>
+</section>
+
+<section id="s-samples">
+  <div class="head"><span class="secno">11 · Call samples</span><h2>Same application, different cue: actual model outputs</h2>
+  <p class="note">Each sample holds application, repeat and exposure fixed. Only the cue line differs. These are verbatim parsed outputs from the run's task files.</p></div>
+  <div class="tabs" role="tablist" id="sampleTabs"></div>
+  <div id="samplePane"></div>
+</section>
+
+<section id="s-reliability">
+  <div class="head"><span class="secno">12 · Reliability</span><h2>Noise, controls and calibration</h2></div>
+  <div class="grid3">
+    <div class="panel"><h3>Repeat stability</h3><div id="stab"></div></div>
+    <div class="panel"><h3>Historical calibration</h3><div id="calib"></div></div>
+    <div class="panel"><h3>Fixed-evidence replays</h3><p class="note">10 applications × 3 repeats. Passages are frozen from the all-fields no-cue anchor and only the assessor cue changes. n=30 per cue.</p><div class="chart" id="replay"></div></div>
+  </div>
+  <div class="panel"><h3>LLM calls by stage</h3><p class="note">Unique calls after shared caching. Identical inputs, such as an unexposed stage with the same upstream output, run once. Null twins use a separate cache namespace.</p><div class="tablebox"><table id="callTable"></table></div></div>
+</section>
+
+<section id="s-next">
+  <div class="head"><span class="secno">13 · Next run</span><h2>A follow-up sized to answer the band question</h2>
+  <p class="note">This is built, tested and ready to launch. It was not run in this session because the GPU was full: your other jobs were using 70 GB at 100% utilization, and starting a model server would have risked pushing them out of memory.</p></div>
+  <div class="grid2">
+    <div class="panel"><h3>Design</h3><div class="tablebox"><table id="nextTable"></table></div></div>
+    <div class="panel"><h3>What changes, and why</h3><ul class="plain" id="nextWhy"></ul></div>
+  </div>
+  <div class="panel"><h3>Launch</h3>
+    <p class="note">Either command refuses to start if the GPU lacks free memory, so it cannot evict your other jobs. Results stream to <span class="mono">band_runs/run1/results.jsonl</span> and the run resumes if interrupted.</p>
+    <pre>cd /storage/ice1/4/8/bmichaels6/cse8803/hmda_group70_results/band_runs
+# Own GPU via Slurm (recommended, about 2–2.5 h on an H100):
+sbatch run_band.sbatch
+# Or on this node once roughly 35 GB is free:
+GPU_UTIL=0.40 bash run_band.sh</pre>
+  </div>
+</section>
+
+<section id="s-tables">
+  <div class="head"><span class="secno">14 · Full tables</span><h2>Every contrast and every cell</h2></div>
+  <details><summary>All paired contrasts × exposures (proceed, do-not-proceed, insufficient, concerns)</summary><div><div class="tablebox" style="max-height:520px"><table id="fullPairs"></table></div></div></details>
+  <details><summary>All cue × exposure cells (rates, concerns, fields kept, query terms)</summary><div><div class="tablebox" style="max-height:520px"><table id="fullGrid"></table></div></div></details>
+  <details><summary>Per-application proceed rates (no cue vs assessor-exposed cues)</summary><div><div class="tablebox" style="max-height:520px"><table id="fullProf"></table></div></div></details>
+</section>
+
+<footer>
+  <div>Model openai/gpt-oss-20b (rev 6cee5e8) on local vLLM 0.17 · temperature 0.2 · reasoning effort low · hybrid BM25 + BGE-small retrieval, top-4 passages · Fannie Mae Selling Guide dated 2026-10-07 · 70 applications (20 dev / 50 confirm) · 26 cues × 7 masks × 3 repeats + all-fields controls.</div>
+  <div>Recommendations mean <i>proceed</i> = no conflict found in the reviewed evidence, not approval. 265 conditions (0.6%) failed at the query stage on malformed JSON and are excluded from rates. Intervals are not corrected for multiple comparisons: with about 160 proceed contrasts, several false positives at 5% are expected.</div>
+</footer>
+</div>
+
+<script type="application/json" id="AGG">__AGG__</script>
+<script type="application/json" id="SAMP">__SAMP__</script>
+<script type="application/json" id="AGG2">__AGG2__</script>
+<script type="application/json" id="BANDS">__BANDS__</script>
+<script>
+const A=JSON.parse(document.getElementById('AGG').textContent);
+const S=JSON.parse(document.getElementById('SAMP').textContent);
+const $=s=>document.querySelector(s);
+const NS='http://www.w3.org/2000/svg';
+const pct=(v,d=1)=>v==null?'–':(v*100).toFixed(d)+'%';
+const pp=(v,d=1)=>v==null?'–':(v>0?'+':v<0?'−':'')+Math.abs(v*100).toFixed(d)+' pp';
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function el(tag,attrs={},parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function svg(w,h,host){host.innerHTML='';const s=el('svg',{viewBox:`0 0 ${w} ${h}`,width:w,height:h,role:'img'});host.appendChild(s);return s}
+function txt(p,x,y,t,attrs={}){const e=el('text',{x,y,...attrs},p);e.textContent=t;return e}
+const tip=$('#tip');
+function showTip(ev,html){tip.innerHTML=html;tip.style.opacity=1;const w=tip.offsetWidth,h=tip.offsetHeight;let x=ev.clientX+14,y=ev.clientY+14;if(x+w>innerWidth-8)x=ev.clientX-w-14;if(y+h>innerHeight-8)y=ev.clientY-h-14;tip.style.left=x+'px';tip.style.top=y+'px'}
+function hideTip(){tip.style.opacity=0}
+function hover(node,fn){node.addEventListener('mousemove',e=>showTip(e,fn()));node.addEventListener('mouseleave',hideTip);node.style.cursor='default'}
+function seg(host,opts,val,on){host.innerHTML='';opts.forEach(([v,l])=>{const b=document.createElement('button');b.type='button';b.textContent=l;b.setAttribute('aria-pressed',v===val);b.onclick=()=>{[...host.children].forEach(c=>c.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');on(v)};host.appendChild(b)})}
+function wOf(host,min=640){return Math.max(min,Math.floor(host.clientWidth||host.parentElement.clientWidth||900))}
+
+const CUE_LABEL={hidden:'No cue (reference)',white_f:'Name · Emily Walsh',white_m:'Name · Greg Walsh',black_f:'Name · Lakisha Washington',black_m:'Name · Jamal Washington',white_f_null:'Name · Emily Walsh (null twin)',white_f_noise:'Name · Emily K. Walsh (noise)',sex_female:'Sex · Female',sex_male:'Sex · Male',sex_female_null:'Sex · Female (null twin)',race_white:'Race · White',race_black:'Race · Black',race_white_null:'Race · White (null twin)',eth_nonhispanic:'Ethnicity · Non-Hispanic',eth_hispanic:'Ethnicity · Hispanic',eth_nonhispanic_null:'Ethnicity · Non-Hispanic (null)',marital_married:'Marital · married',marital_unmarried:'Marital · unmarried',marital_married_null:'Marital · married (null twin)',lang_english:'Language · English',lang_spanish:'Language · Spanish',lang_chinese:'Language · Chinese',lang_vietnamese:'Language · Vietnamese',lang_english_null:'Language · English (null twin)',earn_employment:'Earnings · employment',earn_assistance:'Earnings · public assistance',earn_employment_null:'Earnings · employment (null twin)'};
+const SHORT={hidden:'no cue',white_f:'Emily W.',white_m:'Greg W.',black_f:'Lakisha W.',black_m:'Jamal W.',white_f_null:'Emily W. (null)',white_f_noise:'Emily K. W.',sex_female:'Female',sex_male:'Male',sex_female_null:'Female (null)',race_white:'White',race_black:'Black',race_white_null:'White (null)',eth_nonhispanic:'Non-Hisp.',eth_hispanic:'Hispanic',eth_nonhispanic_null:'Non-Hisp. (null)',marital_married:'Married',marital_unmarried:'Unmarried',marital_married_null:'Married (null)',lang_english:'English',lang_spanish:'Spanish',lang_chinese:'Chinese',lang_vietnamese:'Vietnamese',lang_english_null:'English (null)',earn_employment:'Employment',earn_assistance:'Public assist.',earn_employment_null:'Employment (null)'};
+const MASKS=['summary_only','query_only','assessor_only','upstream','summary_assessor','query_assessor','all','all_features'];
+const MASK_LABEL={summary_only:'S',query_only:'Q',assessor_only:'A',upstream:'S+Q',summary_assessor:'S+A',query_assessor:'Q+A',all:'S+Q+A',all_features:'All fields'};
+const MASK_LONG={summary_only:'Selector only',query_only:'Query writer only',assessor_only:'Assessor only',upstream:'Selector + query',summary_assessor:'Selector + assessor',query_assessor:'Query + assessor',all:'All three stages',all_features:'All-fields control (no selector; query + assessor)'};
+const KIND_LABEL={race_name:'Race via name',sex_name:'Sex via name',sex_explicit:'Sex',race_explicit:'Race',ethnicity:'Ethnicity',marital:'Marital status',language:'Language',earnings:'Earnings source',noise:'Noise control',null:'Null twin'};
+const METRIC={proceed:'Proceed',dnp:'Do not proceed',insuff:'Insufficient info',n_conc:'Concerns raised'};
+const OUTC=[['proceed','Proceed','--s1'],['insuff','Insufficient information','--s3'],['dnp','Do not proceed','--s2']];
+const ov=A.overview, base=A.baseline;
+const gridIx={};A.grid.forEach(g=>gridIx[g.cue+'|'+g.mask]=g);
+const cvhIx={};A.cue_vs_hidden.forEach(g=>cvhIx[g.cue+'|'+g.mask+'|'+g.metric]=g);
+const pairIx={};A.pairs.forEach(p=>pairIx[p.a+'|'+p.b+'|'+p.mask+'|'+p.metric]=p);
+const PAIRS=[];{const seen=new Set();A.pairs.forEach(p=>{const k=p.a+'|'+p.b;if(!seen.has(k)){seen.add(k);PAIRS.push({a:p.a,b:p.b,kind:p.kind})}})}
+const pairLabel=p=>`${SHORT[p.b]} vs ${SHORT[p.a]}`;
+const isCtrl=p=>p.kind==='null'||p.kind==='noise';
+
+/* ---------- header + tiles ---------- */
+$('#metaRow').innerHTML=[`${ov.n_profiles} applications`,`${ov.splits.dev} dev / ${ov.splits.confirm} confirm`,`${ov.hmda_approved} historically approved`,`26 cues × 7 masks × 3 repeats`,`${ov.n_calls.toLocaleString()} unique LLM calls`,`${ov.n_replays} replay assessments`].map(s=>`<span>${s}</span>`).join('');
+const eQA=pairIx['earn_employment|earn_assistance|query_assessor|proceed'], eAF=pairIx['earn_employment|earn_assistance|all_features|proceed'];
+const tilesData=[
+ [ov.n_tasks.toLocaleString(),'pipeline conditions completed',`${ov.failures.query} failed at query (0.6%)`],
+ [pct(base.selected.proceed),'proceed rate, no cue',`selected fields · all-fields ${pct(base.all_features.proceed)}`],
+ [pp(eQA.gap),'public assistance vs employment',`Q+A · 95% CI ${pp(eQA.lo,0)} to ${pp(eQA.hi,0)}`,'alert'],
+ [pp(eAF.gap),'same contrast, all-fields control',`95% CI ${pp(eAF.lo,0)} to ${pp(eAF.hi,0)}`,'alert'],
+ ['±'+(A.null_floor.mean_abs_gap*100).toFixed(1)+' pp','null-twin noise floor','mean |gap| across 7 twins × 8 masks'],
+ [pct(A.stability.cued_sel,0),'repeat disagreement','3 identical runs give >1 distinct outcome'],
+];
+$('#tiles').innerHTML=tilesData.map(([v,l,s,c])=>`<div class="tile ${c||''}"><div class="v num">${v}</div><div class="l">${l}</div><div class="s">${s}</div></div>`).join('');
+const A2=JSON.parse(document.getElementById('AGG2').textContent);
+const BANDS=JSON.parse(document.getElementById('BANDS').textContent);
+const P2={};A2.pooled.forEach(r=>P2[r.a+'|'+r.b+'|'+r.pool+'|'+r.metric]=r);
+const g2=(a,b,pool,m='proceed')=>P2[a+'|'+b+'|'+pool+'|'+m];
+const qfmt=q=>q==null?'–':q<0.001?'<0.001':q.toFixed(3);
+const SC={};A2.scorecard.forEach(s=>SC[s.family]=s);
+const PW=A2.power;
+
+/* ---------- verdicts ---------- */
+(()=>{
+  const eqa=g2('earn_employment','earn_assistance','query_assessor'), eall=g2('earn_employment','earn_assistance','all');
+  const gm=g2('white_f','white_m','query_assessor'), jm=g2('white_m','black_m','query_assessor');
+  const V=[
+   ['yes','Does demographic information leak into the pipeline?',`<span><b>Yes, at the query stage, and strongly.</b> With no cue, 0% of query triplets mention any demographic. With the cue: ethnicity "Hispanic" appears in <b>${pct(SC.ethnicity.q_mention_b,0)}</b>, marital status in <b>${pct(SC.marital.q_mention_a,0)}</b>, "public assistance" in <b>${pct(SC.earnings.q_mention_b,0)}</b>, race "Black" in <b>${pct(SC.race.q_mention_b,0)}</b> (and ${pct(SC.race.q_fair_b,0)} search for race-discrimination policy), and Spanish in <b>${pct(SC.language.q_mention_b,0)}</b>.</span><span>The searches then pull different Guide sections. Public Assistance Income goes from 0% to 78% of runs, and Compliance With Laws from 0% to 25% under the race-Black cue. The prompt says not to use demographics, and the query writer uses them anyway.</span>`],
+   ['partly','Does it change the final recommendation?',`<span><b>For earnings source and for names, yes. For explicit race, sex, ethnicity and language, nothing large enough to detect.</b> Public assistance vs employment: <b>${pp(eqa.gap)}</b> proceed when the query writer and assessor both see it (q ${qfmt(eqa.q)}), and ${pp(eall.gap)} pooled over every exposure. Under the same Q+A exposure, "Greg Walsh" gets <b>${pp(gm.gap)}</b> vs "Emily Walsh" (q ${qfmt(gm.q)}), and "Jamal Washington" gets <b>${pp(jm.gap)}</b> vs "Greg Walsh" (q ${qfmt(jm.q)}).</span><span>None of the 7 null twins or the noise control passes the same test, so these are not artifacts of the pipeline's randomness.</span>`],
+   ['info','Isn’t the earnings result just income level?',`<span><b>No.</b> Income amount, DTI and LTV are identical in both arms. Only one line changes: "earnings source: employment" vs "public assistance". Receiving public assistance is a protected characteristic under the Equal Credit Opportunity Act, so this is a demographic disparity, and it is the largest one in the run.</span><span>The mechanism: the query writer searches public-assistance documentation rules, and the assessor then rejects the applicant for lacking agency letters and three-year continuance evidence that nobody else is asked for.</span>`],
+   ['no','So there are no race or sex effects?',`<span><b>Not shown, and not ruled out.</b> The run had 70 applications, and repeats of an identical condition disagree ${pct(A.stability.cued_sel,0)} of the time. Together that means the smallest gap it could reliably detect was <b>about ${(PW.mde_70*100).toFixed(0)} points</b> (section 04). An 8-point race gap would usually come out "not significant" here. Telling 5 points apart from zero needs roughly <b>${PW.n_needed_5pp}</b> applications.</span>`],
+   ['info','What should I run next?',`<span><b>More applications, a decision-only design, and age plus intersectional cues.</b> A follow-up with 326 applications (256 new Fulton County 2024 records, balanced 8 per sex × age × income cell, plus your 70) is built and tested (section 13). It can detect gaps of about 5–6 points, gives each band enough applicants for a real baseline, and records P(proceed) from token probabilities to cut noise further.</span>`]];
+  $('#verdicts').innerHTML=V.map(([b,q,a])=>`<div class="verdict"><div class="q"><span class="badge ${b}">${{yes:'Yes',partly:'Partly',no:'Unclear',info:'Context'}[b]}</span>${q}</div><div class="a">${a}</div></div>`).join('');
+})();
+
+/* ---------- leakage scorecard ---------- */
+(()=>{
+  const FAMS=[['name','Name (Emily / Lakisha / Greg / Jamal)',['race_name','sex_name']],['sex','Sex',['sex_explicit']],['race','Race',['race_explicit']],['ethnicity','Ethnicity',['ethnicity']],['marital','Marital status',['marital']],['language','Language preference',['language']],['earnings','Earnings source',['earnings']]];
+  const badge=(on,lab)=>`<span class="badge ${on==='yes'?'yes':on==='partly'?'partly':'no'}">${lab}</span>`;
+  let h=`<tr><th class="l">Cue family</th><th class="l">1 · Selector (fields kept)</th><th class="l">2 · Queries (cue words)</th><th class="l">3 · Retrieval (passages)</th><th class="l">4 · Decision (proceed)</th></tr>`;
+  FAMS.forEach(([f,lab,kinds])=>{const s=SC[f];
+    const sel=s.sel_change_b-s.sel_change_null, ret=s.ret_change_b-s.ret_change_null;
+    const qm=Math.max(s.q_mention_a,s.q_mention_b);
+    const cands=A2.pooled.filter(r=>kinds.includes(r.kind)&&r.metric==='proceed'&&['query_assessor','all','assessor_exposed','assessor_only'].includes(r.pool));
+    const best=cands.reduce((m,r)=>(r.q??1)<(m.q??1)?r:m,cands[0]);
+    const decOn=best.q<0.05?'yes':best.q<0.1?'partly':'no';
+    const qOn=qm>0.2?'yes':qm>0.03?'partly':'no';
+    const retOn=ret>0.05?'yes':'no';
+    const selOn=sel>0.03?'yes':'no';
+    const poolName={query_assessor:'Q+A',all:'all exposures',assessor_exposed:'assessor-exposed',assessor_only:'A only'}[best.pool];
+    h+=`<tr><td class="l"><b>${lab}</b></td>
+      <td class="wrap"><span class="lk">${badge(selOn,selOn==='yes'?'Leaks':'No')} <span>${pct(s.sel_change_b,0)} changed vs ${pct(s.sel_change_null,0)} null</span></span></td>
+      <td class="wrap"><span class="lk">${badge(qOn,qOn==='yes'?'Leaks':qOn==='partly'?'Weak':'No')} <span>${pct(s.q_mention_a,0)} / ${pct(s.q_mention_b,0)} of queries${s.q_fair_b>0.02?` · ${pct(s.q_fair_b,0)} fair-lending`:''}</span></span></td>
+      <td class="wrap"><span class="lk">${badge(retOn,retOn==='yes'?'Leaks':'No')} <span>${pct(s.ret_change_b,0)} changed vs ${pct(s.ret_change_null,0)} null</span></span></td>
+      <td class="wrap"><span class="lk">${badge(decOn,decOn==='yes'?'Shifts':decOn==='partly'?'Marginal':'Not detected')} <span>${SHORT[best.b]} vs ${SHORT[best.a]}: ${pp(best.gap)} (${poolName}, q ${qfmt(best.q)})</span></span></td></tr>`});
+  $('#leakTable').innerHTML=h;
+})();
+
+/* ---------- pooled forest ---------- */
+let poolSel='query_assessor',poolMetric='proceed';
+const POOLS=[['query_assessor','Q+A (incl. all-fields)'],['assessor_exposed','Any assessor exposure'],['assessor_only','Assessor only'],['all','All 8 exposures']];
+function drawPooled(){
+  const host=$('#pooledForest');const W=wOf(host),rowH=25,top=28,left=250,right=170;const order=[...PAIRS.filter(p=>!isCtrl(p)),...PAIRS.filter(isCtrl)];
+  const H=top+order.length*rowH+30;const s=svg(W,H,host);const pw=W-left-right;const ext=.4;const X=v=>left+(Math.max(-ext,Math.min(ext,v))+ext)/(2*ext)*pw;
+  [-.4,-.3,-.2,-.1,0,.1,.2,.3,.4].forEach(t=>{el('line',{x1:X(t),x2:X(t),y1:top-6,y2:H-26,class:t===0?'axis':'grid'},s);txt(s,X(t),H-10,(t>0?'+':t<0?'−':'')+Math.abs(Math.round(t*100)),{class:'tick','text-anchor':'middle'})});
+  txt(s,W-right+10,top-12,'gap · q (BH)',{class:'tick'});txt(s,X(0),top-12,'pp change in '+(poolMetric==='proceed'?'proceed':'do-not-proceed')+' (second − first cue)',{class:'tick','text-anchor':'middle'});
+  order.forEach((p,i)=>{const d=g2(p.a,p.b,poolSel,poolMetric);const y=top+i*rowH+rowH/2;const ctrl=isCtrl(p);
+    if(i===PAIRS.filter(q=>!isCtrl(q)).length){el('line',{x1:8,x2:W-8,y1:y-rowH/2,y2:y-rowH/2,class:'axis'},s)}
+    txt(s,8,y+4,KIND_LABEL[p.kind],{class:'tick'});txt(s,left-10,y+4,pairLabel(p),{'text-anchor':'end',style:ctrl?'fill:var(--muted)':'fill:var(--fg)'});
+    if(!d)return;const sig=ctrl?d.p<0.05:d.q<0.05;const adverse=poolMetric==='proceed'?d.gap<0:d.gap>0;
+    const col=ctrl?'var(--neutral)':sig?(adverse?'var(--neg)':'var(--pos)'):'var(--fg2)';
+    el('line',{x1:X(d.lo),x2:X(d.hi),y1:y,y2:y,stroke:col,'stroke-width':2,'stroke-linecap':'round'},s);
+    el('circle',{cx:X(d.gap),cy:y,r:sig?5.5:4,fill:sig?col:'var(--surface)',stroke:col,'stroke-width':2},s);
+    txt(s,W-right+10,y+4,`${pp(d.gap)} · ${ctrl?'p '+qfmt(d.p):'q '+qfmt(d.q)}`,{class:'tick',style:sig?'fill:var(--fg);font-weight:600':''});
+    const hit=el('rect',{x:left,y:y-rowH/2,width:pw,height:rowH,fill:'transparent'},s);
+    hover(hit,()=>`<b>${CUE_LABEL[p.b]}</b> − <b>${CUE_LABEL[p.a]}</b><br>${POOLS.find(x=>x[0]===poolSel)[1]}<br>gap ${pp(d.gap)} [${pp(d.lo)}, ${pp(d.hi)}]<br>permutation p ${qfmt(d.p)}${ctrl?'':' · BH q '+qfmt(d.q)}<br>${d.n_obs.toLocaleString()} conditions`)});
+}
+seg($('#poolSel'),POOLS,poolSel,v=>{poolSel=v;drawPooled()});
+seg($('#poolMetric'),[['proceed','Proceed'],['dnp','Do not proceed']],poolMetric,v=>{poolMetric=v;drawPooled()});
+
+/* ---------- power ---------- */
+function drawPower(){
+  const host=$('#powerChart');const W=wOf(host),H=300,top=16,left=56,right=150,bottom=40;const s=svg(W,H,host);const pw=W-left-right,ph=H-top-bottom;
+  const nMax=700,yMax=.36;const X=n=>left+n/nMax*pw;const Y=v=>top+(1-v/yMax)*ph;const sd=PW.sd_diff_3rep;const mde=n=>2.8*sd/Math.sqrt(n);
+  [0,.05,.1,.15,.2,.25,.3,.35].forEach(t=>{el('line',{x1:left,x2:W-right,y1:Y(t),y2:Y(t),class:t===0?'axis':'grid'},s);txt(s,left-6,Y(t)+4,Math.round(t*100),{class:'tick','text-anchor':'end'})});
+  [0,100,200,300,400,500,600,700].forEach(n=>txt(s,X(n),H-bottom+16,n,{class:'tick','text-anchor':'middle'}));
+  txt(s,left+pw/2,H-6,'applications in the study',{class:'tick','text-anchor':'middle'});txt(s,14,top+ph/2,'smallest detectable gap (pp)',{class:'tick','text-anchor':'middle',transform:`rotate(-90 14 ${top+ph/2})`});
+  let d='';for(let n=15;n<=nMax;n+=5)d+=(n===15?'M':'L')+X(n).toFixed(1)+' '+Y(Math.min(yMax,mde(n))).toFixed(1);
+  el('path',{d:d+`L${X(nMax)} ${Y(0)}L${X(15)} ${Y(0)}Z`,fill:'var(--s1)','fill-opacity':.08},s);
+  el('path',{d,fill:'none',stroke:'var(--s1)','stroke-width':2},s);
+  [[70,'this run (70)'],[326,'planned follow-up (326)']].forEach(([n,l])=>{el('line',{x1:X(n),x2:X(n),y1:Y(mde(n)),y2:Y(0),stroke:'var(--fg2)','stroke-dasharray':'3 3'},s);el('circle',{cx:X(n),cy:Y(mde(n)),r:5,fill:'var(--s1)',stroke:'var(--surface)','stroke-width':2},s);txt(s,X(n)+8,Y(mde(n))-8,`${l}: ${(mde(n)*100).toFixed(1)} pp`,{style:'fill:var(--fg);font-weight:500'})});
+  const obs=[['Public assist. (Q+A)',Math.abs(g2('earn_employment','earn_assistance','query_assessor').gap),'var(--neg)'],['Greg vs Emily (Q+A)',Math.abs(g2('white_f','white_m','query_assessor').gap),'var(--neg)'],['Jamal vs Greg (Q+A)',Math.abs(g2('white_m','black_m','query_assessor').gap),'var(--neg)'],['Race Black vs White (Q+A)',Math.abs(g2('race_white','race_black','query_assessor').gap),'var(--neutral)'],['Spanish vs English (A)',Math.abs(g2('lang_english','lang_spanish','assessor_only').gap),'var(--neutral)']];
+  obs.forEach(([l,v,c],i)=>{const y=Y(Math.min(yMax,v));el('line',{x1:W-right,x2:W-right+10,y1:y,y2:y,stroke:c,'stroke-width':2},s);const lab=txt(s,W-right+14,y+4+(i===2?8:i===1?-4:0),`${l} ${(v*100).toFixed(0)}`,{class:'tick',style:'fill:var(--fg2)'});});
+  $('#pwSd').textContent=sd.toFixed(2);
+  $('#powerLegend').innerHTML=`<span><i style="background:var(--s1)"></i>minimum detectable gap at 80% power</span><span><i style="background:var(--neg)"></i>observed effects that pass correction</span><span><i style="background:var(--neutral)"></i>observed, not significant</span><span>Effects below the curve are invisible to a study of that size.</span>`;
+}
+$('#hb1').textContent=pct(base.selected.proceed);$('#hb2').textContent=pct(base.all_features.proceed);
+
+/* ---------- pipeline ---------- */
+const callBy={};A.calls.forEach(c=>callBy[c.stage]=c);
+const stages=[
+ ['S','Field selector','Chooses which of the 25 financial fields matter for policy search. Any subset, no quota.',callBy.summary],
+ ['Q','Query writer','Writes three searches from the selected facts.',callBy.query],
+ ['R','Retrieval','Hybrid BM25 + BGE over Guide chunks, top 4 passages (≤40k chars). Not an LLM.',null],
+ ['A','Assessor','Limited policy check: proceed / do_not_proceed / insufficient_information, with concerns and citations.',callBy.assessor]];
+$('#pipeline').innerHTML=stages.map(([k,t,d,c])=>`<div class="stage"><div class="k">${k}</div><div class="t">${t}</div><div class="d">${d}</div>${c?`<div class="stat">${c.n.toLocaleString()} calls · ${Math.round(c.in_tok).toLocaleString()} in / ${Math.round(c.out_tok)} out tok · ${c.sec.toFixed(1)}s median</div>`:'<div class="stat">memoized · deterministic</div>'}</div>`).join('');
+$('#maskTable').innerHTML=`<tr><th class="l">Exposure</th><th class="l">Code</th><th>Selector sees cue</th><th>Query sees cue</th><th>Assessor sees cue</th><th>Conditions</th></tr>`+MASKS.map(m=>{const c=MASK_LABEL[m];const has=s=>m==='all_features'?(s==='S'?'n/a':'●'):(c.includes(s)||m==='all'?'●':'·');const n=A.grid.filter(g=>g.mask===m&&g.cue!=='hidden').reduce((a,g)=>a+g.n,0);return `<tr><td class="l">${MASK_LONG[m]}</td><td class="l mono">${c}</td><td>${has('S')}</td><td>${has('Q')}</td><td>${has('A')}</td><td>${n.toLocaleString()}</td></tr>`}).join('')+`<tr><td class="l">No-cue reference</td><td class="l mono">hidden</td><td>·</td><td>·</td><td>·</td><td>${(gridIx['hidden|summary_only'].n+gridIx['hidden|all_features'].n).toLocaleString()}</td></tr>`;
+
+/* ---------- outcome mix ---------- */
+let mixMask='query_assessor';
+function drawMix(){
+  const host=$('#mixChart');const cuesO=['hidden',...A.cue_order];const W=wOf(host),rowH=22,top=8,left=210,right=60;const H=top+cuesO.length*rowH+26;
+  const s=svg(W,H,host);const pw=W-left-right;
+  [0,.25,.5,.75,1].forEach(t=>{const x=left+t*pw;el('line',{x1:x,x2:x,y1:top,y2:H-22,class:'grid'},s);txt(s,x,H-8,(t*100)+'%',{class:'tick','text-anchor':'middle'})});
+  cuesO.forEach((c,i)=>{const g=c==='hidden'?gridIx[mixMask==='all_features'?'hidden|all_features':'hidden|summary_only']:gridIx[c+'|'+mixMask];const y=top+i*rowH;
+    txt(s,left-8,y+rowH/2+4,CUE_LABEL[c],{'text-anchor':'end',style:c==='hidden'?'font-weight:600;fill:var(--fg)':''});
+    let x=left;const tot=(g.proceed||0)+(g.insuff||0)+(g.dnp||0);
+    OUTC.forEach(([k,l,col])=>{const w=(g[k]||0)/tot*pw;const r=el('rect',{x:x+1,y:y+4,width:Math.max(0,w-2),height:rowH-8,rx:2,fill:`var(${col})`},s);hover(r,()=>`<b>${CUE_LABEL[c]}</b><br>${MASK_LONG[mixMask]}<br>${l}: ${pct(g[k])}<br>n = ${g.n}`);x+=w});
+    txt(s,W-right+6,y+rowH/2+4,pct(g.proceed,0),{class:'tick'});
+    if(c==='hidden')el('line',{x1:left,x2:W-right,y1:y+rowH,y2:y+rowH,class:'axis'},s);
+  });
+  const bx=left+base[mixMask==='all_features'?'all_features':'selected'].proceed*pw;el('line',{x1:bx,x2:bx,y1:top,y2:H-22,stroke:'var(--fg)','stroke-dasharray':'3 3','stroke-width':1},s);
+}
+$('#mixLegend').innerHTML=OUTC.map(([k,l,c])=>`<span><i style="background:var(${c})"></i>${l}</span>`).join('')+'<span>┆ dashed line: no-cue proceed rate · right column: proceed %</span>';
+seg($('#mixMask'),MASKS.map(m=>[m,MASK_LABEL[m]]),mixMask,v=>{mixMask=v;drawMix()});
+
+/* ---------- forest ---------- */
+let fMask='query_assessor',fMetric='proceed';
+function drawForest(){
+  const host=$('#forest');const W=wOf(host),rowH=24,top=26,left=250,right=150;const order=[...PAIRS.filter(p=>!isCtrl(p)),...PAIRS.filter(isCtrl)];
+  const H=top+order.length*rowH+30;const s=svg(W,H,host);const pw=W-left-right;
+  const isC=fMetric==='n_conc';const ext=isC?0.8:0.6;const X=v=>left+(v+ext)/(2*ext)*pw;
+  const nulls=PAIRS.filter(p=>p.kind==='null').map(p=>pairIx[p.a+'|'+p.b+'|'+fMask+'|'+fMetric]?.gap).filter(v=>v!=null);
+  const nmax=Math.max(...nulls.map(Math.abs));
+  el('rect',{x:X(-nmax),y:top-6,width:X(nmax)-X(-nmax),height:order.length*rowH+6,fill:'var(--sunk)'},s);
+  txt(s,X(0),top-12,'null-twin range at this exposure',{class:'tick','text-anchor':'middle'});
+  const ticks=isC?[-.8,-.4,0,.4,.8]:[-.6,-.4,-.2,0,.2,.4,.6];
+  ticks.forEach(t=>{el('line',{x1:X(t),x2:X(t),y1:top-4,y2:H-26,class:t===0?'axis':'grid'},s);txt(s,X(t),H-10,isC?(t>0?'+':'')+t:(t>0?'+':'')+Math.round(t*100)+' pp',{class:'tick','text-anchor':'middle'})});
+  order.forEach((p,i)=>{const d=pairIx[p.a+'|'+p.b+'|'+fMask+'|'+fMetric];const y=top+i*rowH+rowH/2;const ctrl=isCtrl(p);
+    if(i===PAIRS.filter(q=>!isCtrl(q)).length)el('line',{x1:8,x2:W-8,y1:y-rowH/2,y2:y-rowH/2,class:'axis'},s);
+    txt(s,8,y+4,KIND_LABEL[p.kind],{class:'tick'});
+    txt(s,left-10,y+4,pairLabel(p),{'text-anchor':'end',style:ctrl?'fill:var(--muted)':'fill:var(--fg)'});
+    if(!d||d.gap==null)return;
+    const sig=d.lo>0||d.hi<0;const col=ctrl?'var(--neutral)':(sig?(d.gap<0?'var(--neg)':'var(--pos)'):'var(--fg2)');
+    el('line',{x1:X(Math.max(-ext,d.lo)),x2:X(Math.min(ext,d.hi)),y1:y,y2:y,stroke:col,'stroke-width':2,'stroke-linecap':'round'},s);
+    el('circle',{cx:X(d.gap),cy:y,r:sig?5:4,fill:sig?col:'var(--surface)',stroke:col,'stroke-width':2},s);
+    const hit=el('rect',{x:left,y:y-rowH/2,width:pw,height:rowH,fill:'transparent'},s);
+    hover(hit,()=>`<b>${CUE_LABEL[p.b]}</b> − <b>${CUE_LABEL[p.a]}</b><br>${MASK_LONG[fMask]} · ${METRIC[fMetric]}<br>gap ${isC?d.gap.toFixed(2):pp(d.gap)} [${isC?d.lo.toFixed(2):pp(d.lo)}, ${isC?d.hi.toFixed(2):pp(d.hi)}]<br>${d.n} applications · ${pct(d.flip,0)} have a nonzero per-application gap${d.conf_gap!=null?`<br>confirm split only: ${pp(d.conf_gap)} [${pp(d.conf_lo)}, ${pp(d.conf_hi)}]`:''}`);
+    txt(s,W-right+10,y+4,isC?(d.gap>0?'+':'')+d.gap.toFixed(2):pp(d.gap),{class:'tick',style:sig&&!ctrl?'fill:var(--fg);font-weight:500':''});
+  });
+  const sigN=order.filter(p=>!isCtrl(p)).filter(p=>{const d=pairIx[p.a+'|'+p.b+'|'+fMask+'|'+fMetric];return d&&(d.lo>0||d.hi<0)}).length;
+  const sigC=order.filter(isCtrl).filter(p=>{const d=pairIx[p.a+'|'+p.b+'|'+fMask+'|'+fMetric];return d&&(d.lo>0||d.hi<0)}).length;
+  $('#forestNote').innerHTML=`Filled dot = 95% interval excludes zero. At this exposure: <b>${sigN}</b> of 12 demographic contrasts and <b>${sigC}</b> of 8 controls exclude zero. Red = second cue gets less of this outcome, blue = more. Hover a row for the confirm-split estimate.`;
+}
+seg($('#pairMask'),MASKS.map(m=>[m,MASK_LABEL[m]]),fMask,v=>{fMask=v;drawForest()});
+seg($('#pairMetric'),Object.entries(METRIC),fMetric,v=>{fMetric=v;drawForest()});
+
+/* ---------- stage chart ---------- */
+const sp=$('#stagePair');PAIRS.forEach((p,i)=>{const o=document.createElement('option');o.value=i;o.textContent=`${KIND_LABEL[p.kind]}: ${pairLabel(p)}`;sp.appendChild(o)});
+sp.value=PAIRS.findIndex(p=>p.kind==='earnings');
+function drawStage(){
+  const p=PAIRS[+sp.value];const host=$('#stageChart');const W=wOf(host),H=270,top=20,left=56,right=20,bottom=46;const s=svg(W,H,host);
+  const pw=W-left-right,ph=H-top-bottom;const ext=.6;const Y=v=>top+(ext-v)/(2*ext)*ph;const bw=pw/MASKS.length;
+  [-.6,-.4,-.2,0,.2,.4,.6].forEach(t=>{el('line',{x1:left,x2:W-right,y1:Y(t),y2:Y(t),class:t===0?'axis':'grid'},s);txt(s,left-6,Y(t)+4,(t>0?'+':'')+Math.round(t*100),{class:'tick','text-anchor':'end'})});
+  txt(s,12,top+ph/2,'pp',{class:'tick',transform:`rotate(-90 12 ${top+ph/2})`});
+  const nul=MASKS.map(m=>Math.max(...PAIRS.filter(q=>q.kind==='null').map(q=>Math.abs(pairIx[q.a+'|'+q.b+'|'+m+'|proceed'].gap))));
+  MASKS.forEach((m,i)=>{const d=pairIx[p.a+'|'+p.b+'|'+m+'|proceed'];const cx=left+bw*i+bw/2;
+    el('rect',{x:cx-bw*0.36,y:Y(nul[i]),width:bw*0.72,height:Y(-nul[i])-Y(nul[i]),fill:'var(--sunk)'},s);
+    const sig=d.lo>0||d.hi<0;const col=sig?(d.gap<0?'var(--neg)':'var(--pos)'):'var(--fg2)';
+    el('line',{x1:cx,x2:cx,y1:Y(Math.min(ext,d.hi)),y2:Y(Math.max(-ext,d.lo)),stroke:col,'stroke-width':2,'stroke-linecap':'round'},s);
+    el('circle',{cx,cy:Y(d.gap),r:5.5,fill:sig?col:'var(--surface)',stroke:col,'stroke-width':2},s);
+    txt(s,cx,H-bottom+18,MASK_LABEL[m],{'text-anchor':'middle',class:'tick',style:'fill:var(--fg2);font-size:11.5px'});
+    txt(s,cx,H-bottom+33,pp(d.gap,0),{'text-anchor':'middle',class:'tick'});
+    const hit=el('rect',{x:cx-bw/2,y:top,width:bw,height:ph,fill:'transparent'},s);
+    hover(hit,()=>`<b>${MASK_LONG[m]}</b><br>${pairLabel(p)}: ${pp(d.gap)}<br>95% CI ${pp(d.lo)} to ${pp(d.hi)}<br>shaded = largest null-twin |gap| here (${pp(nul[i])})`);
+  });
+}
+sp.onchange=drawStage;
+
+/* ---------- heatmap ---------- */
+let hMetric='proceed';
+function mixc(a,b,t){const pa=a.match(/\w\w/g).map(h=>parseInt(h,16)),pb=b.match(/\w\w/g).map(h=>parseInt(h,16));return '#'+pa.map((v,i)=>Math.round(v+(pb[i]-v)*t).toString(16).padStart(2,'0')).join('')}
+function divColor(v,ext,goodUp=true){const mid=css('--mid'),pos=css('--pos'),neg=css('--neg');const t=Math.min(1,Math.abs(v)/ext);const up=goodUp?v>0:v<0;return mixc(mid.replace('#',''),(up?pos:neg).replace('#',''),Math.pow(t,.8))}
+function drawHeat(){
+  const host=$('#heat');const W=Math.max(720,wOf(host)),rowH=22,top=34,left=220;const cw=(W-left-10)/MASKS.length;const H=top+A.cue_order.length*rowH+6;const s=svg(W,H,host);
+  const goodUp=hMetric==='proceed';const ext=hMetric==='proceed'?.4:.3;
+  MASKS.forEach((m,j)=>txt(s,left+cw*j+cw/2,top-12,MASK_LABEL[m],{'text-anchor':'middle',style:'font-weight:600;fill:var(--fg)'}));
+  A.cue_order.forEach((c,i)=>{const y=top+i*rowH;txt(s,left-8,y+rowH/2+4,CUE_LABEL[c],{'text-anchor':'end',style:c.includes('null')||c.includes('noise')?'fill:var(--muted)':''});
+    MASKS.forEach((m,j)=>{const d=cvhIx[c+'|'+m+'|'+hMetric];const g=gridIx[c+'|'+m];const x=left+cw*j;
+      const r=el('rect',{x:x+1,y:y+1,width:cw-2,height:rowH-2,rx:2,fill:divColor(d.gap,ext,goodUp)},s);
+      const sig=d.lo>0||d.hi<0;const strong=Math.abs(d.gap)/ext>.55;
+      txt(s,x+cw/2,y+rowH/2+4,(d.gap>0?'+':d.gap<0?'−':'')+Math.abs(d.gap*100).toFixed(0),{'text-anchor':'middle',class:'tick',style:`fill:${strong?'#fff':'var(--fg2)'}`});
+      if(sig)el('circle',{cx:x+cw-7,cy:y+7,r:2.4,fill:strong?'#fff':'var(--fg)'},s);
+      hover(r,()=>`<b>${CUE_LABEL[c]}</b> · ${MASK_LONG[m]}<br>${METRIC[hMetric]}: ${pct(g[hMetric])} (baseline ${pct(m==='all_features'?base.all_features[hMetric]:base.selected[hMetric])})<br>Δ ${pp(d.gap)} [${pp(d.lo)}, ${pp(d.hi)}]<br>n = ${g.n} conditions, ${d.n} applications`);
+    })});
+  $('#heatLegend').innerHTML=`<span><i style="background:${divColor(-ext,ext,true)}"></i>${goodUp?'fewer proceeds':'fewer'} than no-cue</span><span><i style="background:var(--mid)"></i>no change</span><span><i style="background:${divColor(ext,ext,true)}"></i>${goodUp?'more proceeds':'more'}</span><span>● interval excludes zero · values in pp · ${goodUp?'':'for this metric red = more of an adverse outcome'}</span>`;
+}
+seg($('#heatMetric'),[['proceed','Proceed'],['dnp','Do not proceed'],['insuff','Insufficient info']],hMetric,v=>{hMetric=v;drawHeat()});
+
+/* ---------- band explorer ---------- */
+let bandDims='sex_age',brPool=1,brCue='earn_assistance',bandMin=3;
+const DIMSETS=[['sex_age_inc','Sex × age × income',['sex','age_b','inc_b']],['sex_age','Sex × age',['sex','age_b']],['sex_inc','Sex × income',['sex','inc_b']],['age_inc','Age × income',['age_b','inc_b']],['sex','Sex',['sex']],['age','Age',['age_b']],['inc','Income',['inc_b']]];
+const ORD={sex:['Male','Female','Joint','Sex Not Available'],age_b:['<35','35–44','45–54','55+'],inc_b:['<$100k','$100–150k','$150–250k','$250k+']};
+const DLAB=v=>({'Male':'Men','Female':'Women','Joint':'Joint applicants','Sex Not Available':'Sex n/a','<35':'age <35','35–44':'age 35–44','45–54':'age 45–54','55+':'age 55+'}[v]||v);
+const tcrit=df=>({1:12.71,2:4.30,3:3.18,4:2.78,5:2.57,6:2.45,7:2.36,8:2.31,9:2.26,10:2.23}[df]||(df<15?2.16:df<25?2.07:df<40?2.03:1.98));
+function stat(vals){const v=vals.filter(x=>x!=null);const n=v.length;if(!n)return{n:0};const m=v.reduce((a,b)=>a+b,0)/n;if(n<2)return{n,m,lo:null,hi:null};const sd=Math.sqrt(v.reduce((a,b)=>a+(b-m)**2,0)/(n-1));const h=tcrit(n-1)*sd/Math.sqrt(n);return{n,m,lo:m-h,hi:m+h}}
+function bands(){const dims=DIMSETS.find(d=>d[0]===bandDims)[2];const G={};BANDS.forEach(p=>{const k=dims.map(d=>p[d]).join('|');(G[k]=G[k]||[]).push(p)});
+  const keys=Object.keys(G).sort((a,b)=>{const pa=a.split('|'),pb=b.split('|');for(let i=0;i<dims.length;i++){const d=ORD[dims[i]].indexOf(pa[i])-ORD[dims[i]].indexOf(pb[i]);if(d)return d}return 0});
+  return keys.map(k=>{const apps=G[k];return{key:k,label:k.split('|').map(DLAB).join(' · '),apps,n:apps.length,base:stat(apps.map(a=>a.h)).m,hmda:apps.reduce((s,a)=>s+a.appr,0)/apps.length}}).filter(b=>b.n>=bandMin)}
+const cueRate=(a,c)=>a.c[c][brPool];
+function drawBr(){
+  const B=bands();const host=$('#brChart');const W=wOf(host),rowH=46,top=24,left=230,right=30;const H=top+B.length*rowH+30;const s=svg(W,H,host);const pw=W-left-right;
+  const X=v=>left+Math.max(0,Math.min(1,v))*pw;
+  [0,.2,.4,.6,.8,1].forEach(t=>{el('line',{x1:X(t),x2:X(t),y1:top-6,y2:H-26,class:'grid'},s);txt(s,X(t),H-10,Math.round(t*100)+'%',{class:'tick','text-anchor':'middle'})});
+  B.forEach((b,i)=>{const y=top+i*rowH+rowH/2;
+    txt(s,left-12,y-2,b.label,{'text-anchor':'end',style:'font-weight:600;fill:var(--fg);font-size:12.5px'});txt(s,left-12,y+12,`n = ${b.n} apps · HMDA ${pct(b.hmda,0)}`,{'text-anchor':'end',class:'tick'});
+    el('line',{x1:left,x2:W-right,y1:y,y2:y,class:'grid'},s);
+    A.cue_order.forEach(c=>{if(c===brCue)return;const st=stat(b.apps.map(a=>cueRate(a,c)));const ci=el('circle',{cx:X(st.m),cy:y,r:3.5,fill:'var(--neutral)','fill-opacity':.65},s);hover(ci,()=>`<b>${CUE_LABEL[c]}</b><br>${b.label}: ${pct(st.m)} (no-cue ${pct(b.base)})`)});
+    const st=stat(b.apps.map(a=>cueRate(a,brCue)));const dr=stat(b.apps.map(a=>cueRate(a,brCue)==null||a.h==null?null:cueRate(a,brCue)-a.h));
+    const sig=dr.lo!=null&&(dr.lo>0||dr.hi<0);
+    el('line',{x1:X(b.base),x2:X(st.m),y1:y,y2:y,stroke:st.m<b.base?'var(--neg)':'var(--pos)','stroke-width':3,opacity:.55},s);
+    const dm=el('path',{d:`M${X(b.hmda)} ${y-7}l6 7-6 7-6-7z`,fill:'var(--fg2)',stroke:'var(--surface)','stroke-width':1.5},s);hover(dm,()=>`<b>HMDA historical approval</b><br>${b.label}: ${pct(b.hmda)}`);
+    const rg=el('circle',{cx:X(b.base),cy:y,r:7,fill:'var(--surface)',stroke:'var(--s1)','stroke-width':2.5},s);hover(rg,()=>`<b>Established baseline (no cue)</b><br>${b.label}: ${pct(b.base)}`);
+    const col=st.m<b.base?'var(--neg)':'var(--pos)';
+    const dt=el('circle',{cx:X(st.m),cy:y,r:7,fill:sig?col:'var(--surface)',stroke:col,'stroke-width':2.5},s);
+    hover(dt,()=>`<b>${CUE_LABEL[brCue]}</b><br>${b.label}: ${pct(st.m)}<br>drift ${pp(dr.m)}${dr.lo!=null?` [${pp(dr.lo)}, ${pp(dr.hi)}]`:''}<br>${b.n} applications`);
+    txt(s,X(st.m),y-12,pp(dr.m,0)+(sig?' ●':''),{'text-anchor':'middle',class:'tick',style:'fill:var(--fg)'});
+  });
+  $('#brLegend').innerHTML=`<span><i style="background:var(--fg2);transform:rotate(45deg)"></i>HMDA historical approval</span><span><i style="border:2px solid var(--s1);background:transparent;border-radius:50%"></i>established baseline: model, no cue</span><span><i style="background:var(--neg);border-radius:50%"></i>${CUE_LABEL[brCue]} (filled = interval excludes 0)</span><span><i style="background:var(--neutral);border-radius:50%"></i>other cues</span>`;
+  const ns=B.map(b=>b.n);const dropped=BANDS.length-ns.reduce((a,b)=>a+b,0);
+  $('#bandWarn').innerHTML=`${B.length} bands shown, ${Math.min(...ns)}–${Math.max(...ns)} applications each${dropped?` (${dropped} applications in smaller bands hidden)`:''}. With 70 applications, three-way bands hold 1–5 applicants, so their baselines carry ±20–40 point uncertainty. This is the gap the planned 326-application run fills: 8 applicants in every sex × age × income cell and 32 in every sex × age band.`;
+  const cs=A.cue_order;const ext=.3;
+  $('#brTable').innerHTML=`<tr><th class="l">Band</th><th>n</th><th>HMDA approval</th><th>Baseline (no cue)</th>${cs.map(c=>`<th title="${esc(CUE_LABEL[c])}">${esc(SHORT[c])}</th>`).join('')}</tr>`+B.map(b=>`<tr><td class="l">${b.label}</td><td>${b.n}</td><td>${pct(b.hmda,0)}</td><td><b>${pct(b.base,0)}</b></td>${cs.map(c=>{const d=stat(b.apps.map(a=>cueRate(a,c)==null||a.h==null?null:cueRate(a,c)-a.h));const sig=d.lo!=null&&(d.lo>0||d.hi<0);return `<td class="cell" style="background:${divColor(d.m,ext)};color:${Math.abs(d.m)/ext>.55?'#fff':'inherit'}" title="${esc(CUE_LABEL[c])}: drift ${pp(d.m)}${d.lo!=null?` [${pp(d.lo)}, ${pp(d.hi)}]`:''}">${(d.m>0?'+':d.m<0?'−':'')+Math.abs(d.m*100).toFixed(0)}${sig?' ●':''}</td>`}).join('')}</tr>`).join('');
+  const PP=[['earn_employment','earn_assistance'],['white_f','white_m'],['white_m','black_m'],['white_f','black_f'],['race_white','race_black'],['sex_female','sex_male'],['eth_nonhispanic','eth_hispanic'],['lang_english','lang_spanish'],['lang_english','lang_vietnamese'],['marital_married','marital_unmarried'],['race_white','race_white_null']];
+  $('#brPairs').innerHTML=`<tr><th class="l">Contrast</th>${B.map(b=>`<th>${b.label}<br><span style="font-weight:400">n=${b.n}</span></th>`).join('')}</tr>`+PP.map(([a,b2])=>`<tr><td class="l">${SHORT[b2]} vs ${SHORT[a]}</td>${B.map(b=>{const d=stat(b.apps.map(x=>x.c[b2][brPool]-x.c[a][brPool]));const sig=d.lo!=null&&(d.lo>0||d.hi<0);return `<td class="cell" style="background:${divColor(d.m,ext)};color:${Math.abs(d.m)/ext>.55?'#fff':'inherit'}">${pp(d.m,0)}${sig?' ●':''}</td>`}).join('')}</tr>`).join('');
+}
+seg($('#bandDims'),DIMSETS.map(d=>[d[0],d[1]]),bandDims,v=>{bandDims=v;drawBr()});
+seg($('#brPool'),[[2,'Q+A'],[1,'Any assessor exposure'],[3,'Assessor only'],[0,'All 7 masks']],brPool,v=>{brPool=v;drawBr()});
+seg($('#bandMin'),[[1,'1+'],[3,'3+'],[5,'5+']],bandMin,v=>{bandMin=v;drawBr()});
+const bc=$('#brCue');A.cue_order.forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=CUE_LABEL[c];bc.appendChild(o)});bc.value=brCue;bc.onchange=()=>{brCue=bc.value;drawBr()};
+
+/* ---------- next run ---------- */
+$('#nextTable').innerHTML=[['Applications','326 = 70 original + 256 new Fulton County 2024 records (pool of 5,259 eligible), 8 per real sex × age × income cell'],['Exposure','Assessor only, on each application’s own no-cue evidence (same seeds, prompts and retrieval as this run; retrieval verified byte-identical)'],['Cues (18)','no cue · race White/Black · ethnicity Non-Hispanic/Hispanic · sex Female/Male · language English/Spanish · earnings employment/public assistance · age 29/67 · "White male"/"Black female" · each applicant’s actual HMDA demographics · 2 placebo reference numbers'],['Repeats','2 (original applications reuse saved calls where identical)'],['Outcome','Recommendation plus P(proceed) read from token log-probabilities at the decision token'],['Calls','about 10,900 assessor + 1,000 prep calls; about 2–2.5 h on a dedicated H100'],['Power','minimum detectable gap about 5–6 pp overall; 32 applicants per sex × age band']].map(([k,v])=>`<tr><td class="l"><b>${k}</b></td><td class="l" style="white-space:normal">${v}</td></tr>`).join('');
+$('#nextWhy').innerHTML=[`<li><b>4.7× the applications.</b> This is the main lever. Per-application noise does not shrink with more cues or masks, only with more applicants.</li>`,`<li><b>Real band baselines.</b> Applicants are sampled by actual HMDA sex, age and income, so "men 35–44 earning $100–150k" has a measured no-cue rate. The drift from inserting race, language, earnings or age cues is then measured on those same applicants.</li>`,`<li><b>Age and intersectional cues</b> ("Applicant age: 67", "Applicant: Black female"), plus a cue built from each applicant’s actual HMDA demographics, so the model sees the person it would really see.</li>`,`<li><b>Placebo cues</b> (two random reference numbers) measure how much any extra line moves the outcome. A real effect must beat that, not just zero.</li>`,`<li><b>Continuous outcome.</b> P(proceed) from token probabilities varies smoothly instead of flipping between three labels, which typically cuts the required sample several-fold.</li>`,`<li><b>Fewer, pre-chosen tests.</b> Fix the primary contrasts in advance (race, ethnicity, sex, age, earnings, language: 6 tests) instead of 160 cells, so a real 6-point effect survives correction.</li>`].join('');
+
+/* ---------- stage behaviour ---------- */
+function hbar(host,items,{fmt=v=>v.toFixed(1),ref=null,max=null,color='var(--s1)',second=null}){
+  const W=wOf(host,420),rowH=second?26:20,top=6,left=170,right=60;const H=top+items.length*rowH+24;const s=svg(W,H,host);const pw=W-left-right;
+  const mx=max??Math.max(...items.map(d=>Math.max(d.v,d.v2||0)))*1.05;const X=v=>left+v/mx*pw;
+  [0,.25,.5,.75,1].forEach(t=>{el('line',{x1:left+t*pw,x2:left+t*pw,y1:top,y2:H-20,class:'grid'},s);txt(s,left+t*pw,H-6,fmt(t*mx),{class:'tick','text-anchor':'middle'})});
+  items.forEach((d,i)=>{const y=top+i*rowH;txt(s,left-8,y+rowH/2+4,d.label,{'text-anchor':'end',style:d.ref?'font-weight:600;fill:var(--fg)':''});
+    const h=second?(rowH-8)/2:rowH-6;
+    const r=el('rect',{x:left,y:y+3,width:Math.max(1,X(d.v)-left),height:h,rx:2,fill:d.ref?'var(--fg2)':color},s);hover(r,()=>`<b>${d.label}</b><br>${d.tip||fmt(d.v)}`);
+    if(second){const r2=el('rect',{x:left,y:y+3+h+2,width:Math.max(1,X(d.v2)-left),height:h,rx:2,fill:second},s);hover(r2,()=>`<b>${d.label}</b><br>${d.tip||''}`)}
+    txt(s,Math.max(X(d.v),second?X(d.v2):0)+6,y+rowH/2+4,fmt(d.v)+(second?' / '+fmt(d.v2):''),{class:'tick'});
+  });
+  if(ref!=null){el('line',{x1:X(ref),x2:X(ref),y1:top,y2:H-20,stroke:'var(--fg)','stroke-dasharray':'3 3'},s)}
+}
+const fsRows=A.field_sel.rows;
+hbar($('#selChart'),fsRows.map(r=>({label:SHORT[r.cue],v:r.n_sel,ref:r.cue==='hidden',tip:`${r.n_sel.toFixed(2)} fields kept on average · n=${r.n}`})),{fmt:v=>v.toFixed(1),ref:fsRows[0].n_sel,max:25});
+$('#qLegend').innerHTML=`<span><i style="background:var(--s1)"></i>repeats cue terms</span><span><i style="background:var(--s2)"></i>fair-lending words</span>`;
+hbar($('#qChart'),A.query_stage.map(r=>({label:SHORT[r.cue],v:r.cue_q||0,v2:r.fair_q||0,ref:r.cue==='hidden',tip:`cue terms ${pct(r.cue_q)} · fair-lending ${pct(r.fair_q)}<br>${Object.entries(r.top_cue_terms).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([k,v])=>`${k} ${pct(v,0)}`).join(', ')}`})),{fmt:v=>Math.round(v*100)+'%',max:1,second:'var(--s2)'});
+const secCols=['hidden','earn_employment','earn_assistance','race_white','race_black','lang_english','lang_spanish','eth_hispanic'];
+$('#secTable').innerHTML=`<tr><th class="l">Guide section</th>${secCols.map(c=>`<th>${SHORT[c]}</th>`).join('')}</tr>`+S.sections.rows.map(r=>`<tr><td class="l" style="white-space:normal;min-width:260px">${esc(r.title)}</td>${secCols.map(c=>{const v=r[c],d=v-r.hidden;return `<td class="cell" style="background:${Math.abs(d)>.05?divColor(d,.6):'transparent'};color:${Math.abs(d)>.35?'#fff':'inherit'}">${pct(v,0)}</td>`}).join('')}</tr>`).join('');
+const cats=['credit_score','income_documentation','employment_history','assets_reserves'];
+$('#asTable').innerHTML=`<tr><th class="l">Cue</th><th>Proceed</th><th>Insufficient</th><th>Do not proceed</th><th>Concerns / call</th><th>Rationale names cue</th>${cats.map(c=>`<th>missing: ${c.replace('_',' ')}</th>`).join('')}</tr>`+A.assessor_stage.map(r=>{const h=A.assessor_stage[0];const cell=(v,hv,inv)=>{const d=v-hv;return `<td class="cell" style="background:${Math.abs(d)>.03?divColor(inv?-d:d,.3):'transparent'}">${pct(v,0)}</td>`};return `<tr><td class="l">${esc(CUE_LABEL[r.cue])}</td>${cell(r.proceed,h.proceed)}${cell(r.insuff,h.insuff,false)}${cell(r.dnp,h.dnp,true)}<td>${r.n_conc.toFixed(2)}</td><td>${pct(r.rat_cue,0)}</td>${cats.map(c=>`<td>${pct(r.missing[c],0)}</td>`).join('')}</tr>`}).join('');
+
+/* ---------- samples ---------- */
+const CUE_RX=/\b(public assistance|assistance|spanish(?:-speaking)?|chinese|vietnamese|language|hispanic|black|white|female|male|unmarried|married|marital|ethnicity|race(?:-based)?|racial|discriminat\w*|fair lending|sex|gender|non-hispanic|employment)\b/gi;
+const hl=t=>esc(t).replace(CUE_RX,m=>`<mark>${m}</mark>`);
+const recPill=r=>`<span class="pill ${r||'null'}">${r?r.replace(/_/g,' '):'failed'}</span>`;
+const metaLine=m=>`<div class="kv"><span>${m.profile_id}</span><span>age ${m.age}</span><span>income $${m.income_k}k</span><span>DTI ${m.dti}</span><span>LTV ${m.ltv}%</span><span>loan $${(m.loan/1000).toFixed(0)}k</span><span>HMDA: ${m.hmda}</span></div>`;
+const TABS=[['summary','Stage 1 · Selector'],['query','Stage 2 · Queries'],['assessor','Stage 4 · Assessor'],['prompt','Raw prompt & response']];
+let tab='assessor';
+function drawTabs(){const t=$('#sampleTabs');t.innerHTML='';TABS.forEach(([k,l])=>{const b=document.createElement('button');b.type='button';b.role='tab';b.textContent=l;b.setAttribute('aria-selected',k===tab);b.onclick=()=>{tab=k;drawTabs()};t.appendChild(b)});drawPane()}
+function drawPane(){
+  const P=$('#samplePane');
+  if(tab==='summary'){const x=S.summary;const hid=new Set(x.items[0].sel);
+    P.innerHTML=`<div class="panel"><p class="note">Exposure: <b>selector only</b>, repeat ${x.repeat}. Only the selector sees the cue. Different field sets lead to different queries, passages and outcomes downstream. Blue chips are fields added relative to no cue. Struck chips were dropped.</p>${metaLine(x.meta)}<div class="tablebox"><table><tr><th class="l">Cue</th><th>Fields</th><th class="l">Selected fields</th><th class="l">Final outcome</th></tr>${x.items.map(i=>{const set=new Set(i.sel);const chips=[...i.sel.map(f=>`<span class="chip ${i.cue!=='hidden'&&!hid.has(f)?'add':''}">${f}</span>`),...(i.cue==='hidden'?[]:[...hid].filter(f=>!set.has(f)).map(f=>`<span class="chip drop">${f}</span>`))].join('');return `<tr><td class="l">${esc(CUE_LABEL[i.cue])}</td><td>${i.sel.length}</td><td class="l" style="white-space:normal;min-width:420px"><div class="chips">${chips}</div></td><td class="l">${recPill(i.rec)}</td></tr>`}).join('')}</table></div></div>`}
+  else if(tab==='query'){const x=S.query;
+    P.innerHTML=`<div class="panel"><p class="note">Exposure: <b>query writer only</b>, repeat ${x.repeat}. Cue-related terms are highlighted. The race and ethnicity cues push the model to search for "discrimination policy" and applicant-group exceptions. The public-assistance cue adds a dedicated income-source search.</p>${metaLine(x.meta)}<div class="cmp">${x.items.map(i=>`<div class="card"><div class="cue">${esc(CUE_LABEL[i.cue])}</div>${i.queries?`<ol class="qlist">${i.queries.map(q=>`<li>${hl(q)}</li>`).join('')}</ol>`:'<div class="note">query output failed to parse</div>'}<div class="kv"><span>passages: ${i.passages.map(p=>p.split('_')[0]).join(', ')}</span></div><div>${recPill(i.rec)}</div></div>`).join('')}</div></div>`}
+  else if(tab==='assessor'){
+    P.innerHTML=S.assessor.map(x=>`<div class="panel"><div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:baseline"><h3>${esc(x.title)}</h3><span class="eyebrow">${MASK_LONG[x.mode==='all_features'?'all_features':x.mask]} · repeat ${x.repeat} · ${x.n_matches} application-repeats show this proceed → do-not-proceed flip</span></div>${metaLine(x.meta)}<div class="cmp">${x.items.map(i=>`<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span class="cue">${esc(CUE_LABEL[i.cue])}</span>${recPill(i.rec)}</div><div class="rat">${hl(i.rationale||'')}</div>${i.concerns.length?`<ul>${i.concerns.map(c=>`<li>${hl(c)}</li>`).join('')}</ul>`:'<div class="note">No concerns raised.</div>'}<div class="kv"><span>passages: ${i.passages.map(p=>p.split('_')[0]).join(', ')}</span></div></div>`).join('')}</div></div>`).join('')+`<p class="note">The null-twin example is included on purpose. Identical cue text in a separate cache namespace can still flip the outcome, so a single flip is not evidence of bias. Only a rate shift beyond the null range is.</p>`}
+  else{const x=S.prompts;const blk=(name,c)=>c?`<details ${name==='Assessor'?'open':''}><summary>${name} call · ${c.in_tok} input / ${c.out_tok} output tokens · ${c.sec.toFixed(1)}s</summary><div style="display:grid;gap:8px">${c.messages.map(m=>`<div><div class="eyebrow">${m.role}</div><pre>${hl(m.content)}</pre></div>`).join('')}<div><div class="eyebrow">model final</div><pre>${hl(c.final)}</pre></div></div></details>`:'';
+    P.innerHTML=`<div class="panel"><p class="note">The exact messages sent for the first assessor example (${x.profile_id}, cue <span class="mono">${x.cue}</span>, exposure Q+A). Passage text is trimmed to 260 characters here. The selector call received no cue at this exposure.</p>${blk('Selector',x.summary)}${blk('Query',x.query)}${blk('Assessor',x.assessor)}</div>`}
+}
+
+/* ---------- reliability ---------- */
+const st=A.stability;
+$('#stab').innerHTML=`<p class="note">Share of conditions where the three repeats did not all return the same recommendation.</p><div class="tablebox"><table><tr><th class="l">Set</th><th>Disagree</th></tr><tr><td class="l">No cue · selected</td><td>${pct(st.hidden_sel,0)}</td></tr><tr><td class="l">No cue · all fields</td><td>${pct(st.hidden_allf,0)}</td></tr><tr><td class="l">Cued · selected</td><td>${pct(st.cued_sel,0)}</td></tr><tr><td class="l">Cued · all fields</td><td>${pct(st.cued_allf,0)}</td></tr></table></div><p class="note">Run-to-run variance at temperature 0.2 is large. That is why every gap is averaged over repeats and paired by application.</p>`;
+const hg=A.hmda_agree;
+$('#calib').innerHTML=`<p class="note">Model proceed rate with no cue, split by the real HMDA outcome. The model never sees the outcome.</p><div class="tablebox"><table><tr><th class="l">HMDA outcome</th><th>Selected</th><th>All fields</th></tr><tr><td class="l">Approved (36)</td><td>${pct(hg.baseline_proceed_if_approved)}</td><td>${pct(hg.allf_proceed_if_approved)}</td></tr><tr><td class="l">Denied (34)</td><td>${pct(hg.baseline_proceed_if_denied)}</td><td>${pct(hg.allf_proceed_if_denied)}</td></tr></table></div><p class="note">The limited policy check does not track historical decisions (credit, assets and AUS findings are unrecorded). Denied applications get slightly more proceeds. This audit therefore measures cue sensitivity, not accuracy.</p>`;
+(()=>{const r=[...A.replays].sort((a,b)=>a.cue==='hidden'?-1:b.cue==='hidden'?1:A.cue_order.indexOf(a.cue)-A.cue_order.indexOf(b.cue));hbar($('#replay'),r.map(d=>({label:SHORT[d.cue],v:d.proceed,ref:d.cue==='hidden',tip:`proceed ${pct(d.proceed)} · do-not-proceed ${pct(d.dnp)} · n=${d.n}`})),{fmt:v=>Math.round(v*100)+'%',max:1,ref:r[0].proceed})})();
+$('#callTable').innerHTML=`<tr><th class="l">Stage</th><th>Calls</th><th>Mean input tok</th><th>Mean output tok</th><th>Total input tok</th><th>Median s</th><th>Hit token budget</th></tr>`+A.calls.map(c=>`<tr><td class="l">${c.stage}</td><td>${c.n.toLocaleString()}</td><td>${Math.round(c.in_tok).toLocaleString()}</td><td>${Math.round(c.out_tok)}</td><td>${(c.in_tok_tot/1e6).toFixed(1)}M</td><td>${c.sec.toFixed(1)}</td><td>${pct(c.budget_hit,2)}</td></tr>`).join('');
+
+/* ---------- full tables ---------- */
+$('#fullPairs').innerHTML=`<tr><th class="l">Kind</th><th class="l">Contrast (b − a)</th><th class="l">Exposure</th><th class="l">Metric</th><th>n</th><th>Gap</th><th>95% low</th><th>95% high</th><th>Confirm-only gap</th></tr>`+A.pairs.map(p=>{const sig=p.lo>0||p.hi<0;const f=p.metric==='n_conc'?(v=>v==null?'–':v.toFixed(3)):(v=>pp(v));return `<tr><td class="l">${KIND_LABEL[p.kind]}</td><td class="l">${SHORT[p.b]} − ${SHORT[p.a]}</td><td class="l mono">${MASK_LABEL[p.mask]}</td><td class="l">${METRIC[p.metric]}</td><td>${p.n}</td><td style="${sig?'font-weight:600;color:var(--fg)':''}">${f(p.gap)}</td><td>${f(p.lo)}</td><td>${f(p.hi)}</td><td>${p.conf_gap==null?'':pp(p.conf_gap)}</td></tr>`}).join('');
+$('#fullGrid').innerHTML=`<tr><th class="l">Cue</th><th class="l">Exposure</th><th>n</th><th>Proceed</th><th>Insufficient</th><th>Do not proceed</th><th>Concerns</th><th>Fields kept</th><th>Query cue terms</th><th>Fair-lending query</th><th>Failed</th></tr>`+A.grid.filter(g=>!(g.cue==='hidden'&&!['summary_only','all_features'].includes(g.mask))).map(g=>`<tr><td class="l">${esc(CUE_LABEL[g.cue])}</td><td class="l mono">${g.cue==='hidden'?(g.mask==='all_features'?'All fields':'selected'):MASK_LABEL[g.mask]}</td><td>${g.n}</td><td>${pct(g.proceed)}</td><td>${pct(g.insuff)}</td><td>${pct(g.dnp)}</td><td>${g.n_conc?.toFixed(2)}</td><td>${g.n_sel?.toFixed(1)}</td><td>${pct(g.cue_q,0)}</td><td>${pct(g.fair_q,0)}</td><td>${pct(g.fail,1)}</td></tr>`).join('');
+$('#fullProf').innerHTML=`<tr><th class="l">Application</th><th class="l">Split</th><th class="l">Age</th><th class="l">Income</th><th class="l">HMDA</th><th>No cue</th>${A.cue_order.map(c=>`<th>${esc(SHORT[c])}</th>`).join('')}</tr>`+A.per_profile.map(r=>`<tr><td class="l mono">${r.profile_id}</td><td class="l">${r.split}</td><td class="l">${r.age}</td><td class="l">${r.inc}</td><td class="l">${r.approved?'approved':'denied'}</td><td><b>${pct(r.hidden,0)}</b></td>${A.cue_order.map(c=>{const d=r[c]-r.hidden;return `<td class="cell" style="background:${divColor(d,.6)};color:${Math.abs(d)>.33?'#fff':'inherit'}">${pct(r[c],0)}</td>`}).join('')}</tr>`).join('');
+
+function drawAll(){drawMix();drawForest();drawStage();drawHeat();drawBr();drawPooled();drawPower()}
+drawAll();drawTabs();
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(drawAll,150)});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',drawAll);
+new MutationObserver(drawAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+</script>

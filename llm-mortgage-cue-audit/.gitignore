@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+*.pkl
+*.part
+*.log
+.ipynb_checkpoints/
+# large / regenerated artifacts
+hmda_group70_results/cache/
+hmda_group70_results/runs/
+hmda_group70_results/accelerated_runs/
+hmda_group70_results/logs/
+project/selling_guide_*.pdf
+environment.lock.txt
+template3.html
+template4.html
+template5.html
