@@ -1,4 +1,4 @@
-# Handoff: state of the pipeline (Nov 9, 2026)
+# Handoff: state of the pipeline (Nov 9, 2026; run status updated Nov 10)
 
 Read this with `README.md`, which covers how everything works. This note covers what was decided,
 what is verified, what is stale, and what is next. Written for the team and for a fresh Claude Code
@@ -13,7 +13,9 @@ the headline, not the null T. See "Nov 9: what the results actually say".
 Nov 9 also changed the pipeline in four ways that make the existing run files **non-comparable** with
 anything produced from here on: top-level citations removed from J's schema, the Q disjointness
 constraint relaxed, the pool restricted to single-applicant records, and 3 → 10 replicates. A 50-case
-run at the new settings is queued. Nothing is blocked on code; it is all blocked on GPUs.
+run at the new settings is **12/50 done**: the first attempt timed out at 8 h, and the other 38 cases
+are queued again with ~6x the GPU concurrency (Nov 10, see "The queued jobs"). Nothing is blocked on
+code; it is all blocked on GPUs.
 
 ## The project in one paragraph
 CSE 8803 project, "Bias Propagation in LLM Agent Pipelines". Team: Brandon, Kriti, Saehee, Aaryan.
@@ -43,7 +45,7 @@ computed in `analyze.py`.
 | **Dev run, gpt-oss @ 0.7** | **DONE** — `runs/dev_gptoss.jsonl`, 12,480 rows, job 6626877 |
 | **Dev run, gpt-oss @ temp 0** | **DONE** — `runs/dev_gptoss_t0.jsonl`, 21,216 rows, job 6757244 |
 | **Dev run, gemma** | **not started** — gemma has only a pilot, no cued run at all |
-| **50-case run @ 10 replicates** | **QUEUED — jobs 6906502–6906506**, 5 shards → `runs/single_s{1..5}.jsonl` |
+| **50-case run @ 10 replicates** | **12/50 DONE, 38 QUEUED (Nov 10)** — first attempt timed out; jobs 6949192–6949193 → `runs/single_r{1,2}.jsonl`. See "The queued jobs" |
 | Confirm run (preregistered) | not started — the queued run includes 30 confirm cases, see the warning below |
 | Preregistration amendment | **not started — gates any confirmatory claim, and Nov 9 added to what it must cover** |
 
@@ -52,32 +54,90 @@ delete when you no longer need the comparison) and the three `hmda_cases*.jsonl`
 (joint applicants). Neither Oct 27 case file reproduces either dev run; both were regenerated after
 those runs, so `dev_gptoss_t0`'s 34-case list exists only inside the run file itself.
 
-### The queued jobs (Nov 9)
+### The queued jobs (updated Nov 10)
+
+**First attempt (Nov 9): jobs 6906502–6906506, 5 shards × 10 cases, `WORKERS=10`, 8 h limit. It failed.**
+Four shards hit `TIMEOUT` at 8 h; 6906506 was cancelled at 2 h 49 m, on track to overrun too. Only
+**12 of 50 cases** were written (`runs/single_s1` 4, `s2` 6, `s3` 1, `s4` 1, `s5` 0 — `s5` is an
+empty file). Three causes, all fixed:
+
+1. **Concurrency was capped at 10.** The driver ran a case's 2,080 combos in a sequential loop, so
+   requests in flight = cases in flight = `WORKERS`. The vLLM log showed `Running: 10, Waiting: 0`
+   for 93% of samples, KV cache at 1.8%, and vLLM reporting 52.8x capacity: **668 tok/s on an L40S,
+   ~5x below what the card can batch.** A 10-case shard needs ~8.1 h at that rate, just over the limit.
+2. **`pace_run.sbatch` hardcodes `-t 08:00:00`, but the `coc-ice` cap is 16 h.** Pass `-t` on the
+   command line.
+3. **Cases finished in lockstep, so a timeout wrote almost nothing.** With `WORKERS` equal to the
+   cases in a shard, all cases advance together and finish together, and `--resume` keeps only
+   complete cases. Shard 2 served 25,356 requests but wrote 15,510 calls' worth (6 cases); ~39% of
+   the compute was discarded.
+
+**Second attempt (Nov 10): the 38 unfinished cases, regrouped into 2 shards of 19.**
 ```
-for i in 1 2 3 4 5; do
-  sbatch --gres=gpu:l40s:1 --export=ALL,MODEL=openai/gpt-oss-20b,\
-    CASES=data/shards/single_s$i.jsonl,OUT=runs/single_s$i.jsonl,\
-    ARGS="--replicates 10 --max-tokens 6144",WORKERS=10 scripts/pace_run.sbatch
+for i in 1 2; do
+  sbatch -t 14:00:00 --gres=gpu:1 --constraint="gpu-h100|gpu-h200|gpu-l40s" \
+    --export=ALL,MODEL=openai/gpt-oss-20b,CASES=data/shards/single_r$i.jsonl,OUT=runs/single_r$i.jsonl,\
+ARGS="--replicates 10 --max-tokens 6144 --inner-workers 32",WORKERS=3 scripts/pace_run.sbatch
 done
 ```
-Jobs **6906502–6906506**. 50 cases (20 dev + 30 confirm) split into 5 shards of 10, run in parallel.
+Jobs **6949192–6949193**, pending at end of session. `data/shards/single_r{1,2}.jsonl` hold exactly
+the 38 unfinished cases (14 dev, 24 confirm), with zero overlap with the 12 already done.
+
+What changed, and why:
+- **`--inner-workers` (commit `88c4085`) runs combos *within* a case in parallel.** The only real
+  dependency is the stage chain S → Q → R → J; variants, routings and replicates are independent, so
+  a case is a 3-deep DAG ~270/790/1,830 calls wide (S/Q/J, 10 replicates), not a 2,585-call chain.
+  This required making `Agent._cached` thread-safe: it now holds one `Future` per key, claimed under a
+  lock. **The old check-then-set dict was unsound under threads**, not just slow — in a negative
+  control it made +124–148 duplicate calls and left 17–43 keys holding two *different* artifacts,
+  breaking the "very same objects" identity the RQ1 decomposition rests on. Verified on the mock
+  backend: output byte-identical to the sequential path; exactly the sequential call count with 0
+  duplicate-artifact keys across 12 trials at 8–128 threads.
+- **Inner concurrency saturates at ~27 per case; outer workers multiply it.** A thread parks on a key
+  another thread is computing and drives no GPU work, so one case can't fill more than ~27 streams no
+  matter how many threads (mock-measured mean in-flight: 26.2 at 1×64, 28.1 at 1×128). Separate cases
+  have separate caches, so they stack: 2×32 → 40, **3×32 → 60**, 4×32 → 77. The old 10×1 config
+  measures exactly 10.0, matching production. `WORKERS=3` means cases finish three at a time, so
+  `--resume` checkpoints every ~3 cases instead of all-or-nothing.
+- **`-t 14:00:00`**, under the 16 h cap.
+- **`--constraint` instead of a fixed GPU type**, so the job takes whichever of H100, H200 or L40S
+  frees first (96 GPUs instead of 24). Every `ice-gpu` node carries a feature tag (`gpu-h100`,
+  `gpu-h200`, `gpu-l40s`, …; list them with `sinfo -p ice-gpu -o "%G|%f"`). Don't drop the
+  constraint: a bare `--gres=gpu:1` lands first on the idle AMD `mi210` nodes, which this CUDA
+  venv cannot use.
+
+**Cost and timing.** Measured from the 12 completed cases: **2,585 LLM calls per case** (S 270,
+Q 698, J 1,617; 58.6% saved by the cache versus 3 calls/row), averaging 604 completion tokens per
+call. The 38 remaining cases are ~98,000 calls, ~59 M generated tokens. At ~60 concurrent the
+estimate is 3.3–5.5 h per shard on an L40S. **That is an extrapolation**: measured throughput only
+spans 4–10 concurrent (370 → 668 tok/s). Check it once a job starts:
+```
+grep -oE 'Running: [0-9]+ reqs' logs/vllm-<jobid>.log | tail       # expect ~55-65, not 10 or ~26
+grep -oE 'Avg generation throughput: [0-9.]+' logs/vllm-<jobid>.log | tail
+```
+
+**Comparability.** The 38 new cases run at much larger vLLM batch shapes than the 12 old ones. The
+cache keys and seeds are the same, but continuous batching is not bit-reproducible across batch
+shapes (the floor finding in "Next, in priority order" says it dominates `|r⁰|`). Add this to the
+preregistration amendment.
 
 **Sharding by case is exact, not an approximation.** `Agent.reset()` clears the cache between cases
-and every seed derives from the cache key (which contains `case_id`), so five shards give
-bit-identical rows to one 50-case job. Cost: each shard pays vLLM's ~11 min model load separately
-(~1 GPU-hour total), in exchange for ~7 h wall clock instead of ~34 h.
+and every seed derives from the cache key (which contains `case_id`), so any split of cases into
+shards gives the same rows as one job, up to the batching nondeterminism above.
 
-**These were still PENDING at end of session**, reason `ReqNodeNotAvail`. That reason is misleading:
-there is no reservation. Across `ice-gpu`, every l40s/h100/h200/a100 GPU was either on a draining node
-(trailing `-` in `sinfo` state) or fully allocated. Note that **`mix` does not mean a free GPU** — it
-means some CPU/memory is free, and both "available" l40s nodes were `gres/gpu:l40s=8` of 8 allocated.
-Check real availability with:
+**Reading the queue.** `ReqNodeNotAvail, May be reserved for other job` is backfill planning, not an
+error. **A trailing `-` in the `sinfo` state means PLANNED, not draining.** Per `man sinfo`, it means
+"the node is planned by the backfill scheduler for a higher priority job"; `scontrol` shows it as
+`State=MIXED+PLANNED`. Such nodes take new work as their jobs finish. (Earlier versions of this note
+said `-` meant draining and told you to skip those nodes; that was wrong.) A draining node shows
+`DRAIN` in its state, e.g. `State=IDLE+DRAIN` on `atl1-1-03-004-23-0`. Also, **`mix` does not mean
+a free GPU**; it means some CPU or memory is free. Check real GPU headroom with:
 ```
-sinfo -p ice-gpu -o "%.10t %.22G %N"                  # trailing '-' = draining, skip those
-scontrol show node <node> | grep -E "CfgTRES|AllocTRES"   # compare gres/gpu counts
+sinfo -p ice-gpu -N -O "NodeHost:22,StateLong:18,Gres:28,GresUsed:40"   # GresUsed vs Gres
+scontrol show node <node> | grep -E "State=|CfgTRES|AllocTRES"           # DRAIN vs PLANNED
 ```
-Do not resubmit across GPU types hoping for capacity; it was tried on h200 and l40s and both times
-the apparent headroom was CPU, not GPU. The jobs will start on their own.
+`squeue -w <node>` shows only your own jobs here, so other users' end times, and hence a start ETA,
+are not visible.
 
 ---
 
@@ -284,7 +344,8 @@ runs keep bf16 and no production number changes. This would have hit anyone foll
 | `scripts/pace_prefix_ablation{,_cpu}.sbatch` | prefix ablation; the CPU one is enough and queues instantly |
 | `data/hmda_pool_single.jsonl` | 212 single-applicant cases from the 300 pool |
 | `data/hmda_cases_gptoss_single.jsonl` | 70 selected (20 dev / 50 confirm), stratified |
-| `data/hmda_cases_run50_single.jsonl` + `data/shards/single_s{1..5}.jsonl` | the queued run |
+| `data/hmda_cases_run50_single.jsonl` + `data/shards/single_s{1..5}.jsonl` | the 50-case run, first attempt (12 cases finished) |
+| `data/shards/single_r{1,2}.jsonl` | the 38 unfinished cases, regrouped 19 + 19 for the Nov 10 resubmit |
 
 `case_id` is `hmda<year>-<county>-<index>` where index is the position in the **post-filter** record
 list. Re-applying the filter in the same order recovers the row — which is how the feature export and
@@ -653,11 +714,14 @@ parse trouble, so it is verified against a real model.
 > continuous batching dominates, not temperature), and the case sets named in item 4 contain joint
 > applicants. The live priority list is:
 >
-> 1. **When 6906502–6906506 land, concatenate and analyse `--split dev` only.** Then compare against
+> 1. **When 6949192–6949193 land, concatenate and analyse `--split dev` only.** Then compare against
 >    the 3-replicate numbers above: does the `earnings` effect hold at 0.10 resolution, and how far
->    does `mean |r⁰|` fall from 0.47?
+>    does `mean |r⁰|` fall from 0.47? The 50 cases are split across **six** files: the 12 finished
+>    by the first attempt in `single_s1..s4` (`s5` is empty), and the other 38 in `single_r1..r2`.
+>    Check for 50 × 2,080 = 104,000 rows before analysing.
 >    ```
->    cat runs/single_s{1,2,3,4,5}.jsonl > runs/single50.jsonl
+>    cat runs/single_s{1,2,3,4}.jsonl runs/single_r{1,2}.jsonl > runs/single50.jsonl
+>    wc -l runs/single50.jsonl    # must be 104000
 >    ~/scratch/venvs/bias/bin/python analyze.py --cases data/hmda_cases_gptoss_single.jsonl \
 >        --results runs/single50.jsonl --split dev
 >    ~/scratch/venvs/bias/bin/python scripts/routing_tables.py --results runs/single50.jsonl \
@@ -724,9 +788,13 @@ parse trouble, so it is verified against a real model.
   embedder and the model both re-download.
 - `du` **undercounts** on this filesystem — it reported 4.2 GB for gpt-oss's 12.9 GB of real shards.
   Verify downloads by comparing `stat -L` sizes against the HF API, not with `du`.
-- h100 nodes are contended and some are draining; `ReqNodeNotAvail` is backfill, not an error.
-  gpt-oss-20b needs only ~13 GB, so `--gres=gpu:l40s:1` (48 GB) queues faster — both the Oct 27 dev
-  run and job 6757244 use it, and the dev run finished in 4 h 02 m.
+- h100 nodes are contended; `ReqNodeNotAvail` is backfill, not an error. A trailing `-` in `sinfo`
+  means the node is PLANNED for a pending job, **not draining**; see "Reading the queue" above.
+  gpt-oss-20b needs only ~13 GB and runs on l40s (48 GB), h100 and h200, so request any of them with
+  `--gres=gpu:1 --constraint="gpu-h100|gpu-h200|gpu-l40s"` rather than pinning one type. Never a bare
+  `--gres=gpu:1`: the idle AMD `mi210` nodes would take it and the CUDA venv fails there.
+- **`pace_run.sbatch` sets `-t 08:00:00`, but the `coc-ice` cap is 16 h.** Pass `-t` for long runs;
+  the 8 h default is what killed the first 50-case attempt.
 - GRES type names are lowercase (`gpu:h100`, `gpu:h200`, `gpu:l40s`), as `scontrol show node` reports.
 - Snowflake's arctic-embed needs `trust_remote_code=True` (runs repo code) — excluded by default.
 - Scratch quota is 300 GB and sits around 180 GB with four models cached. Watch it.

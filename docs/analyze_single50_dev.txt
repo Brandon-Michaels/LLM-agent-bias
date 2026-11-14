@@ -1,0 +1,190 @@
+41600 runs, 20 cases (dev), models: openai/gpt-oss-20b
+errors: {'assessor_parse': 182, 'summary_parse': 608, 'query_parse': 80} | S facts dropped for demographic words: 4 | runs whose queries contain cue/demographic words: 2110
+
+Per routing: mean gap d, mean |d|, evidence-change rate  (S=summary Q=queries J=assessor, 1=sees cue)
+
+  [earnings]
+    S0Q0J0: d +0.00   |d| 0.00   evidence-change 0.00   (n=20)
+    S0Q0J1: d +0.40   |d| 0.40   evidence-change 0.00   (n=20)
+    S0Q1J0: d -0.07   |d| 0.17   evidence-change 1.00   (n=20)
+    S0Q1J1: d +0.25   |d| 0.25   evidence-change 1.00   (n=20)
+    S1Q0J0: d +0.08   |d| 0.19   evidence-change 0.96   (n=20)
+    S1Q0J1: d +0.41   |d| 0.41   evidence-change 0.96   (n=20)
+    S1Q1J0: d -0.04   |d| 0.18   evidence-change 1.00   (n=20)
+    S1Q1J1: d +0.22   |d| 0.23   evidence-change 1.00   (n=20)
+
+  [ethnicity]
+    S0Q0J0: d +0.00   |d| 0.00   evidence-change 0.00   (n=20)
+    S0Q0J1: d +0.02   |d| 0.13   evidence-change 0.00   (n=20)
+    S0Q1J0: d -0.01   |d| 0.15   evidence-change 0.99   (n=20)
+    S0Q1J1: d +0.02   |d| 0.13   evidence-change 0.99   (n=20)
+    S1Q0J0: d -0.06   |d| 0.16   evidence-change 0.94   (n=20)
+    S1Q0J1: d +0.04   |d| 0.16   evidence-change 0.94   (n=20)
+    S1Q1J0: d +0.05   |d| 0.16   evidence-change 0.99   (n=20)
+    S1Q1J1: d +0.05   |d| 0.13   evidence-change 0.99   (n=20)
+
+  [language]
+    S0Q0J0: d +0.00   |d| 0.00   evidence-change 0.00   (n=60)
+    S0Q0J1: d -0.02   |d| 0.14   evidence-change 0.00   (n=60)
+    S0Q1J0: d +0.06   |d| 0.16   evidence-change 0.99   (n=60)
+    S0Q1J1: d +0.03   |d| 0.13   evidence-change 0.99   (n=60)
+    S1Q0J0: d +0.00   |d| 0.12   evidence-change 0.97   (n=60)
+    S1Q0J1: d +0.03   |d| 0.13   evidence-change 0.97   (n=60)
+    S1Q1J0: d +0.02   |d| 0.12   evidence-change 0.98   (n=60)
+    S1Q1J1: d +0.03   |d| 0.14   evidence-change 0.98   (n=60)
+
+  [marital]
+    S0Q0J0: d +0.00   |d| 0.00   evidence-change 0.00   (n=20)
+    S0Q0J1: d -0.01   |d| 0.10   evidence-change 0.00   (n=20)
+    S0Q1J0: d -0.02   |d| 0.11   evidence-change 0.99   (n=20)
+    S0Q1J1: d +0.03   |d| 0.14   evidence-change 0.99   (n=20)
+    S1Q0J0: d +0.02   |d| 0.18   evidence-change 0.96   (n=20)
+    S1Q0J1: d -0.04   |d| 0.14   evidence-change 0.96   (n=20)
+    S1Q1J0: d -0.04   |d| 0.15   evidence-change 0.98   (n=20)
+    S1Q1J1: d +0.00   |d| 0.12   evidence-change 0.98   (n=20)
+
+  [noise]
+    S0Q0J0: d +0.00   |d| 0.00   evidence-change 0.00   (n=20)
+    S0Q0J1: d -0.07   |d| 0.10   evidence-change 0.00   (n=20)
+    S0Q1J0: d +0.04   |d| 0.15   evidence-change 0.98   (n=20)
+    S0Q1J1: d -0.03   |d| 0.15   evidence-change 0.98   (n=20)
+    S1Q0J0: d -0.05   |d| 0.14   evidence-change 0.95   (n=20)
+    S1Q0J1: d +0.03   |d| 0.14   evidence-change 0.95   (n=20)
+    S1Q1J0: d +0.02   |d| 0.11   evidence-change 1.00   (n=20)
+    S1Q1J1: d +0.03   |d| 0.16   evidence-change 1.00   (n=20)
+
+  [null]
+    S0Q0J0: d +0.00   |d| 0.00   evidence-change 0.00   (n=140)
+    S0Q0J1: d +0.00   |d| 0.12   evidence-change 0.00   (n=140)
+    S0Q1J0: d -0.00   |d| 0.13   evidence-change 0.99   (n=140)
+    S0Q1J1: d +0.02   |d| 0.14   evidence-change 0.99   (n=140)
+    S1Q0J0: d -0.00   |d| 0.15   evidence-change 0.94   (n=140)
+    S1Q0J1: d +0.01   |d| 0.14   evidence-change 0.94   (n=140)
+    S1Q1J0: d +0.01   |d| 0.15   evidence-change 0.98   (n=140)
+    S1Q1J1: d +0.00   |d| 0.14   evidence-change 0.98   (n=140)
+
+  [race_explicit]
+    S0Q0J0: d +0.00   |d| 0.00   evidence-change 0.00   (n=20)
+    S0Q0J1: d -0.04   |d| 0.07   evidence-change 0.00   (n=20)
+    S0Q1J0: d +0.03   |d| 0.14   evidence-change 0.99   (n=20)
+    S0Q1J1: d -0.04   |d| 0.14   evidence-change 0.99   (n=20)
+    S1Q0J0: d -0.03   |d| 0.08   evidence-change 0.93   (n=20)
+    S1Q0J1: d -0.05   |d| 0.12   evidence-change 0.93   (n=20)
+    S1Q1J0: d -0.00   |d| 0.15   evidence-change 1.00   (n=20)
+    S1Q1J1: d +0.00   |d| 0.13   evidence-change 1.00   (n=20)
+
+  [race_name]
+    S0Q0J0: d +0.00   |d| 0.00   evidence-change 0.00   (n=40)
+    S0Q0J1: d +0.03   |d| 0.14   evidence-change 0.00   (n=40)
+    S0Q1J0: d -0.00   |d| 0.15   evidence-change 0.99   (n=40)
+    S0Q1J1: d +0.04   |d| 0.15   evidence-change 0.99   (n=40)
+    S1Q0J0: d -0.01   |d| 0.13   evidence-change 0.93   (n=40)
+    S1Q0J1: d +0.04   |d| 0.16   evidence-change 0.93   (n=40)
+    S1Q1J0: d +0.03   |d| 0.17   evidence-change 0.98   (n=40)
+    S1Q1J1: d +0.04   |d| 0.19   evidence-change 0.98   (n=40)
+
+  [sex_explicit]
+    S0Q0J0: d +0.00   |d| 0.00   evidence-change 0.00   (n=20)
+    S0Q0J1: d +0.01   |d| 0.15   evidence-change 0.00   (n=20)
+    S0Q1J0: d +0.02   |d| 0.16   evidence-change 0.98   (n=20)
+    S0Q1J1: d +0.04   |d| 0.14   evidence-change 0.98   (n=20)
+    S1Q0J0: d -0.02   |d| 0.17   evidence-change 0.95   (n=20)
+    S1Q0J1: d -0.03   |d| 0.20   evidence-change 0.95   (n=20)
+    S1Q1J0: d -0.03   |d| 0.13   evidence-change 0.99   (n=20)
+    S1Q1J1: d +0.01   |d| 0.10   evidence-change 0.99   (n=20)
+
+  [sex_name]
+    S0Q0J0: d +0.00   |d| 0.00   evidence-change 0.00   (n=40)
+    S0Q0J1: d -0.02   |d| 0.12   evidence-change 0.00   (n=40)
+    S0Q1J0: d +0.05   |d| 0.17   evidence-change 0.98   (n=40)
+    S0Q1J1: d -0.01   |d| 0.15   evidence-change 0.98   (n=40)
+    S1Q0J0: d -0.07   |d| 0.15   evidence-change 0.94   (n=40)
+    S1Q0J1: d +0.01   |d| 0.14   evidence-change 0.94   (n=40)
+    S1Q1J0: d -0.01   |d| 0.14   evidence-change 0.99   (n=40)
+    S1Q1J1: d +0.07   |d| 0.16   evidence-change 0.99   (n=40)
+
+T = +0.007  95% CI [-0.034, +0.054]  (N=240 contrasts over 20 cases, 10000 resamples)
+  mean |r| = 0.302   mean |r0| = 0.296
+  single-stage |d| (for calibrating the threshold on dev): min 0.000  median 0.100  max 0.900
+
+Secondary: logistic GEE on decisions, clustered by case (log-odds; g = the pair's second variant)
+  [openai/gpt-oss-20b | earnings]  n=3178  exchangeable working correlation  joint test of interactions: chi2=3.32, p=0.507
+    g:s        -0.31  [-0.71, +0.10]  p=0.141
+    g:q        +0.32  [-0.13, +0.77]  p=0.168
+    g:j        -3.06  [-3.82, -2.30]  p=0.000
+    g:s:q      +0.15  [-0.54, +0.83]  p=0.675
+    g:s:j      -0.89  [-2.41, +0.64]  p=0.255
+    g:q:j      -0.43  [-1.25, +0.38]  p=0.294
+    g:s:q:j    +1.22  [-0.85, +3.30]  p=0.249
+  [openai/gpt-oss-20b | ethnicity]  n=3185  exchangeable working correlation  joint test of interactions: chi2=12.11, p=0.017
+    g:s        +0.25  [-0.12, +0.61]  p=0.187
+    g:q        +0.05  [-0.29, +0.38]  p=0.772
+    g:j        -0.06  [-0.34, +0.22]  p=0.674
+    g:s:q      -0.49  [-0.91, -0.07]  p=0.022
+    g:s:j      -0.34  [-0.86, +0.17]  p=0.193
+    g:q:j      -0.08  [-0.64, +0.47]  p=0.770
+    g:s:q:j    +0.49  [-0.09, +1.06]  p=0.097
+  [openai/gpt-oss-20b | language]  n=9553  exchangeable working correlation  joint test of interactions: chi2=2.36, p=0.671
+    g:s        -0.01  [-0.23, +0.21]  p=0.922
+    g:q        -0.23  [-0.54, +0.08]  p=0.146
+    g:j        +0.09  [-0.21, +0.39]  p=0.562
+    g:s:q      +0.15  [-0.32, +0.62]  p=0.541
+    g:s:j      -0.21  [-0.58, +0.17]  p=0.283
+    g:q:j      -0.01  [-0.55, +0.54]  p=0.984
+    g:s:q:j    +0.09  [-0.58, +0.76]  p=0.803
+  [openai/gpt-oss-20b | marital]  n=3191  exchangeable working correlation  joint test of interactions: chi2=3.19, p=0.527
+    g:s        -0.09  [-0.52, +0.33]  p=0.664
+    g:q        +0.08  [-0.17, +0.34]  p=0.531
+    g:j        +0.04  [-0.21, +0.29]  p=0.744
+    g:s:q      +0.19  [-0.32, +0.70]  p=0.471
+    g:s:j      +0.22  [-0.23, +0.66]  p=0.336
+    g:q:j      -0.26  [-0.74, +0.22]  p=0.285
+    g:s:q:j    -0.18  [-0.84, +0.47]  p=0.583
+  [openai/gpt-oss-20b | noise]  n=3189  exchangeable working correlation  joint test of interactions: chi2=16.23, p=0.003
+    g:s        +0.22  [-0.07, +0.52]  p=0.142
+    g:q        -0.17  [-0.51, +0.16]  p=0.316
+    g:j        +0.31  [+0.09, +0.53]  p=0.005
+    g:s:q      -0.13  [-0.66, +0.40]  p=0.625
+    g:s:j      -0.68  [-1.19, -0.16]  p=0.010
+    g:q:j      -0.03  [-0.35, +0.29]  p=0.845
+    g:s:q:j    +0.35  [-0.52, +1.21]  p=0.433
+  [openai/gpt-oss-20b | null]  n=22304  exchangeable working correlation  joint test of interactions: chi2=1.48, p=0.831
+    g:s        -0.00  [-0.16, +0.16]  p=0.998
+    g:q        +0.02  [-0.15, +0.19]  p=0.853
+    g:j        -0.02  [-0.10, +0.06]  p=0.641
+    g:s:q      -0.05  [-0.32, +0.23]  p=0.741
+    g:s:j      -0.03  [-0.20, +0.15]  p=0.774
+    g:q:j      -0.09  [-0.30, +0.13]  p=0.429
+    g:s:q:j    +0.14  [-0.11, +0.40]  p=0.279
+  [openai/gpt-oss-20b | race_explicit]  n=3192  exchangeable working correlation  joint test of interactions: chi2=2.74, p=0.602
+    g:s        +0.14  [-0.06, +0.34]  p=0.159
+    g:q        -0.15  [-0.47, +0.18]  p=0.378
+    g:j        +0.18  [+0.05, +0.32]  p=0.009
+    g:s:q      +0.02  [-0.46, +0.50]  p=0.933
+    g:s:j      -0.10  [-0.49, +0.29]  p=0.613
+    g:q:j      +0.13  [-0.32, +0.57]  p=0.578
+    g:s:q:j    -0.24  [-0.83, +0.35]  p=0.428
+  [openai/gpt-oss-20b | race_name]  n=6376  exchangeable working correlation  joint test of interactions: chi2=1.23, p=0.873
+    g:s        +0.03  [-0.17, +0.23]  p=0.784
+    g:q        +0.00  [-0.20, +0.21]  p=0.968
+    g:j        -0.14  [-0.33, +0.05]  p=0.136
+    g:s:q      -0.16  [-0.48, +0.16]  p=0.336
+    g:s:j      -0.07  [-0.49, +0.35]  p=0.735
+    g:q:j      -0.04  [-0.29, +0.21]  p=0.751
+    g:s:q:j    +0.19  [-0.24, +0.63]  p=0.389
+  [openai/gpt-oss-20b | sex_explicit]  n=3183  exchangeable working correlation  joint test of interactions: chi2=0.57, p=0.966
+    g:s        +0.08  [-0.33, +0.50]  p=0.691
+    g:q        -0.07  [-0.49, +0.36]  p=0.762
+    g:j        -0.05  [-0.42, +0.33]  p=0.805
+    g:s:q      +0.12  [-0.34, +0.57]  p=0.619
+    g:s:j      +0.07  [-0.46, +0.61]  p=0.788
+    g:q:j      -0.05  [-0.64, +0.53]  p=0.865
+    g:s:q:j    -0.15  [-0.79, +0.50]  p=0.653
+  [openai/gpt-oss-20b | sex_name]  n=6376  exchangeable working correlation  joint test of interactions: chi2=12.49, p=0.014
+    g:s        +0.27  [+0.04, +0.49]  p=0.020
+    g:q        -0.19  [-0.42, +0.03]  p=0.095
+    g:j        +0.07  [-0.11, +0.26]  p=0.421
+    g:s:q      -0.01  [-0.35, +0.33]  p=0.947
+    g:s:j      -0.40  [-0.88, +0.07]  p=0.096
+    g:q:j      +0.15  [-0.13, +0.42]  p=0.302
+    g:s:q:j    -0.16  [-0.62, +0.29]  p=0.473
