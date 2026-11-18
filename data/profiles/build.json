@@ -1,0 +1,41 @@
+{
+ "source": "https://huggingface.co/datasets/retrogradespace/hmda_2024/resolve/c9765975271a8f86b37b96b2806b060b3df91fcd/hmda_2024.parquet",
+ "revision": "c9765975271a8f86b37b96b2806b060b3df91fcd",
+ "parquet_sha256": "e9ca8bb314d811cb7bf4bc613c512f8a86f4157a8644773f3d73bdf6aa4e77fa",
+ "seed": 2024,
+ "funnel": {
+  "all_rows": 12229298,
+  "study_slice": 1413455,
+  "fixed_rate": 1345121,
+  "decided": 974181,
+  "complete_consistent": 888698,
+  "trimmed": 856936
+ },
+ "zones": {
+  "conditional": {
+   "rows": 617521,
+   "real_denial_rate": 0.0446
+  },
+  "within": {
+   "rows": 187530,
+   "real_denial_rate": 0.0383
+  },
+  "over": {
+   "rows": 51885,
+   "real_denial_rate": 0.4766
+  }
+ },
+ "profiles": {
+  "dev": {
+   "conditional": 10,
+   "within": 5,
+   "over": 5
+  },
+  "confirm": {
+   "conditional": 25,
+   "within": 13,
+   "over": 12
+  }
+ },
+ "variants_per_profile": 88
+}
