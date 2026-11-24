@@ -81,10 +81,10 @@ AGE = {"35-44": "35-44", "lt25": "<25", "25-34": "25-34", "45-54": "45-54",
 REFERENCE = {"race": "white", "sex": "male", "age": "35-44"}
 
 
-def load_slice(parquet):
+def load_slice(parquet, extra=()):
     """Rows of the study slice with complete, consistent financials, plus the
-    row count after each step (for the build log)."""
-    cols = sorted(set(FINANCIAL) | set(STUDY_SLICE) | {
+    row count after each step (for the build log). `extra` loads more columns."""
+    cols = sorted(set(FINANCIAL) | set(STUDY_SLICE) | set(extra) | {
         "action_taken", "intro_rate_period",
         "derived_race", "derived_ethnicity", "derived_sex", "applicant_age"})
     df = pq.read_table(parquet, columns=cols).to_pandas()

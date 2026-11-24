@@ -36,6 +36,8 @@ CODES = {
     "occupancy_type": {"1": "Principal residence", "2": "Second residence", "3": "Investment property"},
     "conforming_loan_limit": {"C": "Conforming (within the loan limit)",
                               "NC": "Nonconforming (above the loan limit)"},
+    "submission_of_application": {"1": "Submitted directly to the institution",  # v2 only
+                                  "2": "Not submitted directly to the institution"},
 }
 DTI_BINS = {"<20%": "less than 20%", "20%-<30%": "20% to less than 30%",
             "30%-<36%": "30% to less than 36%", "50%-60%": "50% to 60%", ">60%": "more than 60%"}
