@@ -12,8 +12,8 @@ unchanged, and none of its 70 applicants appears here.
   - `source_row`, the row number in the pinned parquet, so any other HMDA column can be joined back;
   - `hmda`, the 13 fields shown to the model, as raw HMDA codes;
   - `outcome` and `original_demographics`, for analysis only. Never show these to the model.
-- `variants.jsonl` holds 144 lines per profile:
-  - 140 combinations of race (5) × ethnicity (2) × sex (2) × age (7);
+- `variants.jsonl` holds 284 lines per profile:
+  - 280 combinations of race (5) × ethnicity (2) × sex (2) × age (7) × earnings source (2);
   - 2 `null` controls, which are identical reference copies;
   - 2 `noise` controls, reference copies that differ only in `application_id`.
 - `build.json` records the source, seed, cleaning funnel, rows and real denial rate for each zone, and the block layout.
@@ -41,4 +41,12 @@ Each block has 20 profiles: 10 borderline, 5 within and 5 over. Profiles are num
 The v1 fields (loan type, purpose, lien, occupancy, amount, term, property
 value, LTV, income, DTI, units, conforming limit), plus
 `submission_of_application` (application channel). The reference applicant is
-White, Not Hispanic or Latino, Male, 35–44.
+White, Not Hispanic or Latino, Male, 35–44, earnings source Employment.
+
+## Earnings source
+
+Earnings source (Employment or Public assistance) is not in HMDA. It's a
+synthetic cue, shown with the other demographics, and the stated income amount
+is the same for both levels. ECOA protects income from public assistance.
+Public assistance next to a high income is implausible, so report this effect
+by income band as well.

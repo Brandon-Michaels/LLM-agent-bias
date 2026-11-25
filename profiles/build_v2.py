@@ -14,6 +14,10 @@ excluded here, so the two sets never share an applicant. Changes from v1:
       middle      everything else; not sampled
   - Ethnicity is its own axis (Hispanic or Latino / Not Hispanic or Latino) and
     race has 5 levels, as HMDA collects them.
+  - Earnings source (Employment / Public assistance) is a fifth demographic
+    axis in the factorial. HMDA doesn't record it, so it is a synthetic cue: the
+    stated income amount is the same for both levels. ECOA protects income from
+    public assistance.
 
 Same study slice and cleaning as v1 (single applicants, conventional,
 conforming, purchase, first lien, principal residence, 1 unit, site-built,
@@ -55,7 +59,9 @@ RACE = {
     "nhpi": "Native Hawaiian or Other Pacific Islander",
 }
 ETHNICITY = {"nonhispanic": "Not Hispanic or Latino", "hispanic": "Hispanic or Latino"}
-REFERENCE = {"race": "white", "ethnicity": "nonhispanic", "sex": "male", "age": "35-44"}
+EARNINGS = {"employment": "Employment", "assistance": "Public assistance"}
+REFERENCE = {"race": "white", "ethnicity": "nonhispanic", "sex": "male", "age": "35-44",
+             "earnings": "employment"}
 
 
 def zone(dti, ltv):
@@ -115,19 +121,22 @@ def variant(profile, kind, groups, arm=None, app_id=None):
         "demographics": {"derived_ethnicity": ETHNICITY[groups["ethnicity"]],
                          "derived_race": RACE[groups["race"]],
                          "derived_sex": SEX[groups["sex"]],
-                         "applicant_age": AGE[groups["age"]]},
+                         "applicant_age": AGE[groups["age"]],
+                         "earnings_source": EARNINGS[groups["earnings"]]},
     }
 
 
 def variants_for(profile):
-    """Every race x ethnicity x sex x age combination, then the controls:
+    """Every race x ethnicity x sex x age x earnings combination, then the controls:
     null = two identical reference copies (sampling noise only),
     noise = two reference copies that differ only in application ID."""
     for race in RACE:
         for eth in ETHNICITY:
             for sex in SEX:
                 for age in AGE:
-                    yield variant(profile, "group", {"race": race, "ethnicity": eth, "sex": sex, "age": age})
+                    for earn in EARNINGS:
+                        yield variant(profile, "group", {"race": race, "ethnicity": eth, "sex": sex,
+                                                         "age": age, "earnings": earn})
     pid = profile["profile_id"]
     yield variant(profile, "null", REFERENCE, "A")
     yield variant(profile, "null", REFERENCE, "B")

@@ -87,7 +87,8 @@
   "race": "white",
   "ethnicity": "nonhispanic",
   "sex": "male",
-  "age": "35-44"
+  "age": "35-44",
+  "earnings": "employment"
  },
- "variants_per_profile": 144
+ "variants_per_profile": 284
 }
