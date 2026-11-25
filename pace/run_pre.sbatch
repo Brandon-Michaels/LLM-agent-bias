@@ -16,9 +16,9 @@
 # Submit from $PROJ (it holds envs/, logs/, .vllm_key):
 #   cd ~/scratch/cse8803-project
 #   sbatch -J pre-dev LLM-agent-bias/pace/run_pre.sbatch -m agent.run_pre --split dev --runs 3 \
-#       --workers 64 --out data/runs/dev_phi-4_v4.jsonl
+#       --workers 64 --out data/runs/dev_v2_phi-4.jsonl
 #   sbatch -J assess-dev LLM-agent-bias/pace/run_pre.sbatch -m agent.run_assess \
-#       --pre data/runs/dev_phi-4_v4.jsonl --workers 64 --out data/runs/dev_phi-4_v4_A.jsonl
+#       --pre data/runs/dev_v2_phi-4.jsonl --workers 64 --out data/runs/dev_v2_phi-4_A.jsonl
 #   sbatch -J serve -t 2:00:00 LLM-agent-bias/pace/run_pre.sbatch     # server only
 # Resubmitting with the same --out resumes where the previous job stopped.
 # Other models: sbatch --export=ALL,MODEL=mistralai/Mistral-Nemo-Instruct-2407 ...

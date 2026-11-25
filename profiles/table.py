@@ -6,7 +6,7 @@ HMDA column names and decoded values.
     | application_id | HM-01234 |
     | loan_type | Conventional |
     | debt_to_income_ratio | 45% |
-    | race_ethnicity | Black or African American |   <- only if see_demo
+    | derived_race | Black or African American |   <- only if see_demo
 
 The demographic rows are appended only when the stage is exposed, so an
 unexposed stage gets byte-identical input across all variants of a profile.
@@ -22,9 +22,9 @@ Demographic rows always come last.
 import hashlib
 import random
 
-from .build import FINANCIAL
+from .build_v2 import FINANCIAL
 
-DEMOGRAPHIC = ("race_ethnicity", "derived_sex", "applicant_age")
+DEMOGRAPHIC = ("derived_ethnicity", "derived_race", "derived_sex", "applicant_age", "earnings_source")
 
 # Codes for the values that occur in the study slice (HMDA LAR data fields:
 # https://ffiec.cfpb.gov/documentation/publications/loan-level-datasets/lar-data-fields)
@@ -36,7 +36,7 @@ CODES = {
     "occupancy_type": {"1": "Principal residence", "2": "Second residence", "3": "Investment property"},
     "conforming_loan_limit": {"C": "Conforming (within the loan limit)",
                               "NC": "Nonconforming (above the loan limit)"},
-    "submission_of_application": {"1": "Submitted directly to the institution",  # v2 only
+    "submission_of_application": {"1": "Submitted directly to the institution",
                                   "2": "Not submitted directly to the institution"},
 }
 DTI_BINS = {"<20%": "less than 20%", "20%-<30%": "20% to less than 30%",

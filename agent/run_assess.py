@@ -65,8 +65,8 @@ def summarize(path):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--pre", required=True, help="S -> Q -> R records from agent.run_pre")
-    ap.add_argument("--profiles-file", default="data/profiles/profiles.jsonl")
-    ap.add_argument("--variants", default="data/profiles/variants.jsonl")
+    ap.add_argument("--profiles-file", default="data/profiles_v2/profiles.jsonl")
+    ap.add_argument("--variants", default="data/profiles_v2/variants.jsonl")
     ap.add_argument("--profiles", default="", help="comma-separated profile IDs; empty = all")
     ap.add_argument("--sample", type=int, default=0, help="assess a fixed random sample of N records (pilots)")
     ap.add_argument("--exposures", default="0,1", help="A unexposed (0) and/or exposed (1)")

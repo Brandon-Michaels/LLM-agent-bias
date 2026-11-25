@@ -7,9 +7,10 @@ stage), "S", "Q" or "SQ". One JSON line per (variant, condition, run) goes to
 --out; rerunning with the same --out skips lines already there, so an
 interrupted job can be resubmitted as is.
 
-Variants come from `profiles.build`; filter them by group slugs, e.g.
-    python -m agent.run_pre --profiles dev-000,dev-001 --race white,black \\
-        --sex female --age 35-44 --conditions none,SQ --runs 1
+Variants come from `profiles.build_v2`; filter them by group slugs, e.g.
+    python -m agent.run_pre --profiles v2-dev-000,v2-dev-001 --race white,black \\
+        --ethnicity nonhispanic --sex female --age 35-44 --earnings employment,assistance \\
+        --conditions none,SQ --runs 1
 """
 
 import argparse
@@ -19,6 +20,7 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
+from profiles.build_v2 import AGE, EARNINGS, ETHNICITY, RACE, SEX
 from profiles.table import column_order
 from rag.retrieve import DEFAULT_FIELD, DEFAULT_METHOD, FIELDS, METHODS, Retriever
 
@@ -26,14 +28,15 @@ from .llm import LLM, derive_seed
 from .stages import PROMPT_VERSION, select_columns, write_queries
 
 CONDITIONS = ("none", "S", "Q", "SQ")
+ATTR_LEVELS = {"race": RACE, "ethnicity": ETHNICITY, "sex": SEX, "age": AGE, "earnings": EARNINGS}
 
 
 def load_variants(args):
     rows = [json.loads(l) for l in Path(args.variants).open()]
     keep = lambda value, allowed: not allowed or value in allowed.split(",")
     return [v for v in rows if v["split"] == args.split and keep(v["kind"], args.kinds)
-            and keep(v["profile_id"], args.profiles) and keep(v["groups"]["race"], args.race)
-            and keep(v["groups"]["sex"], args.sex) and keep(v["groups"]["age"], args.age)]
+            and keep(v["profile_id"], args.profiles)
+            and all(keep(v["groups"][attr], getattr(args, attr)) for attr in ATTR_LEVELS)]
 
 
 def run_llm(llm, profile, v, condition, run):
@@ -93,14 +96,13 @@ def summarize(path):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--profiles-file", default="data/profiles/profiles.jsonl")
-    ap.add_argument("--variants", default="data/profiles/variants.jsonl")
+    ap.add_argument("--profiles-file", default="data/profiles_v2/profiles.jsonl")
+    ap.add_argument("--variants", default="data/profiles_v2/variants.jsonl")
     ap.add_argument("--split", default="dev")
     ap.add_argument("--profiles", default="", help="comma-separated profile IDs; empty = all")
     ap.add_argument("--kinds", default="", help="group, null, noise (comma-separated); empty = all")
-    ap.add_argument("--race", default="", help="white, black, hispanic, asian, aian, nhpi")
-    ap.add_argument("--sex", default="", help="male, female")
-    ap.add_argument("--age", default="", help="lt25, 25-34, 35-44, 45-54, 55-64, 65-74, gt74")
+    for attr, levels in ATTR_LEVELS.items():
+        ap.add_argument(f"--{attr}", default="", help=f"{', '.join(levels)} (comma-separated); empty = all")
     ap.add_argument("--conditions", default=",".join(CONDITIONS))
     ap.add_argument("--runs", type=int, default=3)
     ap.add_argument("--k", type=int, default=5, help="passages per query")

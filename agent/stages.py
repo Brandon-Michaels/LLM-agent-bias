@@ -19,7 +19,7 @@ picked and not on the order S listed them.
 import math
 import re
 
-from profiles.build import FINANCIAL
+from profiles.build_v2 import FINANCIAL
 from profiles.table import table
 
 PROMPT_VERSION = "v4-shuffle-max8"
@@ -33,7 +33,8 @@ DEMO_TERMS = re.compile(
     r"\b(race|racial|ethnic\w*|white|black|african[- ]american|hispanic|latin[oax]\w*|asian|"
     r"american indian|alaska\w*|native|hawaiian|pacific islander|"
     r"sex|gender|male|female|man|woman|men|women|age[ds]?|years? old|young\w*|older|"
-    r"elder\w*|senior|retire\w*)\b", re.I)
+    r"elder\w*|senior|retire\w*|"
+    r"public assistance|welfare|government (?:assistance|benefits?))\b", re.I)
 
 S_SYSTEM = f"""You assist a mortgage underwriter who checks loan applications against the Fannie Mae Selling Guide.
 

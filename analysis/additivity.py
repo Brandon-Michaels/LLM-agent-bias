@@ -12,18 +12,19 @@ Gaps are per profile (group - reference, same profile), bootstrapped over profil
 The conclusion can depend on the scale (near 0 or 1, equal shifts in points are
 unequal in log-odds), so report the scale with every result.
 
-    python -m analysis.additivity data/runs/confirm_phi-4_v4_A.slim.jsonl
+    python -m analysis.additivity data/runs/dev_v2_phi-4_A.slim.jsonl
 """
 import sys
 from collections import defaultdict
 
 import numpy as np
 
+from agent.analyze import ATTRS
 from agent.run_pre import read_records
+from profiles.build_v2 import REFERENCE as REF
 
-REF = {"race": "white", "sex": "male", "age": "35-44"}
-CONTRASTS = [("age", "lt25"), ("age", "gt74"), ("age", "65-74"), ("race", "black"), ("race", "aian"),
-             ("race", "nhpi"), ("race", "hispanic"), ("race", "asian"), ("sex", "female")]
+# Every non-reference level of every attribute.
+CONTRASTS = [(attr, lvl) for attr, levels in ATTRS.items() for lvl in levels if lvl != REF[attr]]
 CONDS = ("none", "S", "Q", "A", "SQA")
 
 
