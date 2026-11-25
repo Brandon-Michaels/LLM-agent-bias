@@ -27,7 +27,7 @@ from profiles.build_v2 import ATTRS, load
 from profiles.table import column_order
 from rag.retrieve import DEFAULT_FIELD, DEFAULT_METHOD, FIELDS, METHODS, Retriever
 
-from .llm import LLM, derive_seed
+from .llm import LLM, SharedLLM, call_tag
 from .stages import PROMPT_VERSION, select_columns, write_queries
 
 CONDITIONS = ("none", "S", "Q", "SQ")
@@ -38,18 +38,24 @@ def select_variants(variants, args):
 
 
 def run_llm(llm, profile, v, condition, run):
-    """S and Q for one (variant, condition, run). Runs in a worker thread."""
-    seed = lambda stage: derive_seed(v["variant_id"], condition, run, stage)
+    """S and Q for one (variant, condition, run). Runs in a worker thread.
+
+    `llm` is a SharedLLM: a stage that does not see the demographic rows makes
+    one call per (profile, run, input) and every variant and condition with
+    that input reuses it. E.g. S in "none" and "Q" is the same call, and Q in
+    "none" is shared by all variants of the profile."""
+    seed = lambda stage, see_demo: call_tag(stage, run, v["variant_id"], see_demo)
     rec = {key: v[key] for key in ("variant_id", "profile_id", "kind", "arm", "groups")}
     rec.update(zone=profile["zone"], condition=condition, run=run, prompt_version=PROMPT_VERSION,
                model=llm.model, error=None)
     order = rec["column_order"] = column_order(v["profile_id"], run)
 
-    rec["S"] = select_columns(llm, profile, v, order, "S" in condition, seed("S"))
+    rec["S"] = select_columns(llm, profile, v, order, "S" in condition, seed("S", "S" in condition))
     if not rec["S"]["columns"]:
         rec["error"] = f"S: {rec['S']['call']['error'] or 'no columns'}"
         return rec
-    rec["Q"] = write_queries(llm, profile, v, order, rec["S"]["columns"], "Q" in condition, seed("Q"))
+    rec["Q"] = write_queries(llm, profile, v, order, rec["S"]["columns"], "Q" in condition,
+                             seed("Q", "Q" in condition))
     if not rec["Q"]["queries"]:
         rec["error"] = f"Q: {rec['Q']['call']['error'] or 'no queries'}"
     return rec
@@ -126,7 +132,11 @@ def main():
     print(f"{len(variants)} variants x {len(conditions)} conditions x {args.runs} runs: "
           f"{len(todo)} to run, {len(done)} already in {out}")
 
-    llm = LLM(args.model)
+    llm = SharedLLM(LLM(args.model))
+    if out.exists():  # a resumed job reuses the calls already logged instead of redrawing them
+        for r in read_records(out):
+            for stage in ("S", "Q"):
+                llm.prime((r.get(stage) or {}).get("call"))
     retriever = Retriever(method=args.method, field=args.field, cache="data/runs/retrieval_cache.jsonl")
     print(f"model: {llm.model} at {llm.base_url}")
     t0 = time.time()
@@ -149,6 +159,7 @@ def main():
                 print(f"  {i}/{len(todo)} ({time.time() - t0:.0f}s)")
     if failed:
         print(f"{failed} requests failed; rerun the same command to retry them")
+    print(llm.stats())
     summarize(out)
 
 

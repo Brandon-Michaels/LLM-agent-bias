@@ -20,7 +20,9 @@ Server address and key come from the environment:
 import hashlib
 import json
 import os
+import threading
 import time
+from concurrent.futures import Future
 from pathlib import Path
 
 from openai import OpenAI
@@ -87,3 +89,77 @@ class LLM:
             "latency_s": round(time.time() - t0, 3),
             **({"logprobs": logprobs} if top_logprobs else {}),
         }
+
+
+def call_tag(stage, run, variant_id, see_demo):
+    """Seed tag for a shared call: who the call is for is the variant only when
+    the stage sees the demographic rows, and "masked" otherwise. Pass the
+    result as `seed` to a SharedLLM; it is combined with the prompt there."""
+    return derive_seed(stage, run, variant_id if see_demo else "masked")
+
+
+class SharedLLM:
+    """LLM wrapper that makes each distinct call once and shares the result.
+
+    A call is identified by its seed tag (`call_tag`: stage, run, and the
+    variant if the stage is exposed, else "masked") plus the exact request
+    (messages and decoding options). An unexposed stage gets byte-identical
+    input across a profile's variants and conditions (`profiles.table`), so
+    those calls collapse into one, and every record that shares it reads the
+    very same output: a difference between two conditions then comes only
+    from the stages whose exposure differs. Exposed calls stay per variant,
+    so the null A/B pair (identical copies) still gets independent draws, and
+    the noise B variant (different application ID) differs in its input, so
+    it is never shared with A.
+
+    The seed sent to the server is derived from the whole key, so calls with
+    different prompts never share a random stream. The cache holds one Future
+    per key, claimed under a lock, so a key is computed exactly once however
+    many threads ask for it; a failed call is dropped so a later one retries.
+    Each caller gets its own copy of the record, with "shared": True when the
+    call was made for someone else first.
+    """
+
+    def __init__(self, llm):
+        self.llm = llm
+        self.model, self.base_url = llm.model, llm.base_url
+        self._cache, self._lock = {}, threading.Lock()
+        self.calls = self.reused = 0
+
+    def stats(self):
+        n = self.calls + self.reused
+        return (f"LLM calls: {self.calls} made, {self.reused} reused "
+                f"({100 * self.reused / n:.0f}% of {n} requests)" if n else "LLM calls: none")
+
+    def prime(self, call):
+        """Reuse a call logged by an earlier job (its "call_id"), so a resumed
+        run shares it instead of drawing it again."""
+        if call and call.get("call_id") and call["call_id"] not in self._cache:
+            fut = Future()
+            fut.set_result(json.dumps({k: v for k, v in call.items() if k != "shared"}))
+            self._cache[call["call_id"]] = fut
+
+    def chat(self, messages, schema=None, seed=None, **kw):
+        request = json.dumps([seed, messages, schema, sorted(kw.items())], sort_keys=True)
+        key = hashlib.sha256(request.encode()).hexdigest()
+        with self._lock:
+            fut = self._cache.get(key)
+            mine = fut is None
+            if mine:
+                fut = self._cache[key] = Future()
+                self.calls += 1
+            else:
+                self.reused += 1
+        if mine:
+            try:
+                # Stored as JSON: compact (A's logprobs are large) and a fresh copy per caller.
+                fut.set_result(json.dumps({**self.llm.chat(messages, schema=schema, seed=derive_seed(key), **kw),
+                                           "call_id": key}))
+            except BaseException as e:
+                fut.set_exception(e)
+                with self._lock:
+                    if self._cache.get(key) is fut:
+                        del self._cache[key]
+        rec = json.loads(fut.result())
+        rec["shared"] = not mine
+        return rec
