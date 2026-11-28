@@ -26,7 +26,7 @@ from pathlib import Path
 from profiles.build_v2 import load
 from rag.retrieve import Retriever
 
-from .llm import LLM, derive_seed
+from .llm import LLM, SharedLLM, call_tag
 from .run_pre import read_records
 from .stages import A_PROMPT_VERSION, assess
 
@@ -44,7 +44,9 @@ def run_one(llm, retriever, profile, variant, pre, see_demo):
     chunk_ids = [h["chunk_id"] for h in pre["R"]["hits"]]
     rec["pre"] = {"columns": pre["S"]["columns"], "queries": pre["Q"]["queries"],
                   "demo_terms": pre["Q"]["demo_terms"], "chunk_ids": chunk_ids}
-    seed = derive_seed(pre["variant_id"], condition, pre["run"], "A")
+    # `llm` is a SharedLLM: an unexposed A with the same application, column
+    # order and passages is one call, shared by every variant and condition.
+    seed = call_tag("A", pre["run"], pre["variant_id"], see_demo)
     rec["A"] = assess(llm, profile, variant, pre["column_order"], retriever.passages(chunk_ids), see_demo, seed)
     if rec["A"]["decision"] is None:
         rec["error"] = f"A: {rec['A']['call']['error'] or 'no decision'}"
@@ -95,7 +97,10 @@ def main():
 
     profiles, variants = load(args.profiles_file)
     variants = {v["variant_id"]: v for v in variants}
-    llm = LLM(args.model)
+    llm = SharedLLM(LLM(args.model))
+    if out.exists():  # a resumed job reuses the calls already logged instead of redrawing them
+        for r in read_records(out):
+            llm.prime((r.get("A") or {}).get("call"))
     if (mismatch := {r["model"] for r in pre} - {llm.model}) and not args.allow_model_mismatch:
         ap.error(f"upstream records came from {mismatch}, but the server hosts {llm.model}; "
                  "pass --allow-model-mismatch to assess them with another model on purpose")
@@ -120,6 +125,7 @@ def main():
                 print(f"  {i}/{len(todo)} ({time.time() - t0:.0f}s)")
     if failed:
         print(f"{failed} requests failed; rerun the same command to retry them")
+    print(llm.stats())
     summarize(out)
 
 

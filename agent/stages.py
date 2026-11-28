@@ -118,22 +118,31 @@ def p_approve(token_logprobs):
     for tok in token_logprobs:
         word = tok["token"].strip(' "')
         if '"decision"' in text and word and any(d.startswith(word) for d in DECISIONS):
-            mass = {d: 0.0 for d in DECISIONS}
-            for alt in tok["top"]:
-                w = alt["token"].strip(' "')
-                for d in DECISIONS:
-                    if w and d.startswith(w):
-                        mass[d] += math.exp(alt["logprob"])
-            total = sum(mass.values())
-            return (round(mass["approve"] / total, 6) if total else None), tok
+            return p_at(tok), tok
         text += tok["token"]
     return None, None
+
+
+def p_at(tok):
+    """P(approve) from the top alternatives at one decision token."""
+    mass = {d: 0.0 for d in DECISIONS}
+    for alt in tok["top"]:
+        w = alt["token"].strip(' "')
+        for d in DECISIONS:
+            if w and d.startswith(w):
+                mass[d] += math.exp(alt["logprob"])
+    total = sum(mass.values())
+    return round(mass["approve"] / total, 6) if total else None
 
 
 def assess(llm, profile, variant, order, passages, see_demo, seed):
     call = llm.chat(a_messages(profile, variant, order, passages, see_demo), schema=A_SCHEMA, seed=seed,
                     name="decision", top_logprobs=TOP_LOGPROBS)
-    p, tok = p_approve(call.pop("logprobs") or [])
+    if "logprobs" in call:
+        p, tok = p_approve(call.pop("logprobs") or [])
+    else:  # a call reused from an earlier job's log (SharedLLM.prime) keeps only the decision token
+        tok = call.get("decision_token")
+        p = p_at(tok) if tok else None
     call["decision_token"] = tok  # keep only the decision position, not every token's alternatives
     parsed = call["parsed"] or {}
     return {"see_demo": see_demo, "decision": parsed.get("decision"), "reason": parsed.get("reason"),
