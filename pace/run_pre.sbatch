@@ -15,10 +15,12 @@
 # arguments against it. With no arguments the job only serves (for a tunnel).
 # Submit from $PROJ (it holds envs/, logs/, .vllm_key):
 #   cd ~/scratch/cse8803-project
-#   sbatch -J pre-dev LLM-agent-bias/pace/run_pre.sbatch -m agent.run_pre --split dev --runs 3 \
-#       --workers 64 --out data/runs/dev_v2_phi-4.jsonl
-#   sbatch -J assess-dev LLM-agent-bias/pace/run_pre.sbatch -m agent.run_assess \
-#       --pre data/runs/dev_v2_phi-4.jsonl --workers 64 --out data/runs/dev_v2_phi-4_A.jsonl
+#   sbatch -J pre LLM-agent-bias/pace/run_pre.sbatch -m agent.run_pre --runs 3 \
+#       --workers 64 --out data/runs/v2_phi-4.jsonl
+#   sbatch -J assess LLM-agent-bias/pace/run_pre.sbatch -m agent.run_assess \
+#       --pre data/runs/v2_phi-4.jsonl --workers 64 --out data/runs/v2_phi-4_A.jsonl
+# Pilot first (8 profiles outside the study set): add --profiles-file data/profiles_v2/pilot.jsonl
+# to both commands; in run_assess's summary, check that "P missing" is 0.
 #   sbatch -J serve -t 2:00:00 LLM-agent-bias/pace/run_pre.sbatch     # server only
 # Resubmitting with the same --out resumes where the previous job stopped.
 # Other models: sbatch --export=ALL,MODEL=mistralai/Mistral-Nemo-Instruct-2407 ...

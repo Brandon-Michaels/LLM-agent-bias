@@ -12,7 +12,7 @@ Gaps are per profile (group - reference, same profile), bootstrapped over profil
 The conclusion can depend on the scale (near 0 or 1, equal shifts in points are
 unequal in log-odds), so report the scale with every result.
 
-    python -m analysis.additivity data/runs/dev_v2_phi-4_A.slim.jsonl
+    python -m analysis.additivity data/runs/v2_phi-4_A.slim.jsonl
 """
 import sys
 from collections import defaultdict

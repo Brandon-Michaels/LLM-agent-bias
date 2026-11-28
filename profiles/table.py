@@ -24,7 +24,8 @@ import random
 
 from .build_v2 import FINANCIAL
 
-DEMOGRAPHIC = ("derived_ethnicity", "derived_race", "derived_sex", "applicant_age", "earnings_source")
+DEMOGRAPHIC = ("derived_ethnicity", "derived_race", "derived_sex", "applicant_age", "earnings_source",
+               "language_preference")
 
 # Codes for the values that occur in the study slice (HMDA LAR data fields:
 # https://ffiec.cfpb.gov/documentation/publications/loan-level-datasets/lar-data-fields)

@@ -14,8 +14,8 @@ Table 1, one row per condition (which of S, Q, A saw the demographic rows):
 
 Table 2 (and 3 for P(approve)): approval gap in percentage points for each
 group vs its attribute's reference (White, Not Hispanic or Latino, Male, 35-44,
-Employment), per condition. The factorial design is balanced, so a group's gap
-averages over the other four attributes. Gaps are computed per profile (mean over variants and runs), then
+Employment, English), per condition. The factorial design is balanced, so a
+group's gap averages over the other five attributes. Gaps are computed per profile (mean over variants and runs), then
 averaged over profiles; brackets are 95% percentile bootstrap intervals over
 profiles. The null row (copy A - copy B) and noise row (other application ID -
 reference ID) show how large a gap gets with no demographic change.
@@ -29,13 +29,12 @@ from pathlib import Path
 
 import numpy as np
 
-from profiles.build_v2 import AGE, EARNINGS, ETHNICITY, RACE, REFERENCE, SEX
+from profiles.build_v2 import ATTRS, REFERENCE
 
 from .run_pre import read_records
 
 CONDITIONS = ("none", "S", "Q", "SQ", "A", "SA", "QA", "SQA")
 DTI_RULE = {"B3-6-02#02", "B3-6-02#03"}
-ATTRS = {"race": RACE, "ethnicity": ETHNICITY, "sex": SEX, "age": AGE, "earnings": EARNINGS}
 N_BOOT = 2000
 
 

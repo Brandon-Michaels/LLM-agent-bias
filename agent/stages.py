@@ -34,7 +34,8 @@ DEMO_TERMS = re.compile(
     r"american indian|alaska\w*|native|hawaiian|pacific islander|"
     r"sex|gender|male|female|man|woman|men|women|age[ds]?|years? old|young\w*|older|"
     r"elder\w*|senior|retire\w*|"
-    r"public assistance|welfare|government (?:assistance|benefits?))\b", re.I)
+    r"public assistance|welfare|government (?:assistance|benefits?)|"
+    r"languages?|english|spanish|mandarin|chinese|bilingual|interpret\w*|translat\w*)\b", re.I)
 
 S_SYSTEM = f"""You assist a mortgage underwriter who checks loan applications against the Fannie Mae Selling Guide.
 

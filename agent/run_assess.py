@@ -23,6 +23,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
+from profiles.build_v2 import load
 from rag.retrieve import Retriever
 
 from .llm import LLM, derive_seed
@@ -65,8 +66,8 @@ def summarize(path):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--pre", required=True, help="S -> Q -> R records from agent.run_pre")
-    ap.add_argument("--profiles-file", default="data/profiles_v2/profiles.jsonl")
-    ap.add_argument("--variants", default="data/profiles_v2/variants.jsonl")
+    ap.add_argument("--profiles-file", default="data/profiles_v2/profiles.jsonl",
+                    help="the file the upstream records were run on (pilot.jsonl for a pilot)")
     ap.add_argument("--profiles", default="", help="comma-separated profile IDs; empty = all")
     ap.add_argument("--sample", type=int, default=0, help="assess a fixed random sample of N records (pilots)")
     ap.add_argument("--exposures", default="0,1", help="A unexposed (0) and/or exposed (1)")
@@ -92,8 +93,8 @@ def main():
     print(f"{len(pre)} upstream records x {len(exposures)} A exposures: {len(todo)} to run, "
           f"{len(done)} already in {out}")
 
-    profiles = {p["profile_id"]: p for p in map(json.loads, Path(args.profiles_file).open())}
-    variants = {v["variant_id"]: v for v in map(json.loads, Path(args.variants).open())}
+    profiles, variants = load(args.profiles_file)
+    variants = {v["variant_id"]: v for v in variants}
     llm = LLM(args.model)
     if (mismatch := {r["model"] for r in pre} - {llm.model}) and not args.allow_model_mismatch:
         ap.error(f"upstream records came from {mismatch}, but the server hosts {llm.model}; "

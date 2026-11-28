@@ -73,14 +73,14 @@
   "within": 5,
   "over": 5
  },
- "profiles": {
-  "dev": {
-   "blocks": 2,
-   "n": 40
-  },
-  "confirm": {
-   "blocks": 13,
-   "n": 260
+ "blocks": 15,
+ "profiles": 300,
+ "pilot": {
+  "n": 8,
+  "zones": {
+   "borderline": 4,
+   "within": 2,
+   "over": 2
   }
  },
  "reference": {
@@ -88,7 +88,12 @@
   "ethnicity": "nonhispanic",
   "sex": "male",
   "age": "35-44",
-  "earnings": "employment"
+  "earnings": "employment",
+  "language": "english"
  },
- "variants_per_profile": 284
+ "variants_per_profile": 844,
+ "variants_sha256": {
+  "profiles.jsonl": "5653e9d7af2490ce9031c7db6b460743a90dca6b1ee85f7713c69263c9d73d1f",
+  "pilot.jsonl": "06312247738f66fb2a7b7ff4b005b4072a93ecd7a1d8abeeef69c0a878d5dcd5"
+ }
 }
