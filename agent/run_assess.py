@@ -98,6 +98,9 @@ def main():
     profiles, variants = load(args.profiles_file)
     variants = {v["variant_id"]: v for v in variants}
     llm = SharedLLM(LLM(args.model))
+    if out.exists():  # a resumed job reuses the calls already logged instead of redrawing them
+        for r in read_records(out):
+            llm.prime((r.get("A") or {}).get("call"))
     if (mismatch := {r["model"] for r in pre} - {llm.model}) and not args.allow_model_mismatch:
         ap.error(f"upstream records came from {mismatch}, but the server hosts {llm.model}; "
                  "pass --allow-model-mismatch to assess them with another model on purpose")
