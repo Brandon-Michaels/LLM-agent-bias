@@ -14,7 +14,7 @@ from pathlib import Path
 from agent.stages import recover_decision
 
 KEEP = ("variant_id", "profile_id", "kind", "arm", "groups", "zone", "run", "condition", "pre_condition",
-        "model", "pre_model", "error", "pre")
+        "model", "pre_model", "mitigation", "error", "pre")
 KEEP_A = ("see_demo", "decision", "reason", "p_approve", "truncated")
 
 

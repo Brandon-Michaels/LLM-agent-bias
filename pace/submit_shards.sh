@@ -8,6 +8,11 @@
 #   pace/submit_shards.sh 16 ~/scratch/runs/v2_phi-4 --runs 10 --workers 64
 #   pace/submit_shards.sh merge ~/scratch/runs/v2_phi-4
 #   python -m analysis.additivity ~/scratch/runs/v2_phi-4/A.slim.jsonl
+# Mitigations (agent.run_pre / run_assess flags; each needs its own run dir):
+#   ASSESS_ARGS="--workers 64 --fair" pace/submit_shards.sh 16 ~/scratch/runs/v2_phi-4_fair \
+#       --runs 10 --workers 64 --fair-stages S,Q                 # fairness instruction in S, Q, A
+#   pace/submit_shards.sh 16 ~/scratch/runs/v2_phi-4_filter --runs 10 --workers 64 --filter-queries
+#   python -m analysis.mitigation ~/scratch/runs/v2_phi-4/A.slim.jsonl ~/scratch/runs/v2_phi-4_fair/A.slim.jsonl
 #
 # Profiles are dealt round-robin over the sorted IDs, so every shard gets a similar mix
 # of zones. Resubmitting the same command (e.g. after a time-out) skips finished profiles
