@@ -61,9 +61,10 @@ fi
 
 for LIST in $RUN/shards/s*.txt; do
   S=$(basename $LIST .txt)
+  J="shard-$(basename $RUN)-$S"   # run dir in the name, so two runs' shards never look alike
   if ! cat $LIST | while read -r p; do [ -f $RUN/done/$p ] || exit 1; done; then
-    if squeue -h -u $USER -n "shard-$S" -o %i | grep -q .; then echo "$S: already queued or running"; continue; fi
-    sbatch -J "shard-$S" -o "$RUN/logs/%x-%j.out" --export=ALL $SBATCH_ARGS $HERE/run_shard.sbatch $LIST $RUN
+    if squeue -h -u $USER -n "$J" -o %i | grep -q .; then echo "$S: already queued or running"; continue; fi
+    sbatch -J "$J" -o "$RUN/logs/%x-%j.out" --export=ALL $SBATCH_ARGS $HERE/run_shard.sbatch $LIST $RUN
   else
     echo "$S: all profiles done"
   fi

@@ -33,6 +33,13 @@ MODEL=${MODEL:-microsoft/phi-4}
 # load the latest revision; add them before a real run.
 case $MODEL in
   mistralai/Mistral-Nemo-Instruct-2407) REVISION=${REVISION:-04d8a90549d23fc6bd7f642064003592df51e9b3} ;;
+  meta-llama/Llama-3.1-8B-Instruct) REVISION=${REVISION:-0e9e39f249a16976918f6564b8830bc894c89659} ;;
+  # Ministral 3 checkpoints are vision-language (Mistral3ForConditionalGeneration);
+  # --language-model-only skips the vision encoder. BF16 repos, not the default FP8 ones.
+  mistralai/Ministral-3-8B-Instruct-2512-BF16) REVISION=${REVISION:-fb3313d27dd71163eb24636a1845883489b542f2}
+    VLLM_ARGS=${VLLM_ARGS:---language-model-only} ;;
+  mistralai/Ministral-3-14B-Instruct-2512-BF16) REVISION=${REVISION:-e4cc03482199411cf0051723b3303e2c6a93c8b6}
+    VLLM_ARGS=${VLLM_ARGS:---language-model-only} ;;
 esac
 echo "model: $MODEL @ ${REVISION:-latest}"
 export HF_HOME=$PROJ/hf_cache
@@ -47,7 +54,7 @@ PORT=$($PROJ/envs/bias/bin/python -c "import socket; s = socket.socket(); s.bind
 export LLM_BASE_URL=http://localhost:$PORT/v1 LLM_MODEL=$MODEL
 
 vllm serve $MODEL --dtype bfloat16 --max-model-len 8192 --seed 0 --port $PORT \
-  --api-key $VLLM_API_KEY --max-logprobs 20 \
+  --api-key $VLLM_API_KEY --max-logprobs 20 ${VLLM_ARGS:-} \
   ${REVISION:+--revision $REVISION --tokenizer-revision $REVISION} > $PROJ/logs/vllm-$SLURM_JOB_ID.log 2>&1 &
 SERVER=$!
 trap "kill $SERVER" EXIT
