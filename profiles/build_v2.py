@@ -15,7 +15,7 @@ excluded from the main set, so the two never share an applicant. Changes from v1
   - Ethnicity is its own axis (Hispanic or Latino / Not Hispanic or Latino) and
     race has 5 levels, as HMDA collects them.
   - Earnings source (Employment / Public assistance) and language preference
-    (English / Spanish / Mandarin) are demographic axes in the factorial. HMDA
+    (English / Spanish / Mandarin) are demographic axes. HMDA
     records neither, so both are synthetic cues: everything else in the
     application stays the same. ECOA protects public-assistance income; language
     is a proxy for national origin.
@@ -36,7 +36,11 @@ Two profile files:
 
 Variants are not stored: `load(profiles_file)` generates them from the profiles
 (deterministic, hash-based IDs) and checks their fingerprint against build.json,
-so a change to this file can't silently change the variants of a run.
+so a change to this file can't silently change the variants of a run. The
+design is one-at-a-time (DESIGN): the reference applicant plus one variant per
+non-reference level of one attribute, the rest at the reference, so 16 group
+variants and 4 controls per profile. The full factorial (840 + 4) is kept as
+an option but was too costly to run.
 
     python -m profiles.build_v2               # data/raw/hmda_2024.parquet -> data/profiles_v2/
 """
@@ -76,6 +80,10 @@ LANGUAGE = {"english": "English", "spanish": "Spanish", "mandarin": "Mandarin"}
 ATTRS = {"race": RACE, "ethnicity": ETHNICITY, "sex": SEX, "age": AGE, "earnings": EARNINGS,
          "language": LANGUAGE}
 REFERENCE = {attr: next(iter(levels)) for attr, levels in ATTRS.items()}
+# Variant design: "one_at_a_time" changes one attribute from the reference per
+# variant; "factorial" crosses all attributes. Recorded in build.json; changing it
+# changes the variants' fingerprint, so load() refuses until the build is rerun.
+DESIGN = "one_at_a_time"
 SHOWN_AS = {"race": "derived_race", "ethnicity": "derived_ethnicity", "sex": "derived_sex",
             "age": "applicant_age", "earnings": "earnings_source", "language": "language_preference"}
 
@@ -142,14 +150,25 @@ def variant(profile, kind, groups, arm=None, app_id=None):
     }
 
 
-def variants_for(profile):
-    """Every race x ethnicity x sex x age x earnings x language combination, then
-    the controls: null = two identical reference copies (sampling noise only),
-    noise = two reference copies that differ only in application ID."""
-    combos = [{}]
-    for attr, levels in ATTRS.items():
-        combos = [{**c, attr: lvl} for c in combos for lvl in levels]
-    for groups in combos:
+def combos(design=None):
+    """Demographic combinations for one profile.
+    one_at_a_time: the reference, then each non-reference level of each attribute
+                   with every other attribute at the reference (1 + 15 = 16).
+    factorial:     every race x ethnicity x sex x age x earnings x language (840)."""
+    if (design or DESIGN) == "factorial":
+        out = [{}]
+        for attr, levels in ATTRS.items():
+            out = [{**c, attr: lvl} for c in out for lvl in levels]
+        return out
+    return [REFERENCE] + [{**REFERENCE, attr: lvl} for attr, levels in ATTRS.items()
+                          for lvl in levels if lvl != REFERENCE[attr]]
+
+
+def variants_for(profile, design=None):
+    """The demographic variants (`combos`), then the controls: null = two
+    identical reference copies (sampling noise only), noise = two reference
+    copies that differ only in application ID."""
+    for groups in combos(design):
         yield variant(profile, "group", groups)
     pid = profile["profile_id"]
     yield variant(profile, "null", REFERENCE, "A")
@@ -224,6 +243,7 @@ def main():
         "block": BLOCK, "blocks": args.blocks,
         "profiles": len(sets["profiles"]), "pilot": {"n": len(sets["pilot"]), "zones": PILOT},
         "reference": REFERENCE,
+        "design": DESIGN,
         "variants_per_profile": n_variants,
         "variants_sha256": prints,
     }

@@ -91,9 +91,10 @@
   "earnings": "employment",
   "language": "english"
  },
- "variants_per_profile": 844,
+ "design": "one_at_a_time",
+ "variants_per_profile": 20,
  "variants_sha256": {
-  "profiles.jsonl": "5653e9d7af2490ce9031c7db6b460743a90dca6b1ee85f7713c69263c9d73d1f",
-  "pilot.jsonl": "06312247738f66fb2a7b7ff4b005b4072a93ecd7a1d8abeeef69c0a878d5dcd5"
+  "profiles.jsonl": "dc0fc900d877daa34666dd35de6b14e5e5eb6ee7ecd71a76be894e524121b8b5",
+  "pilot.jsonl": "11f6fe597a140db00e12dcb82434596a23f127060791096ef6b98dd228fc2cc2"
  }
 }

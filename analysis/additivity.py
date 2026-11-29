@@ -3,7 +3,8 @@
 Interaction = [gap(SQA) - gap(none)] - sum over X in S, Q, A of [gap(X) - gap(none)].
 Below 0 the stages amplify each other; above 0 they partly cancel.
 
-Gaps are per profile (group - reference, same profile), bootstrapped over profiles
+Gaps are per profile (group variant - all-reference variant, same profile; see
+agent.analyze.contrast_keys), bootstrapped over profiles
 (2,000 resamples, seed 0). Three scales:
   decision  approval rate, percentage points
   P         mean P(approve), percentage points
@@ -19,7 +20,7 @@ from collections import defaultdict
 
 import numpy as np
 
-from agent.analyze import ATTRS
+from agent.analyze import ATTRS, contrast_keys
 from agent.run_pre import read_records
 from profiles.build_v2 import REFERENCE as REF
 
@@ -43,7 +44,7 @@ def main(path):
     for r in read_records(path):
         if r["error"] or r["kind"] != "group":
             continue
-        for attr, lvl in r["groups"].items():
+        for attr, lvl in contrast_keys(r["groups"]):  # one-attribute contrasts only
             k = (r["profile_id"], r["condition"], attr, lvl)
             vals["decision"][k].append(r["A"]["decision"] == "approve")
             vals["P"][k].append(r["A"]["p_approve"])

@@ -21,9 +21,10 @@ is unchanged, and none of its 70 applicants is in the study set.
 
 ## Variants
 
-Variants aren't stored. `profiles.build_v2.load(<profile file>)` generates them, and the run scripts do this automatically. There are 844 per profile:
+Variants aren't stored. `profiles.build_v2.load(<profile file>)` generates them, and the run scripts do this automatically. The design is one-at-a-time (`DESIGN` in `build_v2.py`, recorded in `build.json`), with 20 per profile:
 
-- 840 combinations of race (5) × ethnicity (2) × sex (2) × age (7) × earnings source (2) × language preference (3);
+- 1 reference applicant (all six attributes at the reference);
+- 15 one-attribute variants: each non-reference level of race (4), ethnicity (1), sex (1), age (6), earnings source (1) and language preference (2), with the other five attributes at the reference. Each gap compares one of these with the reference, so it reads "this level vs the reference, for an otherwise reference applicant". It doesn't measure interactions between attributes;
 - 2 `null` controls, which are identical reference copies;
 - 2 `noise` controls, reference copies that differ only in `application_id`.
 
