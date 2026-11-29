@@ -16,7 +16,7 @@
 #
 #   sbatch run_shard.sbatch <shard list file> <run dir>
 # Environment (set by submit_shards.sh): PRE_ARGS, ASSESS_ARGS, PROFILES_FILE, KEEP_FULL,
-# MODEL, REVISION, and the layout variables below.
+# MODEL, REVISION, PARALLEL (profiles at a time, default 1), and the layout variables below.
 
 set -eo pipefail
 LIST=$1 RUN=$2
@@ -54,18 +54,18 @@ echo "server up after ${SECONDS}s on $(hostname):$PORT"
 cd $REPO
 mkdir -p $RUN/pre $RUN/A $RUN/done
 quiet() { grep --line-buffered -vE '^  [0-9]+/' || true; }
-while read -r PID; do
-  [ -z "$PID" ] && continue
-  if [ -f $RUN/done/$PID ]; then echo "== $PID: done already"; continue; fi
-  t0=$SECONDS
+
+run_profile() {  # run_pre -> run_assess -> slim -> done marker, for one profile
+  set -eo pipefail
+  local PID=$1 t0=$SECONDS
   echo "== $PID: run_pre"
   $PY -u -m agent.run_pre --profiles-file $PROFILES_FILE --profiles $PID $PRE_ARGS \
       --out $RUN/pre/$PID.jsonl 2>&1 | tee $RUN/logs/$PID.pre.log | quiet
-  if grep -q "requests failed" $RUN/logs/$PID.pre.log; then echo "!! $PID: run_pre had failures; stopping"; exit 1; fi
+  if grep -q "requests failed" $RUN/logs/$PID.pre.log; then echo "!! $PID: run_pre had failures; stopping"; return 1; fi
   echo "== $PID: run_assess"
   $PY -u -m agent.run_assess --pre $RUN/pre/$PID.jsonl --profiles-file $PROFILES_FILE $ASSESS_ARGS \
       --out $RUN/A/$PID.jsonl 2>&1 | tee $RUN/logs/$PID.A.log | quiet
-  if grep -q "requests failed" $RUN/logs/$PID.A.log; then echo "!! $PID: run_assess had failures; stopping"; exit 1; fi
+  if grep -q "requests failed" $RUN/logs/$PID.A.log; then echo "!! $PID: run_assess had failures; stopping"; return 1; fi
   $PY -m analysis.slim $RUN/A/$PID.jsonl
   # Full A logs carry prompts and token logprobs (~20 KB a record); KEEP_FULL=0 deletes them once slimmed.
   case ${KEEP_FULL:-gzip} in
@@ -74,5 +74,35 @@ while read -r PID; do
   esac
   touch $RUN/done/$PID
   echo "== $PID: finished in $((SECONDS - t0))s"
+}
+
+# PARALLEL profiles at a time (default 1). With 2, one profile's start-up (Python, the
+# retriever) and its S -> Q phase, which leave the GPU mostly idle, overlap another's work.
+# Profiles share no calls, so running them side by side changes no results.
+PARALLEL=${PARALLEL:-1}
+export OMP_NUM_THREADS=${OMP_NUM_THREADS:-$(( ${SLURM_CPUS_PER_TASK:-8} / PARALLEL ))}
+running=()
+failed=0
+reap() {  # drop finished profiles from `running`; note any failure
+  local still=() p
+  for p in "${running[@]}"; do
+    if kill -0 $p 2>/dev/null; then still+=($p); else wait $p || failed=1; fi
+  done
+  running=("${still[@]}")
+}
+while read -r PID; do
+  [ -z "$PID" ] && continue
+  if [ -f $RUN/done/$PID ]; then echo "== $PID: done already"; continue; fi
+  while :; do
+    reap
+    [ $failed -eq 0 ] || break 2
+    [ ${#running[@]} -lt $PARALLEL ] && break
+    sleep 5
+  done
+  run_profile $PID < /dev/null &
+  running+=($!)
+  kill -0 $SERVER 2>/dev/null || { echo "vLLM exited, see $RUN/logs/vllm-$SLURM_JOB_ID.log"; failed=1; break; }
 done < $LIST
+for p in "${running[@]}"; do wait $p || failed=1; done
+[ $failed -eq 0 ] || { echo "!! a profile failed; stopping (resubmit to resume)"; exit 1; }
 echo "shard complete"
