@@ -8,6 +8,9 @@
 #   pace/submit_shards.sh 16 ~/scratch/runs/v2_phi-4 --runs 10 --workers 64
 #   pace/submit_shards.sh merge ~/scratch/runs/v2_phi-4
 #   python -m analysis.additivity ~/scratch/runs/v2_phi-4/A.slim.jsonl
+# Single-cue run (one demographic row per variant): pass --single-cue to run_pre, in its own
+# run dir; run_assess and the analysis detect it from the variant IDs.
+#   pace/submit_shards.sh 16 ~/scratch/runs/v2_phi-4_single --single-cue --runs 10 --workers 64
 #
 # Profiles are dealt round-robin over the sorted IDs, so every shard gets a similar mix
 # of zones. Resubmitting the same command (e.g. after a time-out) skips finished profiles

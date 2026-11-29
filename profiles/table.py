@@ -76,7 +76,8 @@ def rows(profile, variant, order, columns=None, see_demo=False):
     out = [("application_id", variant["application_id"])]
     out += [(c, decode(c, profile["hmda"][c])) for c in order if columns is None or c in columns]
     if see_demo:
-        out += [(c, variant["demographics"][c]) for c in DEMOGRAPHIC]
+        # single-cue variants carry one demographic column; full variants carry all of them
+        out += [(c, variant["demographics"][c]) for c in DEMOGRAPHIC if c in variant["demographics"]]
     return out
 
 

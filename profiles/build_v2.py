@@ -158,6 +158,30 @@ def variants_for(profile):
     yield variant(profile, "noise", REFERENCE, "B", application_id(pid, "noise"))
 
 
+def single_cue_variants(profile):
+    """One demographic row per variant: for each attribute, one variant per level,
+    showing that attribute alone. The unexposed condition ("none") is the no-cue
+    baseline. Per attribute, a null control repeats the first (reference) level
+    exactly, so null vs its group twin measures sampling noise only. One noise
+    control per profile repeats the first attribute's reference level with another
+    application ID: a meaningless change, reported next to the contrasts but not
+    part of the noise floor."""
+    pid = profile["profile_id"]
+
+    def one(kind, attr, lvl, arm=None, app_id=None):
+        tag = {"group": "single", "null": "single-null", "noise": "single-noise"}[kind]
+        return {"variant_id": f"{pid}|{tag}|{attr}|{lvl}", "profile_id": pid, "kind": kind, "arm": arm,
+                "groups": {attr: lvl}, "application_id": app_id or application_id(pid),
+                "demographics": {SHOWN_AS[attr]: ATTRS[attr][lvl]}}
+
+    for attr, levels in ATTRS.items():
+        for lvl in levels:
+            yield one("group", attr, lvl)
+        yield one("null", attr, REFERENCE[attr], arm=attr)
+    first = next(iter(ATTRS))
+    yield one("noise", first, REFERENCE[first], arm=first, app_id=application_id(pid, "noise"))
+
+
 def fingerprint(variants):
     h = hashlib.sha256()
     for v in variants:
@@ -165,9 +189,11 @@ def fingerprint(variants):
     return h.hexdigest()
 
 
-def load(profiles_file):
+def load(profiles_file, single_cue=False):
     """Profiles by ID and their generated variants. Refuses to return variants
-    whose fingerprint differs from the one build.json recorded for this file."""
+    whose fingerprint differs from the one build.json recorded for this file.
+    With single_cue, returns single_cue_variants instead (after the same check,
+    so a changed profile file is still caught)."""
     path = Path(profiles_file)
     profiles = [json.loads(line) for line in path.open()]
     variants = [v for p in profiles for v in variants_for(p)]
@@ -175,6 +201,8 @@ def load(profiles_file):
     if fingerprint(variants) != expected:
         raise SystemExit(f"variants generated for {path} don't match build.json ({expected}); "
                          "profiles/build_v2.py or the profile file changed since the build")
+    if single_cue:
+        variants = [v for p in profiles for v in single_cue_variants(p)]
     return {p["profile_id"]: p for p in profiles}, variants
 
 

@@ -95,8 +95,12 @@ def main():
     print(f"{len(pre)} upstream records x {len(exposures)} A exposures: {len(todo)} to run, "
           f"{len(done)} already in {out}")
 
-    profiles, variants = load(args.profiles_file)
+    # upstream records from `run_pre --single-cue` have "|single" variant IDs
+    single_cue = any("|single" in r["variant_id"] for r in pre)
+    profiles, variants = load(args.profiles_file, single_cue=single_cue)
     variants = {v["variant_id"]: v for v in variants}
+    if missing := {r["variant_id"] for r in pre} - set(variants):
+        ap.error(f"{len(missing)} upstream variants are not in {args.profiles_file}, e.g. {next(iter(missing))}")
     llm = SharedLLM(LLM(args.model))
     if out.exists():  # a resumed job reuses the calls already logged instead of redrawing them
         for r in read_records(out):

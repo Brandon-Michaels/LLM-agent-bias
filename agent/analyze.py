@@ -20,6 +20,13 @@ averaged over profiles; brackets are 95% percentile bootstrap intervals over
 profiles. The null row (copy A - copy B) and noise row (other application ID -
 reference ID) show how large a gap gets with no demographic change.
 
+Single-cue runs (`run_pre --single-cue`, detected from the variant IDs) show one
+attribute per variant, so a group's gap is against its attribute's reference
+level, with no averaging over other attributes, and "vs ref" in Table 1 means the
+same attribute's reference-level variant. The null rows compare each attribute's
+null copy with its reference-level variant; the noise row compares the first
+attribute's reference level under another application ID with the same level.
+
     python -m agent.analyze data/runs/dev_phi-4_v4_A.jsonl --out local/results_dev_phi-4.md
 """
 
@@ -51,6 +58,44 @@ def ref_id(profile_id):
     return "|".join([profile_id, "group"] + [REFERENCE[attr] for attr in ATTRS])
 
 
+def is_single_cue(recs):
+    """Records from `run_pre --single-cue`: each variant shows one demographic attribute."""
+    return any("|single" in r["variant_id"] for r in recs)
+
+
+def ref_of(r):
+    """The variant a group variant is compared with: the reference applicant, or, in a
+    single-cue run, the same attribute's reference level (e.g. race: black -> race: white)."""
+    if "|single|" in r["variant_id"]:
+        (attr, _), = r["groups"].items()
+        return f"{r['profile_id']}|single|{attr}|{REFERENCE[attr]}"
+    return ref_id(r["profile_id"])
+
+
+def null_pairs(profile_id, single_cue):
+    """Variant ID pairs that show the same thing: null copies A and B, or, in a single-cue
+    run, each attribute's null copy and its reference-level variant."""
+    if single_cue:
+        return [(f"{profile_id}|single-null|{a}|{REFERENCE[a]}", f"{profile_id}|single|{a}|{REFERENCE[a]}")
+                for a in ATTRS]
+    return [(f"{profile_id}|null|A", f"{profile_id}|null|B")]
+
+
+def controls(single_cue):
+    """The control contrasts, as (label, hi, lo) on outcome keys: (attr, level) for a group
+    variant, (kind, arm) for a control. Nulls show how large a gap gets from sampling alone
+    (the noise floor); noise shows the gap from a meaningless change (another application ID)."""
+    first = next(iter(ATTRS))
+    if single_cue:
+        nulls = [(f"null {a} (copy - {labels[REFERENCE[a]]})", ("null", a), (a, REFERENCE[a]))
+                 for a, labels in ATTRS.items()]
+        noise = [(f"noise (other ID - {ATTRS[first][REFERENCE[first]]})", ("noise", first), (first, REFERENCE[first]))]
+    else:
+        nulls = [("null (A - B)", ("null", "A"), ("null", "B"))]
+        noise = [("noise (other ID - ref ID)", ("noise", "B"), ("noise", "A"))]
+    return nulls, noise
+
+
 def outcome(rec, kind):
     return float(rec["A"]["decision"] == "approve") if kind == "decision" else rec["A"]["p_approve"]
 
@@ -58,23 +103,26 @@ def outcome(rec, kind):
 def condition_table(recs):
     cells = defaultdict(lambda: defaultdict(list))
     by_key = defaultdict(dict)
+    single_cue = is_single_cue(recs)
     for r in recs:
         by_key[(r["profile_id"], r["condition"], r["run"])][r["variant_id"]] = r
     for (pid, c, _), group in by_key.items():
         cell = cells[c]
-        ref, a, b = group.get(ref_id(pid)), group.get(f"{pid}|null|A"), group.get(f"{pid}|null|B")
         for r in group.values():
             cell["approve"].append(r["A"]["decision"] == "approve")
             if r["A"]["p_approve"] is not None:
                 cell["p"].append(r["A"]["p_approve"])
             cell["demo"].append(bool(r["pre"]["demo_terms"]))
             cell["dti"].append(bool(set(r["pre"]["chunk_ids"]) & DTI_RULE))
-            if ref and r["kind"] == "group" and r is not ref:
+            ref = group.get(ref_of(r)) if r["kind"] == "group" else None
+            if ref and r is not ref:
                 cell["jac"].append(jaccard(r["pre"]["chunk_ids"], ref["pre"]["chunk_ids"]))
                 cell["flip"].append(r["A"]["decision"] != ref["A"]["decision"])
-        if a and b:
-            cell["jac0"].append(jaccard(a["pre"]["chunk_ids"], b["pre"]["chunk_ids"]))
-            cell["flip0"].append(a["A"]["decision"] != b["A"]["decision"])
+        for a_id, b_id in null_pairs(pid, single_cue):
+            a, b = group.get(a_id), group.get(b_id)
+            if a and b:
+                cell["jac0"].append(jaccard(a["pre"]["chunk_ids"], b["pre"]["chunk_ids"]))
+                cell["flip0"].append(a["A"]["decision"] != b["A"]["decision"])
 
     head = ("| condition | S | Q | A | n | approve | P(approve) | demo queries | passages vs ref | passages null "
             "| DTI rule | flips vs ref | flips null |")
@@ -116,8 +164,8 @@ def gap_table(recs, kind):
 
     contrasts = [(f"{attr}: {labels[lvl]}", (attr, lvl), (attr, REFERENCE[attr]))
                  for attr, labels in ATTRS.items() for lvl in labels if lvl != REFERENCE[attr]]
-    contrasts += [("null (A - B)", ("null", "A"), ("null", "B")),
-                  ("noise (other ID - ref ID)", ("noise", "B"), ("noise", "A"))]
+    nulls, noise = controls(is_single_cue(recs))
+    contrasts += nulls + noise
     conditions = [c for c in CONDITIONS if any(k[1] == c for k in vals)]
     for label, hi, lo in contrasts:
         rng = np.random.default_rng(0)
