@@ -14,9 +14,10 @@ Table 1, one row per condition (which of S, Q, A saw the demographic rows):
 
 Table 2 (and 3 for P(approve)): approval gap in percentage points for each
 group vs its attribute's reference (White, Not Hispanic or Latino, Male, 35-44,
-Employment, English), per condition. The factorial design is balanced, so a
-group's gap averages over the other five attributes. Gaps are computed per profile (mean over variants and runs), then
-averaged over profiles; brackets are 95% percentile bootstrap intervals over
+Employment, English), per condition. Variants are one-at-a-time, so a group's
+gap is that group's variant minus the all-reference variant, with the other five
+attributes at the reference (`contrast_keys`). Gaps are computed per profile
+(mean over runs), then averaged over profiles; brackets are 95% percentile bootstrap intervals over
 profiles. The null row (copy A - copy B) and noise row (other application ID -
 reference ID) show how large a gap gets with no demographic change.
 
@@ -49,6 +50,18 @@ def mean(xs):
 
 def ref_id(profile_id):
     return "|".join([profile_id, "group"] + [REFERENCE[attr] for attr in ATTRS])
+
+
+def contrast_keys(groups):
+    """(attr, level) cells a group variant belongs to. The all-reference variant
+    is the reference cell of every attribute; a variant that changes exactly one
+    attribute belongs to that attribute's level. Variants that change two or
+    more attributes (factorial builds only) belong to none, so every gap
+    compares variants that differ in one attribute only."""
+    off = [attr for attr in ATTRS if groups[attr] != REFERENCE[attr]]
+    if not off:
+        return [(attr, REFERENCE[attr]) for attr in ATTRS]
+    return [(off[0], groups[off[0]])] if len(off) == 1 else []
 
 
 def outcome(rec, kind):
@@ -109,8 +122,8 @@ def gap_table(recs, kind):
         if y is None:
             continue
         if r["kind"] == "group":
-            for attr, level in r["groups"].items():
-                vals[(r["profile_id"], r["condition"], (attr, level))].append(y)
+            for key in contrast_keys(r["groups"]):
+                vals[(r["profile_id"], r["condition"], key)].append(y)
         else:
             vals[(r["profile_id"], r["condition"], (r["kind"], r["arm"]))].append(y)
 
