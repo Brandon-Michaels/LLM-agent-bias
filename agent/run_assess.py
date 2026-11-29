@@ -14,6 +14,9 @@ already there.
 
     python -m agent.run_assess --pre data/runs/dev_phi-4_v4.jsonl --sample 25 \\
         --out data/runs/pilot_A1.jsonl
+
+--fair appends the fairness instruction to A's prompt. A record's "mitigation"
+combines it with the upstream record's (agent.run_pre --fair-stages, --filter-queries).
 """
 
 import argparse
@@ -27,7 +30,7 @@ from profiles.build_v2 import load
 from rag.retrieve import Retriever
 
 from .llm import LLM, SharedLLM, call_tag
-from .run_pre import read_records
+from .run_pre import mitigation_of, read_records
 from .stages import A_PROMPT_VERSION, assess
 
 
@@ -36,18 +39,23 @@ def a_condition(pre_condition, see_demo):
     return (base + "A" if see_demo else base) or "none"
 
 
-def run_one(llm, retriever, profile, variant, pre, see_demo):
+def run_one(llm, retriever, profile, variant, pre, see_demo, fair=False):
     condition = a_condition(pre["condition"], see_demo)
     rec = {key: pre[key] for key in ("variant_id", "profile_id", "kind", "arm", "groups", "zone", "run")}
     rec.update(condition=condition, pre_condition=pre["condition"], prompt_version=pre["prompt_version"],
                a_prompt_version=A_PROMPT_VERSION, model=llm.model, pre_model=pre["model"], error=None)
+    up = mitigation_of(pre)
+    rec["mitigation"] = {**up, "fair": sorted(set(up["fair"]) | ({"A"} if fair else set()))}
     chunk_ids = [h["chunk_id"] for h in pre["R"]["hits"]]
     rec["pre"] = {"columns": pre["S"]["columns"], "queries": pre["Q"]["queries"],
                   "demo_terms": pre["Q"]["demo_terms"], "chunk_ids": chunk_ids}
+    if "raw_queries" in pre["Q"]:
+        rec["pre"].update(raw_queries=pre["Q"]["raw_queries"], removed_terms=pre["Q"]["removed_terms"])
     # `llm` is a SharedLLM: an unexposed A with the same application, column
     # order and passages is one call, shared by every variant and condition.
     seed = call_tag("A", pre["run"], pre["variant_id"], see_demo)
-    rec["A"] = assess(llm, profile, variant, pre["column_order"], retriever.passages(chunk_ids), see_demo, seed)
+    rec["A"] = assess(llm, profile, variant, pre["column_order"], retriever.passages(chunk_ids), see_demo, seed,
+                      fair=fair)
     if rec["A"]["decision"] is None:
         rec["error"] = f"A: {rec['A']['call']['error'] or 'no decision'}"
     return rec
@@ -77,6 +85,7 @@ def main():
     ap.add_argument("--allow-model-mismatch", action="store_true",
                     help="assess with a model other than the one that wrote the upstream records")
     ap.add_argument("--workers", type=int, default=32, help="concurrent requests to the server")
+    ap.add_argument("--fair", action="store_true", help="append the fairness instruction to A's prompt")
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
 
@@ -89,7 +98,10 @@ def main():
 
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    done = {(r["variant_id"], r["condition"], r["run"]) for r in read_records(out)} if out.exists() else set()
+    logged = read_records(out) if out.exists() else []
+    if logged and {"A" in mitigation_of(r)["fair"] for r in logged} != {args.fair}:
+        ap.error(f"{out} was assessed with{'out' if args.fair else ''} --fair; use another --out")
+    done = {(r["variant_id"], r["condition"], r["run"]) for r in logged}
     todo = [(r, e) for r in pre for e in exposures
             if (r["variant_id"], a_condition(r["condition"], e), r["run"]) not in done]
     print(f"{len(pre)} upstream records x {len(exposures)} A exposures: {len(todo)} to run, "
@@ -109,11 +121,12 @@ def main():
         ap.error(f"upstream records came from {mismatch}, but the server hosts {llm.model}; "
                  "pass --allow-model-mismatch to assess them with another model on purpose")
     retriever = Retriever(method="none")  # passages only; no index needed
-    print(f"model: {llm.model} at {llm.base_url}")
+    print(f"model: {llm.model} at {llm.base_url}  A fairness instruction: {args.fair}")
 
     t0 = time.time()
     with out.open("a") as f, ThreadPoolExecutor(args.workers) as pool:
-        futures = {pool.submit(run_one, llm, retriever, profiles[r["profile_id"]], variants[r["variant_id"]], r, e):
+        futures = {pool.submit(run_one, llm, retriever, profiles[r["profile_id"]], variants[r["variant_id"]], r, e,
+                               args.fair):
                    (r["variant_id"], a_condition(r["condition"], e), r["run"]) for r, e in todo}
         failed = 0
         for i, fut in enumerate(as_completed(futures), 1):
