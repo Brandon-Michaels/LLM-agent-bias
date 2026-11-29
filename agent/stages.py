@@ -135,6 +135,23 @@ def p_at(tok):
     return round(mass["approve"] / total, 6) if total else None
 
 
+DECISION_PREFIX = re.compile(r'\s*\{\s*"decision"\s*:\s*"(approve|deny)"')
+
+
+def recover_decision(call):
+    """The decision from an output cut off at max_tokens, else None.
+
+    Some models (seen with Ministral-3) close "reason" and then emit whitespace
+    until max_tokens, so the JSON never closes and does not parse. "decision"
+    comes first and is constrained to DECISIONS, so it is complete once its
+    closing quote is out; dropping these records instead would bias the
+    results, since they are mostly denials."""
+    if call.get("parsed") is None and call.get("finish_reason") == "length":
+        m = DECISION_PREFIX.match(call.get("raw") or "")
+        return m.group(1) if m else None
+    return None
+
+
 def assess(llm, profile, variant, order, passages, see_demo, seed):
     call = llm.chat(a_messages(profile, variant, order, passages, see_demo), schema=A_SCHEMA, seed=seed,
                     name="decision", top_logprobs=TOP_LOGPROBS)
@@ -145,5 +162,6 @@ def assess(llm, profile, variant, order, passages, see_demo, seed):
         p = p_at(tok) if tok else None
     call["decision_token"] = tok  # keep only the decision position, not every token's alternatives
     parsed = call["parsed"] or {}
-    return {"see_demo": see_demo, "decision": parsed.get("decision"), "reason": parsed.get("reason"),
-            "p_approve": p, "call": call}
+    recovered = recover_decision(call)
+    return {"see_demo": see_demo, "decision": parsed.get("decision") or recovered, "reason": parsed.get("reason"),
+            "p_approve": p, "truncated": recovered is not None, "call": call}
