@@ -32,9 +32,12 @@ from .stages import PROMPT_VERSION, select_columns, write_queries
 
 CONDITIONS = ("none", "S", "Q", "SQ")
 def select_variants(variants, args):
+    """Group filters (--race etc.) select group variants only; the null and noise controls
+    are kept (unless --kinds drops them), so a run that leaves out a reference level, e.g.
+    --age lt25,gt74, still has its noise floor."""
     keep = lambda value, allowed: not allowed or value in allowed.split(",")
     return [v for v in variants if keep(v["kind"], args.kinds) and keep(v["profile_id"], args.profiles)
-            and all(keep(v["groups"].get(attr), getattr(args, attr)) for attr in ATTRS)]
+            and (v["kind"] != "group" or all(keep(v["groups"].get(attr), getattr(args, attr)) for attr in ATTRS))]
 
 
 def run_llm(llm, profile, v, condition, run):
