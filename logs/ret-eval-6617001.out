@@ -1,0 +1,58 @@
+---------------------------------------
+Begin Slurm Prolog: Oct-26-2026 15:26:29
+Job ID:    6617001
+User ID:   kagrawal74
+Account:   cse
+Job name:  ret-eval
+Partition: ice-cpu
+QOS:       coc-ice
+---------------------------------------
+735 passages, k=6
+
+loading BAAI/bge-base-en-v1.5 ...
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 5783.20it/s]
+loading Snowflake/snowflake-arctic-embed-m-v2.0 ...
+Traceback (most recent call last):
+  File "/storage/ice1/1/9/kagrawal74/dlt_proj/agent-bias-pipeline/scripts/eval_retrievers.py", line 114, in <module>
+    main()
+  File "/storage/ice1/1/9/kagrawal74/dlt_proj/agent-bias-pipeline/scripts/eval_retrievers.py", line 81, in main
+    retrievers.append((model.split("/")[-1], EmbeddingRetriever(corpus, model=model)))
+  File "/storage/ice1/1/9/kagrawal74/dlt_proj/agent-bias-pipeline/bias_pipeline/retriever.py", line 71, in __init__
+    self.model = SentenceTransformer(model)
+  File "/home/hice1/kagrawal74/scratch/venvs/bias/lib/python3.10/site-packages/sentence_transformers/util/decorators.py", line 46, in wrapper
+    return func(*args, **kwargs)
+  File "/home/hice1/kagrawal74/scratch/venvs/bias/lib/python3.10/site-packages/sentence_transformers/sentence_transformer/model.py", line 193, in __init__
+    super().__init__(
+  File "/home/hice1/kagrawal74/scratch/venvs/bias/lib/python3.10/site-packages/sentence_transformers/base/model.py", line 256, in __init__
+    modules, self.module_kwargs = self._load_modules(
+  File "/home/hice1/kagrawal74/scratch/venvs/bias/lib/python3.10/site-packages/sentence_transformers/base/model.py", line 1211, in _load_modules
+    return self._load_config_modules(model_name_or_path, **load_kwargs)
+  File "/home/hice1/kagrawal74/scratch/venvs/bias/lib/python3.10/site-packages/sentence_transformers/base/model.py", line 1431, in _load_config_modules
+    module = module_class.load(
+  File "/home/hice1/kagrawal74/scratch/venvs/bias/lib/python3.10/site-packages/sentence_transformers/base/modules/transformer.py", line 2641, in load
+    return cls(model_name_or_path=model_name_or_path, **init_kwargs)
+  File "/home/hice1/kagrawal74/scratch/venvs/bias/lib/python3.10/site-packages/sentence_transformers/util/decorators.py", line 92, in wrapper
+    return func(*args, **kwargs)
+  File "/home/hice1/kagrawal74/scratch/venvs/bias/lib/python3.10/site-packages/sentence_transformers/base/modules/transformer.py", line 839, in __init__
+    config, is_peft_model = self._load_config(model_name_or_path, backend, config_kwargs)
+  File "/home/hice1/kagrawal74/scratch/venvs/bias/lib/python3.10/site-packages/sentence_transformers/base/modules/transformer.py", line 2259, in _load_config
+    return AutoConfig.from_pretrained(model_name_or_path, **config_kwargs), False
+  File "/home/hice1/kagrawal74/scratch/venvs/bias/lib/python3.10/site-packages/transformers/models/auto/configuration_auto.py", line 400, in from_pretrained
+    trust_remote_code = resolve_trust_remote_code(
+  File "/home/hice1/kagrawal74/scratch/venvs/bias/lib/python3.10/site-packages/transformers/dynamic_module_utils.py", line 789, in resolve_trust_remote_code
+    raise ValueError(
+ValueError: The repository Snowflake/snowflake-arctic-embed-m-v2.0 contains custom code which must be executed to correctly load the model. You can inspect the repository content at https://hf.co/Snowflake/snowflake-arctic-embed-m-v2.0 .
+ You can inspect the repository content at https://hf.co/Snowflake/snowflake-arctic-embed-m-v2.0.
+Please pass the argument `trust_remote_code=True` to allow custom code to be run.
+---------------------------------------
+Begin Slurm Epilog: Oct-26-2026 15:32:15
+Job ID:        6617001
+User ID:       kagrawal74
+Account:       cse
+Job name:      ret-eval
+Resources:     cpu=8,mem=32G,node=1
+Rsrc Used:     cput=00:46:16,vmem=0,walltime=00:05:47,mem=2223944K,energy_used=0
+Partition:     ice-cpu
+QOS:           coc-ice
+Nodes:         atl1-1-01-005-3-1
+---------------------------------------

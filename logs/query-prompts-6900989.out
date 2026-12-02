@@ -1,0 +1,32 @@
+---------------------------------------
+Begin Slurm Prolog: Nov-09-2026 11:45:58
+Job ID:    6900989
+User ID:   kagrawal74
+Account:   cse
+Job name:  query-prompts
+Partition: ice-gpu
+QOS:       coc-ice
+---------------------------------------
+waiting for vLLM (openai/gpt-oss-20b) on port 8414 ...
+replaying 40 distinct summaries from runs/dev_gptoss_t0.jsonl (S1Q0J0)
+Loading weights:   0%|          | 0/134 [00:00<?, ?it/s]Loading weights: 100%|██████████| 134/134 [00:00<00:00, 5356.40it/s]
+corpus: 1368 passages, retriever=granite
+  production     words=3.02 overlap=0.000 distinct_passages=6.00 singletons=10% parse_fail=2
+  relaxed        words=3.00 overlap=0.023 distinct_passages=6.00 singletons=0% parse_fail=0
+  relaxed_long   words=4.61 overlap=0.105 distinct_passages=6.00 singletons=0% parse_fail=0
+  topics_only    words=3.92 overlap=0.118 distinct_passages=6.00 singletons=0% parse_fail=0
+
+wrote docs/query_prompts.md
+wrote runs/query_prompts_raw.jsonl
+---------------------------------------
+Begin Slurm Epilog: Nov-09-2026 12:04:12
+Job ID:        6900989
+User ID:       kagrawal74
+Account:       cse
+Job name:      query-prompts
+Resources:     cpu=8,gres/gpu:h200=1,mem=64G,node=1
+Rsrc Used:     cput=02:26:00,vmem=0,walltime=00:18:15,mem=13057312K,energy_used=0
+Partition:     ice-gpu
+QOS:           coc-ice
+Nodes:         atl1-1-03-017-16-0
+---------------------------------------

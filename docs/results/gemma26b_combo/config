@@ -1,0 +1,3 @@
+code: f2fdba6  MODEL=google/gemma-4-26B-A4B-it  PROFILES_FILE=data/profiles_v2/profiles.jsonl (150 borderline profiles, shards/s00-s02)
+PRE_ARGS=--race white,black --ethnicity nonhispanic --sex male,female --age lt25,gt74 --earnings employment,assistance --language english --runs 10 --workers 128
+ASSESS_ARGS=--workers 128  PARALLEL=2

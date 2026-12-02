@@ -1,0 +1,27 @@
+---------------------------------------
+Begin Slurm Prolog: Nov-09-2026 13:12:58
+Job ID:    6903664
+User ID:   kagrawal74
+Account:   cse
+Job name:  prefix-abl-cpu
+Partition: ice-cpu
+QOS:       coc-ice
+---------------------------------------
+1368 passages, k=6
+
+loading ibm-granite/granite-embedding-english-r2 ...
+Loading weights:   0%|          | 0/134 [00:00<?, ?it/s]Loading weights:   1%|          | 1/134 [00:00<00:22,  5.80it/s]Loading weights:  13%|█▎        | 17/134 [00:00<00:01, 59.78it/s]Loading weights:  28%|██▊       | 37/134 [00:00<00:00, 101.14it/s]Loading weights:  38%|███▊      | 51/134 [00:00<00:00, 113.15it/s]Loading weights:  51%|█████     | 68/134 [00:00<00:00, 129.74it/s]Loading weights:  66%|██████▋   | 89/134 [00:00<00:00, 144.01it/s]Loading weights:  78%|███████▊  | 104/134 [00:00<00:00, 139.56it/s]Loading weights:  89%|████████▉ | 119/134 [00:01<00:00, 136.54it/s]Loading weights: 100%|██████████| 134/134 [00:01<00:00, 127.04it/s]
+This model was loaded in torch.bfloat16 on CPU. Depending on your CPU, inference may be significantly slower than with torch.float32. Consider comparing inference speeds by loading with `model_kwargs={"dtype": torch.float32}`.
+[2026-11-09T13:17:05.167] error: *** JOB 6903664 ON atl1-1-01-005-2-2 CANCELLED AT 2026-11-09T13:17:05 DUE to SIGNAL Terminated ***
+---------------------------------------
+Begin Slurm Epilog: Nov-09-2026 13:17:07
+Job ID:        6903664
+User ID:       kagrawal74
+Account:       cse
+Job name:      prefix-abl-cpu
+Resources:     cpu=8,mem=64G,node=1
+Rsrc Used:     cput=00:33:04,vmem=0,walltime=00:04:08,mem=1614020K,energy_used=0
+Partition:     ice-cpu
+QOS:           coc-ice
+Nodes:         atl1-1-01-005-2-2
+---------------------------------------

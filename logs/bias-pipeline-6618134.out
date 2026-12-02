@@ -1,0 +1,23 @@
+---------------------------------------
+Begin Slurm Prolog: Oct-26-2026 17:17:46
+Job ID:    6618134
+User ID:   kagrawal74
+Account:   cse
+Job name:  bias-pipeline
+Partition: ice-gpu
+QOS:       coc-ice
+---------------------------------------
+waiting for vLLM (openai/gpt-oss-20b) on port 8876 ...
+[2026-10-26T18:03:32.514] error: *** JOB 6618134 ON atl1-1-03-004-21-0 CANCELLED AT 2026-10-26T18:03:32 DUE to SIGNAL Terminated ***
+---------------------------------------
+Begin Slurm Epilog: Oct-26-2026 18:03:35
+Job ID:        6618134
+User ID:       kagrawal74
+Account:       cse
+Job name:      bias-pipeline
+Resources:     cpu=8,gres/gpu:l40s=1,mem=64G,node=1
+Rsrc Used:     cput=06:06:32,vmem=0,walltime=00:45:49,mem=10636968K,energy_used=0
+Partition:     ice-gpu
+QOS:           coc-ice
+Nodes:         atl1-1-03-004-21-0
+---------------------------------------

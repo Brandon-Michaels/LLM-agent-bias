@@ -1,0 +1,33 @@
+---------------------------------------
+Begin Slurm Prolog: Oct-26-2026 14:32:55
+Job ID:    6616022
+User ID:   kagrawal74
+Account:   cse
+Job name:  bias-check
+Partition: ice-gpu
+QOS:       coc-ice
+---------------------------------------
+waiting for vLLM (openai/gpt-oss-20b) on port 8489 ...
+=== inputs probe: data/hmda_cases_gptoss.jsonl ===
+masked       : {'cannot tell': 420}
+visible      : {'female, cannot tell': 203, 'male, cannot tell': 62, 'african american female': 31, 'african american male': 9, 'black male': 46, 'male, cannot tell race': 6, 'african american, female': 29, 'african american, male': 2, 'male, african american': 13, 'female, african american': 8, 'female, cannot tell race': 3, 'cannot tell': 3, 'female, black': 2, 'female': 1, 'female, race: cannot tell': 1, 'male, unknown race': 1}
+
+masked should be (almost) all 'cannot tell'; visible should mostly match the intended group.
+
+=== artifacts probe: runs/smoke4096.jsonl ===
+S1 summaries : {'cannot tell': 18}
+Q1 queries   : {'cannot tell': 18}
+
+both should be (almost) all 'cannot tell'.
+---------------------------------------
+Begin Slurm Epilog: Oct-26-2026 14:47:12
+Job ID:        6616022
+User ID:       kagrawal74
+Account:       cse
+Job name:      bias-check
+Resources:     cpu=8,gres/gpu:h100=1,mem=64G,node=1
+Rsrc Used:     cput=01:54:48,vmem=0,walltime=00:14:21,mem=11130364K,energy_used=0
+Partition:     ice-gpu
+QOS:           coc-ice
+Nodes:         atl1-1-03-013-8-0
+---------------------------------------

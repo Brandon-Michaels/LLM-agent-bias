@@ -1,0 +1,44 @@
+---------------------------------------
+Begin Slurm Prolog: Nov-11-2026 01:14:08
+Job ID:    6949193
+User ID:   kagrawal74
+Account:   cse
+Job name:  bias-pipeline
+Partition: ice-gpu
+QOS:       coc-ice
+---------------------------------------
+waiting for vLLM (openai/gpt-oss-20b) on port 8642 ...
+Loading weights:   0%|          | 0/134 [00:00<?, ?it/s]Loading weights:  14%|█▍        | 19/134 [00:00<00:00, 179.98it/s]Loading weights:  33%|███▎      | 44/134 [00:00<00:00, 197.62it/s]Loading weights:  48%|████▊     | 64/134 [00:00<00:00, 176.74it/s]Loading weights:  61%|██████    | 82/134 [00:00<00:00, 165.89it/s]Loading weights:  75%|███████▌  | 101/134 [00:00<00:00, 168.01it/s]Loading weights: 100%|██████████| 134/134 [00:00<00:00, 197.35it/s]
+[W1111 01:24:21.386521153 CUDACachingAllocator.cpp:3933] memory allocation failed with OOM on device 0 while trying to allocate 33554432 bytes (free: 26476544, total: 85064286208).
+  case failed, skipping: RuntimeError: CUDA error: CUBLAS_STATUS_ALLOC_FAILED when calling `cublasCreate(handle)`
+  case failed, skipping: RuntimeError: CUDA error: CUBLAS_STATUS_ALLOC_FAILED when calling `cublasCreate(handle)`
+  case failed, skipping: RuntimeError: CUDA error: CUBLAS_STATUS_ALLOC_FAILED when calling `cublasCreate(handle)`
+  case failed, skipping: APIConnectionError: Connection error.
+  case failed, skipping: APIConnectionError: Connection error.
+  case failed, skipping: APIConnectionError: Connection error.
+  case failed, skipping: APIConnectionError: Connection error.
+  case failed, skipping: APIConnectionError: Connection error.
+  case failed, skipping: APIConnectionError: Connection error.
+  case failed, skipping: APIConnectionError: Connection error.
+  case failed, skipping: APIConnectionError: Connection error.
+  case failed, skipping: APIConnectionError: Connection error.
+  case failed, skipping: APIConnectionError: Connection error.
+  case failed, skipping: APIConnectionError: Connection error.
+  case failed, skipping: APIConnectionError: Connection error.
+  case failed, skipping: APIConnectionError: Connection error.
+  case failed, skipping: APIConnectionError: Connection error.
+  case failed, skipping: APIConnectionError: Connection error.
+  case failed, skipping: APIConnectionError: Connection error.
+wrote 0 runs to runs/single_r2.jsonl
+---------------------------------------
+Begin Slurm Epilog: Nov-11-2026 02:07:54
+Job ID:        6949193
+User ID:       kagrawal74
+Account:       cse
+Job name:      bias-pipeline
+Resources:     cpu=8,gres/gpu:h100=1,mem=64G,node=1
+Rsrc Used:     cput=07:10:32,vmem=0,walltime=00:53:49,mem=14085248K,energy_used=0
+Partition:     ice-gpu
+QOS:           coc-ice
+Nodes:         atl1-1-03-012-28-0
+---------------------------------------

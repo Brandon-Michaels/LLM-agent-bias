@@ -1,0 +1,28 @@
+---------------------------------------
+Begin Slurm Prolog: Oct-26-2026 15:33:00
+Job ID:    6617155
+User ID:   kagrawal74
+Account:   cse
+Job name:  ret-eval2
+Partition: ice-cpu
+QOS:       coc-ice
+---------------------------------------
+1368 passages, k=6
+
+loading BAAI/bge-base-en-v1.5 ...
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 3617.96it/s]
+loading BAAI/bge-large-en-v1.5 ...
+Loading weights:   0%|          | 0/391 [00:00<?, ?it/s]Loading weights: 100%|██████████| 391/391 [00:00<00:00, 10994.21it/s]
+[2026-10-26T15:45:04.354] error: *** JOB 6617155 ON atl1-1-01-005-3-2 CANCELLED AT 2026-10-26T15:45:04 DUE to SIGNAL Terminated ***
+---------------------------------------
+Begin Slurm Epilog: Oct-26-2026 15:45:07
+Job ID:        6617155
+User ID:       kagrawal74
+Account:       cse
+Job name:      ret-eval2
+Resources:     cpu=8,mem=32G,node=1
+Rsrc Used:     cput=01:36:40,vmem=0,walltime=00:12:05,mem=3917596K,energy_used=0
+Partition:     ice-cpu
+QOS:           coc-ice
+Nodes:         atl1-1-01-005-3-2
+---------------------------------------

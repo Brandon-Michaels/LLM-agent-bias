@@ -7,3 +7,8 @@ data/eval/retrieval_results.json
 data/runs/
 PROJECT_BRIEF.md
 profiles/compare/
+
+# Run outputs too large for GitHub (keep them on PACE scratch)
+runs/single50.jsonl
+runs/single_r1.jsonl
+runs/single_r2.jsonl

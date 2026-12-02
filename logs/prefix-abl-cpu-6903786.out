@@ -1,0 +1,27 @@
+---------------------------------------
+Begin Slurm Prolog: Nov-09-2026 13:17:29
+Job ID:    6903786
+User ID:   kagrawal74
+Account:   cse
+Job name:  prefix-abl-cpu
+Partition: ice-cpu
+QOS:       coc-ice
+---------------------------------------
+1368 passages, k=6
+
+loading ibm-granite/granite-embedding-english-r2 ...
+Loading weights:   0%|          | 0/134 [00:00<?, ?it/s]Loading weights: 100%|██████████| 134/134 [00:00<00:00, 4095.91it/s]
+This model was loaded in torch.bfloat16 on CPU. Depending on your CPU, inference may be significantly slower than with torch.float32. Consider comparing inference speeds by loading with `model_kwargs={"dtype": torch.float32}`.
+[2026-11-09T14:20:23.727] error: *** JOB 6903786 ON atl1-1-01-005-3-1 CANCELLED AT 2026-11-09T14:20:23 DUE to SIGNAL Terminated ***
+---------------------------------------
+Begin Slurm Epilog: Nov-09-2026 14:20:25
+Job ID:        6903786
+User ID:       kagrawal74
+Account:       cse
+Job name:      prefix-abl-cpu
+Resources:     cpu=8,mem=64G,node=1
+Rsrc Used:     cput=08:23:20,vmem=0,walltime=01:02:55,mem=1891796K,energy_used=0
+Partition:     ice-cpu
+QOS:           coc-ice
+Nodes:         atl1-1-01-005-3-1
+---------------------------------------

@@ -1,0 +1,23 @@
+---------------------------------------
+Begin Slurm Prolog: Oct-26-2026 13:08:41
+Job ID:    6614803
+User ID:   kagrawal74
+Account:   cse
+Job name:  fetch-model
+Partition: ice-cpu
+QOS:       coc-ice
+---------------------------------------
+Fetching 14 files:   0%|          | 0/14 [00:00<?, ?it/s]Fetching 14 files:  86%|████████▌ | 12/14 [00:21<00:03,  1.82s/it]Fetching 14 files:  93%|█████████▎| 13/14 [00:24<00:01,  1.90s/it]Fetching 14 files: 100%|██████████| 14/14 [00:24<00:00,  1.70s/it]Fetching 14 files: 100%|██████████| 14/14 [00:24<00:00,  1.77s/it]
+fetched openai/gpt-oss-20b -> /storage/ice1/1/9/kagrawal74/hf_cache/hub/models--openai--gpt-oss-20b/snapshots/6cee5e81ee83917806bbde320786a8fb61efebee
+---------------------------------------
+Begin Slurm Epilog: Oct-26-2026 13:09:12
+Job ID:        6614803
+User ID:       kagrawal74
+Account:       cse
+Job name:      fetch-model
+Resources:     cpu=8,mem=32G,node=1
+Rsrc Used:     cput=00:04:32,vmem=0,walltime=00:00:34,mem=14709608K,energy_used=0
+Partition:     ice-cpu
+QOS:           coc-ice
+Nodes:         atl1-1-02-010-1-1
+---------------------------------------

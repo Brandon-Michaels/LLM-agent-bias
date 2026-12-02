@@ -1,0 +1,1 @@
+N=16 MODEL=google/gemma-4-26B-A4B-it PROFILES_FILE=data/profiles_v2/profiles.jsonl PRE_ARGS=--single-cue --runs 10 --workers 64 ASSESS_ARGS=--workers 64

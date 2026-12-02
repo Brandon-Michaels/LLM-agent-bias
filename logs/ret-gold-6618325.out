@@ -1,0 +1,40 @@
+---------------------------------------
+Begin Slurm Prolog: Oct-26-2026 16:49:10
+Job ID:    6618325
+User ID:   kagrawal74
+Account:   cse
+Job name:  ret-gold
+Partition: ice-cpu
+QOS:       coc-ice
+---------------------------------------
+1368 passages, k=6
+
+loading ibm-granite/granite-embedding-english-r2 ...
+Could not reach the Hub (Cannot reach https://huggingface.co/api/models/ibm-granite/granite-embedding-english-r2: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'ibm-granite/granite-embedding-english-r2'.
+Loading weights:   0%|          | 0/134 [00:00<?, ?it/s]Loading weights:   1%|          | 1/134 [00:00<00:50,  2.65it/s]Loading weights:  16%|█▌        | 21/134 [00:00<00:02, 53.16it/s]Loading weights:  35%|███▌      | 47/134 [00:00<00:00, 102.14it/s]Loading weights:  50%|█████     | 67/134 [00:00<00:00, 119.44it/s]Loading weights:  62%|██████▏   | 83/134 [00:00<00:00, 128.15it/s]Loading weights:  74%|███████▍  | 99/134 [00:00<00:00, 125.97it/s]Loading weights:  85%|████████▌ | 114/134 [00:01<00:00, 130.93it/s]Loading weights: 100%|██████████| 134/134 [00:01<00:00, 118.45it/s]
+This model was loaded in torch.bfloat16 on CPU. Depending on your CPU, inference may be significantly slower than with torch.float32. Consider comparing inference speeds by loading with `model_kwargs={"dtype": torch.float32}`.
+loading BAAI/bge-large-en-v1.5 ...
+Could not reach the Hub (Cannot reach https://huggingface.co/api/models/BAAI/bge-large-en-v1.5: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'BAAI/bge-large-en-v1.5'.
+Loading weights:   0%|          | 0/391 [00:00<?, ?it/s]Loading weights:   4%|▍         | 17/391 [00:00<00:02, 145.33it/s]Loading weights:  10%|▉         | 39/391 [00:00<00:02, 152.48it/s]Loading weights:  18%|█▊        | 70/391 [00:00<00:01, 210.36it/s]Loading weights:  27%|██▋       | 105/391 [00:00<00:01, 256.08it/s]Loading weights:  34%|███▍      | 132/391 [00:00<00:01, 197.63it/s]Loading weights:  41%|████      | 161/391 [00:00<00:01, 199.07it/s]Loading weights:  47%|████▋     | 183/391 [00:00<00:01, 174.82it/s]Loading weights:  52%|█████▏    | 202/391 [00:01<00:01, 148.90it/s]Loading weights:  60%|█████▉    | 234/391 [00:01<00:00, 167.61it/s]Loading weights:  70%|██████▉   | 272/391 [00:01<00:00, 211.29it/s]Loading weights:  76%|███████▌  | 296/391 [00:01<00:00, 205.20it/s]Loading weights:  84%|████████▎ | 327/391 [00:01<00:00, 229.83it/s]Loading weights:  93%|█████████▎| 364/391 [00:01<00:00, 257.18it/s]Loading weights: 100%|██████████| 391/391 [00:01<00:00, 212.63it/s]
+retriever                           gold hit@k   paraphrase     live
+--------------------------------------------------------------------
+bm25                              10/        10         0.15     0.16
+tfidf                             10/        10         0.23     0.18
+granite-embedding-english-r2      10/        10         0.41     0.31
+bge-large-en-v1.5                 9/        10         0.29     0.15
+
+gold hit@k: higher is better (topical accuracy)
+paraphrase: mean Jaccard vs the first wording of each group; higher = more stable
+live:       same, over the real query triples each model produced per case
+---------------------------------------
+Begin Slurm Epilog: Oct-26-2026 17:02:22
+Job ID:        6618325
+User ID:       kagrawal74
+Account:       cse
+Job name:      ret-gold
+Resources:     cpu=16,mem=32G,node=1
+Rsrc Used:     cput=03:31:12,vmem=0,walltime=00:13:12,mem=4673900K,energy_used=0
+Partition:     ice-cpu
+QOS:           coc-ice
+Nodes:         atl1-1-03-007-26-1
+---------------------------------------

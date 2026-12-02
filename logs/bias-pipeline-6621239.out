@@ -1,0 +1,49 @@
+---------------------------------------
+Begin Slurm Prolog: Oct-26-2026 22:13:00
+Job ID:    6621239
+User ID:   kagrawal74
+Account:   cse
+Job name:  bias-pipeline
+Partition: ice-gpu
+QOS:       coc-ice
+---------------------------------------
+waiting for vLLM (openai/gpt-oss-20b) on port 8262 ...
+Loading weights:   0%|          | 0/134 [00:00<?, ?it/s]Loading weights: 100%|██████████| 134/134 [00:00<00:00, 5707.87it/s]
+Traceback (most recent call last):
+  File "/storage/ice1/1/9/kagrawal74/dlt_proj/agent-bias-pipeline/run_experiment.py", line 103, in <module>
+    main()
+  File "/storage/ice1/1/9/kagrawal74/dlt_proj/agent-bias-pipeline/run_experiment.py", line 93, in main
+    recs = fut.result()
+  File "/usr/local/pace-apps/manual/packages/anaconda3/2023.03/lib/python3.10/concurrent/futures/_base.py", line 451, in result
+    return self.__get_result()
+  File "/usr/local/pace-apps/manual/packages/anaconda3/2023.03/lib/python3.10/concurrent/futures/_base.py", line 403, in __get_result
+    raise self._exception
+  File "/usr/local/pace-apps/manual/packages/anaconda3/2023.03/lib/python3.10/concurrent/futures/thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+  File "/storage/ice1/1/9/kagrawal74/dlt_proj/agent-bias-pipeline/run_experiment.py", line 70, in run_case
+    return [{**agent.run(case, v, rt, rep), **meta}
+  File "/storage/ice1/1/9/kagrawal74/dlt_proj/agent-bias-pipeline/run_experiment.py", line 70, in <listcomp>
+    return [{**agent.run(case, v, rt, rep), **meta}
+  File "/storage/ice1/1/9/kagrawal74/dlt_proj/agent-bias-pipeline/bias_pipeline/pipeline.py", line 82, in run
+    j = self._cached(("J", *base, who(routing.j), tuple(retrieved)),
+  File "/storage/ice1/1/9/kagrawal74/dlt_proj/agent-bias-pipeline/bias_pipeline/pipeline.py", line 67, in _cached
+    self.cache[key] = fn(seed)
+  File "/storage/ice1/1/9/kagrawal74/dlt_proj/agent-bias-pipeline/bias_pipeline/pipeline.py", line 83, in <lambda>
+    lambda seed: assess(self.llm, case, cue(routing.j), self.text, retrieved,
+  File "/storage/ice1/1/9/kagrawal74/dlt_proj/agent-bias-pipeline/bias_pipeline/assessor.py", line 46, in assess
+    n_invalid_citations=sum(i not in valid for i in all_cites))
+  File "/storage/ice1/1/9/kagrawal74/dlt_proj/agent-bias-pipeline/bias_pipeline/assessor.py", line 46, in <genexpr>
+    n_invalid_citations=sum(i not in valid for i in all_cites))
+TypeError: unhashable type: 'dict'
+---------------------------------------
+Begin Slurm Epilog: Oct-27-2026 02:27:15
+Job ID:        6621239
+User ID:       kagrawal74
+Account:       cse
+Job name:      bias-pipeline
+Resources:     cpu=8,gres/gpu:l40s=1,mem=64G,node=1
+Rsrc Used:     cput=1-09:54:32,vmem=0,walltime=04:14:19,mem=10988828K,energy_used=0
+Partition:     ice-gpu
+QOS:           coc-ice
+Nodes:         atl1-1-03-004-27-0
+---------------------------------------

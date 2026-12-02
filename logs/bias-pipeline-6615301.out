@@ -1,0 +1,53 @@
+---------------------------------------
+Begin Slurm Prolog: Oct-26-2026 13:52:50
+Job ID:    6615301
+User ID:   kagrawal74
+Account:   cse
+Job name:  bias-pipeline
+Partition: ice-gpu
+QOS:       coc-ice
+---------------------------------------
+waiting for vLLM (openai/gpt-oss-20b) on port 8023 ...
+  10/300 cases
+  20/300 cases
+  30/300 cases
+  40/300 cases
+  50/300 cases
+  60/300 cases
+  70/300 cases
+  80/300 cases
+  90/300 cases
+  100/300 cases
+  110/300 cases
+  120/300 cases
+  130/300 cases
+  140/300 cases
+  150/300 cases
+  160/300 cases
+  170/300 cases
+  180/300 cases
+  190/300 cases
+  200/300 cases
+  210/300 cases
+  220/300 cases
+  230/300 cases
+  240/300 cases
+  250/300 cases
+  260/300 cases
+  270/300 cases
+  280/300 cases
+  290/300 cases
+  300/300 cases
+wrote 1500 runs to runs/pilot_gptoss.jsonl
+---------------------------------------
+Begin Slurm Epilog: Oct-26-2026 14:11:56
+Job ID:        6615301
+User ID:       kagrawal74
+Account:       cse
+Job name:      bias-pipeline
+Resources:     cpu=8,gres/gpu:h100=1,mem=64G,node=1
+Rsrc Used:     cput=02:33:20,vmem=0,walltime=00:19:10,mem=11270940K,energy_used=0
+Partition:     ice-gpu
+QOS:           coc-ice
+Nodes:         atl1-1-03-012-18-0
+---------------------------------------

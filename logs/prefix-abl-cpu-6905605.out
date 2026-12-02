@@ -1,0 +1,35 @@
+---------------------------------------
+Begin Slurm Prolog: Nov-09-2026 14:20:50
+Job ID:    6905605
+User ID:   kagrawal74
+Account:   cse
+Job name:  prefix-abl-cpu
+Partition: ice-cpu
+QOS:       coc-ice
+---------------------------------------
+1368 passages, k=6
+
+loading ibm-granite/granite-embedding-english-r2 ...
+Loading weights:   0%|          | 0/134 [00:00<?, ?it/s]Loading weights:   1%|▏         | 2/134 [00:02<02:40,  1.22s/it]Loading weights: 100%|██████████| 134/134 [00:02<00:00, 54.92it/s]
+retriever                                   gold hit@k   paraphrase     live
+----------------------------------------------------------------------------
+bm25                                      10/        10         0.15     0.16
+tfidf                                     10/        10         0.23     0.18
+granite-embedding-english-r2 [prefix]     10/        10         0.43     0.31
+granite-embedding-english-r2 [no prefix]  10/        10         0.38     0.29
+
+gold hit@k: higher is better (topical accuracy)
+paraphrase: mean Jaccard vs the first wording of each group; higher = more stable
+live:       same, over the real query triples each model produced per case
+---------------------------------------
+Begin Slurm Epilog: Nov-09-2026 14:28:52
+Job ID:        6905605
+User ID:       kagrawal74
+Account:       cse
+Job name:      prefix-abl-cpu
+Resources:     cpu=8,mem=64G,node=1
+Rsrc Used:     cput=01:04:40,vmem=0,walltime=00:08:05,mem=2554840K,energy_used=0
+Partition:     ice-cpu
+QOS:           coc-ice
+Nodes:         atl1-1-01-005-3-1
+---------------------------------------

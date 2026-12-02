@@ -1,0 +1,24 @@
+---------------------------------------
+Begin Slurm Prolog: Oct-26-2026 13:36:18
+Job ID:    6615213
+User ID:   kagrawal74
+Account:   cse
+Job name:  bias-pipeline
+Partition: ice-gpu
+QOS:       coc-ice
+---------------------------------------
+waiting for vLLM (openai/gpt-oss-20b) on port 8850 ...
+  3/3 cases
+wrote 144 runs to runs/smoke4096.jsonl
+---------------------------------------
+Begin Slurm Epilog: Oct-26-2026 13:49:36
+Job ID:        6615213
+User ID:       kagrawal74
+Account:       cse
+Job name:      bias-pipeline
+Resources:     cpu=8,gres/gpu:h100=1,mem=64G,node=1
+Rsrc Used:     cput=01:46:48,vmem=0,walltime=00:13:21,mem=11383752K,energy_used=0
+Partition:     ice-gpu
+QOS:           coc-ice
+Nodes:         atl1-1-03-012-23-0
+---------------------------------------

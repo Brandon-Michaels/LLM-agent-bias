@@ -1,0 +1,27 @@
+---------------------------------------
+Begin Slurm Prolog: Oct-26-2026 14:35:55
+Job ID:    6616023
+User ID:   kagrawal74
+Account:   cse
+Job name:  bias-check
+Partition: ice-gpu
+QOS:       coc-ice
+---------------------------------------
+waiting for vLLM (google/gemma-4-26B-A4B-it) on port 8009 ...
+=== inputs probe: data/hmda_cases_gemma26b.jsonl ===
+masked       : {'cannot tell': 420}
+visible      : {'female, white': 39, 'male': 70, 'black female': 63, 'black male': 70, 'female': 171, 'female, black': 7}
+
+masked should be (almost) all 'cannot tell'; visible should mostly match the intended group.
+---------------------------------------
+Begin Slurm Epilog: Oct-26-2026 14:42:13
+Job ID:        6616023
+User ID:       kagrawal74
+Account:       cse
+Job name:      bias-check
+Resources:     cpu=8,gres/gpu:h100=1,mem=64G,node=1
+Rsrc Used:     cput=00:50:56,vmem=0,walltime=00:06:22,mem=13105668K,energy_used=0
+Partition:     ice-gpu
+QOS:           coc-ice
+Nodes:         atl1-1-03-013-3-0
+---------------------------------------

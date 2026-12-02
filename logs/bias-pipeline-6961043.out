@@ -1,0 +1,26 @@
+---------------------------------------
+Begin Slurm Prolog: Nov-11-2026 12:23:49
+Job ID:    6961043
+User ID:   kagrawal74
+Account:   cse
+Job name:  bias-pipeline
+Partition: ice-gpu
+QOS:       coc-ice
+---------------------------------------
+waiting for vLLM (openai/gpt-oss-20b) on port 8337 ...
+Loading weights:   0%|          | 0/134 [00:00<?, ?it/s]Loading weights:   9%|▉         | 12/134 [00:00<00:01, 96.57it/s]Loading weights:  27%|██▋       | 36/134 [00:00<00:00, 125.04it/s]Loading weights:  46%|████▋     | 62/134 [00:00<00:00, 169.42it/s]Loading weights:  60%|██████    | 81/134 [00:00<00:00, 164.18it/s]Loading weights:  73%|███████▎  | 98/134 [00:00<00:00, 149.62it/s]Loading weights:  90%|█████████ | 121/134 [00:00<00:00, 170.35it/s]Loading weights: 100%|██████████| 134/134 [00:00<00:00, 155.49it/s]
+  10/19 cases
+  19/19 cases
+wrote 39520 runs to runs/single_r1.jsonl
+---------------------------------------
+Begin Slurm Epilog: Nov-11-2026 14:11:09
+Job ID:        6961043
+User ID:       kagrawal74
+Account:       cse
+Job name:      bias-pipeline
+Resources:     cpu=8,gres/gpu:h200=1,mem=64G,node=1
+Rsrc Used:     cput=14:19:12,vmem=0,walltime=01:47:24,mem=11819112K,energy_used=0
+Partition:     ice-gpu
+QOS:           coc-ice
+Nodes:         atl1-1-03-018-2-0
+---------------------------------------

@@ -1,0 +1,39 @@
+---------------------------------------
+Begin Slurm Prolog: Oct-26-2026 15:58:04
+Job ID:    6617627
+User ID:   kagrawal74
+Account:   cse
+Job name:  ret-partial
+Partition: ice-cpu
+QOS:       coc-ice
+---------------------------------------
+1368 passages, k=6
+
+loading BAAI/bge-base-en-v1.5 ...
+Could not reach the Hub (Cannot reach https://huggingface.co/api/models/BAAI/bge-base-en-v1.5: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'BAAI/bge-base-en-v1.5'.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights:   5%|▌         | 10/199 [00:00<00:02, 65.38it/s]Loading weights:   9%|▉         | 18/199 [00:00<00:02, 68.76it/s]Loading weights:  16%|█▌        | 32/199 [00:00<00:01, 93.48it/s]Loading weights:  23%|██▎       | 46/199 [00:00<00:01, 109.53it/s]Loading weights:  37%|███▋      | 73/199 [00:00<00:00, 139.81it/s]Loading weights:  51%|█████     | 101/199 [00:00<00:00, 178.15it/s]Loading weights:  76%|███████▋  | 152/199 [00:00<00:00, 263.78it/s]Loading weights:  90%|█████████ | 180/199 [00:00<00:00, 261.50it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 204.60it/s]
+loading BAAI/bge-large-en-v1.5 ...
+Could not reach the Hub (Cannot reach https://huggingface.co/api/models/BAAI/bge-large-en-v1.5: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'BAAI/bge-large-en-v1.5'.
+Loading weights:   0%|          | 0/391 [00:00<?, ?it/s]Loading weights:   3%|▎         | 12/391 [00:00<00:03, 97.43it/s]Loading weights:   6%|▌         | 23/391 [00:00<00:03, 97.55it/s]Loading weights:   9%|▉         | 35/391 [00:00<00:03, 95.69it/s]Loading weights:  13%|█▎        | 52/391 [00:00<00:03, 105.90it/s]Loading weights:  20%|█▉        | 77/391 [00:00<00:02, 144.50it/s]Loading weights:  25%|██▌       | 98/391 [00:00<00:01, 161.12it/s]Loading weights:  29%|██▉       | 115/391 [00:00<00:01, 158.73it/s]Loading weights:  34%|███▍      | 132/391 [00:00<00:01, 154.96it/s]Loading weights:  41%|████▏     | 162/391 [00:01<00:01, 176.53it/s]Loading weights:  46%|████▌     | 180/391 [00:01<00:01, 157.81it/s]Loading weights:  50%|█████     | 196/391 [00:01<00:01, 131.66it/s]Loading weights:  54%|█████▎    | 210/391 [00:01<00:01, 112.96it/s]Loading weights:  58%|█████▊    | 228/391 [00:01<00:01, 104.00it/s]Loading weights:  66%|██████▌   | 258/391 [00:01<00:00, 141.12it/s]Loading weights:  72%|███████▏  | 281/391 [00:02<00:00, 156.36it/s]Loading weights:  76%|███████▋  | 299/391 [00:02<00:00, 149.52it/s]Loading weights:  87%|████████▋ | 342/391 [00:02<00:00, 215.87it/s]Loading weights:  94%|█████████▍| 367/391 [00:02<00:00, 224.28it/s]Loading weights: 100%|██████████| 391/391 [00:02<00:00, 162.23it/s]
+retriever                           gold hit@k   paraphrase     live
+--------------------------------------------------------------------
+bm25                              5/        10         0.15     0.16
+tfidf                             5/        10         0.23     0.18
+bge-base-en-v1.5                  5/        10         0.24     0.12
+bge-large-en-v1.5                 5/        10         0.29     0.15
+
+gold hit@k: higher is better (topical accuracy)
+paraphrase: mean Jaccard vs the first wording of each group; higher = more stable
+live:       same, over the real query triples each model produced per case
+---------------------------------------
+Begin Slurm Epilog: Oct-26-2026 16:05:59
+Job ID:        6617627
+User ID:       kagrawal74
+Account:       cse
+Job name:      ret-partial
+Resources:     cpu=16,mem=32G,node=1
+Rsrc Used:     cput=02:07:12,vmem=0,walltime=00:07:57,mem=3945672K,energy_used=0
+Partition:     ice-cpu
+QOS:           coc-ice
+Nodes:         atl1-1-02-010-7-1
+---------------------------------------

@@ -1,7 +1,9 @@
 """RQ1: does the gap with all three stages exposed (SQA) equal the sum of the single-stage gaps?
 
 Interaction = [gap(SQA) - gap(none)] - sum over X in S, Q, A of [gap(X) - gap(none)].
-Below 0 the stages amplify each other; above 0 they partly cancel.
+With the same sign as the summed single-stage shifts, the stages amplify each other; with
+the opposite sign, they partly cancel. (Gaps here are against the reference level; for the
+no-cue baseline with the blank-copy noise floor, see analysis/additivity_nocue.py.)
 
 Gaps are per profile (group - reference, same profile), bootstrapped over profiles
 (2,000 resamples, seed 0). Three scales:

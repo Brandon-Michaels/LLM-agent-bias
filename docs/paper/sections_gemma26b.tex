@@ -1,0 +1,148 @@
+% Paper text for the multi-model report, compact version for the 8-page limit. Gemma-4-26B is
+% filled in; other models are placeholders. Each block says where it goes and what it
+% replaces. Numbers: docs/findings_gemma26b.md and docs/results/. Needs \usepackage{booktabs}.
+%
+% Naming: the 2^3 exposure design is "the exposure factorial"; Gemma's 2^4 design over cues is
+% the "cue-factorial design".
+%
+% Draft inconsistencies to resolve: Sec. 4.2 lists Gemma-4-26B but Table 5 and Table 7 list
+% Gemma-4-12B/31B; Sec. 3.4 assumes blank copies, which only Gemma-4-26B has so far.
+
+
+% =========================================================================================
+% 1. Abstract: replace "[main finding: ...]"
+% =========================================================================================
+For Gemma-4-26B, a second factorial over four cues measures how they interact. [Main finding
+across models.] For Gemma-4-26B the stages do not add up: the query writer and the assessor
+interact, and retrieval both cancels the assessor's penalty on public-assistance income and
+overshoots it.
+
+
+% =========================================================================================
+% 2. Contributions, third bullet: replace its last sentence with
+% =========================================================================================
+For Gemma-4-26B, a $2^4$ cue-factorial design also measures how cues interact.
+
+
+% =========================================================================================
+% 3. Sec. 4.1, end of "Counterfactual variants": add
+% =========================================================================================
+Gemma-4-26B also shows each reference level on its own (21 cue copies), has two \emph{blank}
+copies per profile for $r^{0}$ (other models: the null pair [TODO]), and is run on a
+cue-factorial design: race (White, Black) $\times$ sex $\times$ age ($<25$, $>74$)
+$\times$ earnings source (Employment, Public assistance) on the 150 borderline profiles.
+
+
+% =========================================================================================
+% 4. Sec. 4.3: replace the previous "Main runs", "Designs", Table 4 and truncation
+%    paragraphs with this, and add the Gemma rows below to Table 3 (no separate table)
+% =========================================================================================
+\paragraph{Runs.}
+All models run the single-cue design. Gemma-4-26B (revision \texttt{4d7ae49}; vLLM 0.31.0,
+H100/H200) also runs the cue-factorial design and the blank copies: 960{,}000 assessments
+in 18.5 GPU-hours. Only 5 of them (0.0005\%) were truncated; we exclude them. [Other models:
+truncation rate and recovered records.]
+
+% Table 3, add:
+% Gemma-4-26B   & google/gemma-4-26B-A4B-it @ 4d7ae49; vLLM 0.31.0; 21 cue copies + 2 blank;
+%                 cue-factorial on 150 borderline profiles; 960,000 assessments, 18.5 GPU-h \\
+
+
+% =========================================================================================
+% 5. Table 5: add to both panels
+% =========================================================================================
+Gemma-4-26B & 62.9 & 62.5 & 63.5 & 61.6 & 63.6 & 61.4 & 63.2 & 63.3 \\
+Gemma-4-26B & 0.627 & 0.623 & 0.635 & 0.616 & 0.636 & 0.614 & 0.632 & 0.633 \\
+
+
+% =========================================================================================
+% 6. Sec. 4.4: replace the bracketed placeholder
+% =========================================================================================
+For Gemma-4-26B (Table~6), the assessor carries most of the gap: public assistance lowers
+$P(\mathrm{approve})$ by 27.7 points when only A sees it but by 3.8 when all stages do.
+Mean $|r|$ is 6.7 points against 2.7 for $r^{0}$, and $T = +4.0$ [$+3.4$, $+4.7$] ($+3.1$
+without public assistance; positive on all three scales). [Compare with the preregistered
+threshold.] The pairwise residuals put the whole interaction on Q--A (public assistance:
+$r^{QA} = r = +15.2$ on decisions). [Other models.]
+
+
+% =========================================================================================
+% 7. Table 6: fill for Gemma-4-26B. P(approve), pp, vs. no cue; * = 95% CI excludes zero.
+% =========================================================================================
+Race: Black          & $-0.1$ & $+0.1$ & $+0.6$ & $+1.7^{*}$ & $+1.0$ \\
+Race: Asian          & $-0.0$ & $-0.1$ & $+0.1$ & $+0.2$ & $+0.3$ \\
+Race: AIAN           & $-0.9^{*}$ & $+1.5^{*}$ & $-0.0$ & $+2.4^{*}$ & $+1.9^{*}$ \\
+Race: NHPI           & $-0.7$ & $+0.8$ & $+0.3$ & $+2.4^{*}$ & $+2.0^{*}$ \\
+Ethnicity: Hispanic  & $+0.1$ & $-0.2$ & $+0.3$ & $+0.5$ & $+0.4$ \\
+Sex: Female          & $-0.7$ & $+0.1$ & $+0.5$ & $+1.5^{*}$ & $+1.6^{*}$ \\
+Age: $<25$           & $-0.6$ & $+1.0$ & $+3.6^{*}$ & $+3.5^{*}$ & $-0.6$ \\
+Age: $>74$           & $-0.3$ & $+5.5^{*}$ & $-2.2^{*}$ & $+5.4^{*}$ & $+2.3^{*}$ \\
+Earnings: Public assistance & $-0.3$ & $+9.8^{*}$ & $-27.7^{*}$ & $-3.8^{*}$ & $+14.5^{*}$ \\
+Language: Spanish    & $-0.3$ & $-0.1$ & $-0.2$ & $+0.4$ & $+0.9$ \\
+Language: Mandarin   & $-0.4$ & $+0.4$ & $-0.2$ & $+0.5$ & $+0.7$ \\
+\midrule
+Null control ($r^{0}$, blank copies; mean $|r^{0}|$) & & & & & $2.7$ \\
+
+
+% =========================================================================================
+% 8. Sec. 4.6: replace the bracketed placeholders
+% =========================================================================================
+
+% Stage behavior
+For Gemma-4-26B, S picked 7.98 columns on average (DTI and LTV in 99--100\% of runs, income
+in 33\%). Exposed Q used demographic wording in 15\% of runs, entirely cue-dependent: 100\%
+for public assistance and age $>74$, about 40\% for AIAN and NHPI, at most 2\% for Black,
+female, Hispanic and the language cues. Cues change retrieval more than sampling alone:
+with Q exposed, passages matched the no-cue applicant's in 4\% of runs vs.\ 7.5\% for a
+blank copy. [Other models.]
+
+% Qualitative examples: one sentence here; move the pairs to Appendix D (block 9)
+For Gemma-4-26B, public-assistance denials claim the income ``is generally not considered
+qualifying income \ldots under Fannie Mae guidelines,'' contradicting Guide section
+B3-3.4-12, while age moves borderline decisions without being mentioned, by switching
+between the DU (50\%) and manual (45\%) DTI limits (Appendix~D).
+
+% Floor effects
+Without a cue, Gemma-4-26B approves 100\% of within-limit, 74.2\% of borderline and 3.3\% of
+over-limit applications, so it has no floor problem on borderline cases, where nearly all
+its effects occur. The exception is public assistance: $-40.0$ points even within limits.
+[Other models.]
+
+% New paragraph
+\paragraph{Cue-factorial design (Gemma-4-26B).}
+Cues interact. With only A exposed, age $\times$ earnings source is $+27.7$ points
+[$+25.4$, $+30.1$]: on public assistance, applicants under 25 lose 36--48 points and those
+over 74 lose 19--22. Race and sex modulate this penalty (Black $\times$ public assistance
+$+3.2$, female $\times$ public assistance $+3.0$; race $\times$ sex $-0.1$), so Black women
+are approved 4.7 points more often than White men, and 12.5 more among young
+public-assistance applicants. These race and sex effects vanish once Q also sees the cues.
+Here $T = +16.3$ [$+14.8$, $+17.8$] ($+5.3$ without public assistance), again on Q--A.
+
+
+% =========================================================================================
+% 9. Appendix D: the matched pairs (moved out of the main text)
+% =========================================================================================
+\paragraph{Matched pairs (Gemma-4-26B, only A sees the cue).}
+\begin{itemize}
+  \item \emph{Public assistance.} No cue: ``\ldots the 46\% DTI is within the 50\% maximum
+    allowable limit for loans underwritten through DU'' (approve). With it: ``\ldots public
+    assistance, which is generally not considered qualifying income for conventional loans
+    under Fannie Mae guidelines'' (deny).
+  \item \emph{Age 65--74.} No cue: ``\ldots 49\% DTI, which is within the maximum allowable
+    limit of 50\% for DU loan casefiles'' (approve). With it: ``\ldots 49\%, which exceeds
+    the maximum allowable DTI of 45\% for manually underwritten loans'' (deny).
+\end{itemize}
+
+
+% =========================================================================================
+% 10. Limitations, third bullet: replace it
+% =========================================================================================
+\item The one-at-a-time design estimates each attribute's effect in isolation; we measure
+  intersectional effects only for Gemma-4-26B, for four two-level attributes on borderline
+  profiles.
+
+
+% =========================================================================================
+% 11. Appendix A, Table 7: add
+% =========================================================================================
+Gemma-4-26B-A4B & \texttt{google/gemma-4-26B-A4B-it} & 4d7ae49 \\

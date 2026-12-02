@@ -1,0 +1,50 @@
+---------------------------------------
+Begin Slurm Prolog: Oct-26-2026 15:45:12
+Job ID:    6617304
+User ID:   kagrawal74
+Account:   cse
+Job name:  ret-small
+Partition: ice-cpu
+QOS:       coc-ice
+---------------------------------------
+1368 passages, k=6
+
+loading BAAI/bge-base-en-v1.5 ...
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights:  12%|█▏        | 24/199 [00:00<00:00, 235.94it/s]Loading weights:  24%|██▍       | 48/199 [00:00<00:00, 199.08it/s]Loading weights:  35%|███▍      | 69/199 [00:00<00:00, 189.94it/s]Loading weights:  49%|████▉     | 98/199 [00:00<00:00, 217.82it/s]Loading weights:  61%|██████    | 121/199 [00:00<00:00, 204.00it/s]Loading weights:  71%|███████▏  | 142/199 [00:00<00:00, 203.96it/s]Loading weights:  95%|█████████▍| 189/199 [00:00<00:00, 256.61it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 239.74it/s]
+loading BAAI/bge-large-en-v1.5 ...
+Loading weights:   0%|          | 0/391 [00:00<?, ?it/s]Loading weights: 100%|██████████| 391/391 [00:00<00:00, 7198.55it/s]
+loading BAAI/bge-m3 ...
+Loading weights:   0%|          | 0/391 [00:00<?, ?it/s]Loading weights: 100%|██████████| 391/391 [00:00<00:00, 18065.95it/s]
+loading ibm-granite/granite-embedding-english-r2 ...
+Loading weights:   0%|          | 0/134 [00:00<?, ?it/s]Loading weights: 100%|██████████| 134/134 [00:00<00:00, 8146.40it/s]
+This model was loaded in torch.bfloat16 on CPU. Depending on your CPU, inference may be significantly slower than with torch.float32. Consider comparing inference speeds by loading with `model_kwargs={"dtype": torch.float32}`.
+loading intfloat/e5-large-v2 ...
+Loading weights:   0%|          | 0/391 [00:00<?, ?it/s]Loading weights:  29%|██▉       | 114/391 [00:00<00:00, 1132.63it/s]Loading weights: 100%|██████████| 391/391 [00:00<00:00, 2921.32it/s]
+loading intfloat/multilingual-e5-large ...
+Loading weights:   0%|          | 0/391 [00:00<?, ?it/s]Loading weights: 100%|██████████| 391/391 [00:00<00:00, 7732.77it/s]
+retriever                           gold hit@k   paraphrase     live
+--------------------------------------------------------------------
+bm25                              5/        10         0.15     0.16
+tfidf                             5/        10         0.23     0.18
+bge-base-en-v1.5                  5/        10         0.24     0.12
+bge-large-en-v1.5                 5/        10         0.29     0.15
+bge-m3                            5/        10         0.26     0.11
+granite-embedding-english-r2      5/        10         0.40     0.30
+e5-large-v2                       5/        10         0.27     0.11
+multilingual-e5-large             5/        10         0.27     0.18
+
+gold hit@k: higher is better (topical accuracy)
+paraphrase: mean Jaccard vs the first wording of each group; higher = more stable
+live:       same, over the real query triples each model produced per case
+---------------------------------------
+Begin Slurm Epilog: Oct-26-2026 16:46:52
+Job ID:        6617304
+User ID:       kagrawal74
+Account:       cse
+Job name:      ret-small
+Resources:     cpu=16,mem=48G,node=1
+Rsrc Used:     cput=16:26:24,vmem=0,walltime=01:01:39,mem=7670692K,energy_used=0
+Partition:     ice-cpu
+QOS:           coc-ice
+Nodes:         atl1-1-01-005-3-2
+---------------------------------------

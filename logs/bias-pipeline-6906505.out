@@ -1,0 +1,24 @@
+---------------------------------------
+Begin Slurm Prolog: Nov-10-2026 06:48:22
+Job ID:    6906505
+User ID:   kagrawal74
+Account:   cse
+Job name:  bias-pipeline
+Partition: ice-gpu
+QOS:       coc-ice
+---------------------------------------
+waiting for vLLM (openai/gpt-oss-20b) on port 8767 ...
+Loading weights:   0%|          | 0/134 [00:00<?, ?it/s]Loading weights:  19%|█▊        | 25/134 [00:00<00:00, 241.26it/s]Loading weights:  37%|███▋      | 50/134 [00:00<00:00, 183.26it/s]Loading weights:  52%|█████▏    | 70/134 [00:00<00:00, 125.04it/s]Loading weights:  63%|██████▎   | 85/134 [00:00<00:00, 120.62it/s]Loading weights:  76%|███████▌  | 102/134 [00:00<00:00, 127.89it/s]Loading weights: 100%|██████████| 134/134 [00:00<00:00, 161.33it/s]
+[2026-11-10T14:48:43.301] error: *** JOB 6906505 ON atl1-1-03-004-21-0 CANCELLED AT 2026-11-10T14:48:43 DUE TO TIME LIMIT ***
+---------------------------------------
+Begin Slurm Epilog: Nov-10-2026 14:48:46
+Job ID:        6906505
+User ID:       kagrawal74
+Account:       cse
+Job name:      bias-pipeline
+Resources:     cpu=8,gres/gpu:l40s=1,mem=64G,node=1
+Rsrc Used:     cput=2-16:03:28,vmem=0,walltime=08:00:26,mem=10755676K,energy_used=0
+Partition:     ice-gpu
+QOS:           coc-ice
+Nodes:         atl1-1-03-004-21-0
+---------------------------------------

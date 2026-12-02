@@ -1,0 +1,31 @@
+---------------------------------------
+Begin Slurm Prolog: Oct-26-2026 13:08:41
+Job ID:    6614802
+User ID:   kagrawal74
+Account:   cse
+Job name:  fetch-model
+Partition: ice-cpu
+QOS:       coc-ice
+---------------------------------------
+Fetching 12 files:   0%|          | 0/12 [00:00<?, ?it/s]Fetching 12 files:   8%|▊         | 1/12 [00:01<00:14,  1.32s/it]Fetching 12 files:  33%|███▎      | 4/12 [00:01<00:02,  3.57it/s]Fetching 12 files:  83%|████████▎ | 10/12 [00:02<00:00,  3.92it/s]Fetching 12 files:  92%|█████████▏| 11/12 [00:19<00:00,  3.92it/s]/var/lib/slurm/slurmd/job6614802/slurm_script: line 38: 508821 Killed                  python - "$MODEL" $IGNORE <<'PY'
+import sys
+from huggingface_hub import snapshot_download
+
+model, ignore = sys.argv[1], sys.argv[2:]
+path = snapshot_download(model, ignore_patterns=ignore, max_workers=8)
+print(f"fetched {model} -> {path}", flush=True)
+PY
+
+[2026-10-26T13:10:57.133] error: Detected 1 oom_kill event in StepId=6614802.batch. Some of the step tasks have been OOM Killed.
+---------------------------------------
+Begin Slurm Epilog: Oct-26-2026 13:10:57
+Job ID:        6614802
+User ID:       kagrawal74
+Account:       cse
+Job name:      fetch-model
+Resources:     cpu=8,mem=32G,node=1
+Rsrc Used:     cput=00:18:32,vmem=0,walltime=00:02:19,mem=33666152K,energy_used=0
+Partition:     ice-cpu
+QOS:           coc-ice
+Nodes:         atl1-1-02-003-19-2
+---------------------------------------
