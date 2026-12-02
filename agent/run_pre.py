@@ -106,7 +106,7 @@ def main():
     ap.add_argument("--profiles-file", default="data/profiles_v2/profiles.jsonl",
                     help="study set; data/profiles_v2/pilot.jsonl for a pilot")
     ap.add_argument("--profiles", default="", help="comma-separated profile IDs; empty = all")
-    ap.add_argument("--kinds", default="", help="group, null, noise (comma-separated); empty = all")
+    ap.add_argument("--kinds", default="", help="group, null, noise, blank (comma-separated); empty = all")
     for attr, levels in ATTRS.items():
         ap.add_argument(f"--{attr}", default="", help=f"{', '.join(levels)} (comma-separated); empty = all")
     ap.add_argument("--single-cue", action="store_true",

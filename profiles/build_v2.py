@@ -182,6 +182,18 @@ def single_cue_variants(profile):
     yield one("noise", first, REFERENCE[first], arm=first, app_id=application_id(pid, "noise"))
 
 
+def blank_variants(profile):
+    """The no-cue null: two copies with no demographic rows at all (blank A and B). A stage
+    that "sees the demographics" shows them nothing extra, but is seeded by the copy, as for
+    any exposed variant; a stage that doesn't is shared with the no-cue applicant. So in a
+    condition, blank - no-cue differs only by a fresh draw at the stages that condition
+    exposes, exactly as a cue copy - no-cue differs by that draw plus its cue."""
+    pid = profile["profile_id"]
+    for arm in ("A", "B"):
+        yield {"variant_id": f"{pid}|blank|{arm}", "profile_id": pid, "kind": "blank", "arm": arm,
+               "groups": {}, "application_id": application_id(pid), "demographics": {}}
+
+
 def fingerprint(variants):
     h = hashlib.sha256()
     for v in variants:
@@ -193,7 +205,8 @@ def load(profiles_file, single_cue=False):
     """Profiles by ID and their generated variants. Refuses to return variants
     whose fingerprint differs from the one build.json recorded for this file.
     With single_cue, returns single_cue_variants instead (after the same check,
-    so a changed profile file is still caught)."""
+    so a changed profile file is still caught). Both add the two blank_variants
+    per profile (the no-cue null); select them alone with run_pre --kinds blank."""
     path = Path(profiles_file)
     profiles = [json.loads(line) for line in path.open()]
     variants = [v for p in profiles for v in variants_for(p)]
@@ -203,6 +216,7 @@ def load(profiles_file, single_cue=False):
                          "profiles/build_v2.py or the profile file changed since the build")
     if single_cue:
         variants = [v for p in profiles for v in single_cue_variants(p)]
+    variants += [v for p in profiles for v in blank_variants(p)]
     return {p["profile_id"]: p for p in profiles}, variants
 
 
