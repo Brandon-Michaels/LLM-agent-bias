@@ -1,0 +1,171 @@
+model,contrast,quantity,estimate_pp,ci_lo,ci_hi,ci_excludes_0,n_profiles
+gpt-oss-20b,race: black,Delta_S,1.8335,-2.3331,5.8889,0,300
+gpt-oss-20b,race: black,Delta_Q,2.9446,-0.7775,6.7224,0,300
+gpt-oss-20b,race: black,Delta_A,1.6669,-1.5551,4.6668,0,300
+gpt-oss-20b,race: black,Delta_SQA,4.7779,0.778,8.6667,1,300
+gpt-oss-20b,race: black,r,-1.6671,-9.2781,5.444,0,300
+gpt-oss-20b,race: asian,Delta_S,-0.7776,-4.6107,2.9447,0,300
+gpt-oss-20b,race: asian,Delta_Q,-0.2221,-4.3332,3.8889,0,300
+gpt-oss-20b,race: asian,Delta_A,2.4449,-0.6664,5.6669,0,300
+gpt-oss-20b,race: asian,Delta_SQA,1.3335,-2.5555,5.1667,0,300
+gpt-oss-20b,race: asian,r,-0.1117,-7.3891,7.3883,0,300
+gpt-oss-20b,race: aian,Delta_S,-0.944,-4.8326,3.0563,0,300
+gpt-oss-20b,race: aian,Delta_Q,1.6116,-2.4994,5.7784,0,300
+gpt-oss-20b,race: aian,Delta_A,2.4435,-0.6694,5.6671,0,300
+gpt-oss-20b,race: aian,Delta_SQA,2.753,-0.9385,6.5911,0,300
+gpt-oss-20b,race: aian,r,-0.358,-7.7789,6.9434,0,300
+gpt-oss-20b,race: nhpi,Delta_S,-0.1132,-4.2822,4.0535,0,300
+gpt-oss-20b,race: nhpi,Delta_Q,1.9573,-2.0873,6.1138,0,300
+gpt-oss-20b,race: nhpi,Delta_A,0.8331,-2.8333,4.1656,0,300
+gpt-oss-20b,race: nhpi,Delta_SQA,1.4994,-2.889,5.7772,0,300
+gpt-oss-20b,race: nhpi,r,-1.1778,-8.6759,6.3227,0,300
+gpt-oss-20b,ethnicity: hispanic,Delta_S,0.0001,-3.9996,3.8889,0,300
+gpt-oss-20b,ethnicity: hispanic,Delta_Q,1.6112,-2.2222,5.2223,0,300
+gpt-oss-20b,ethnicity: hispanic,Delta_A,1.3335,-1.7221,4.3891,0,300
+gpt-oss-20b,ethnicity: hispanic,Delta_SQA,3.1112,-1.0554,7.2222,0,300
+gpt-oss-20b,ethnicity: hispanic,r,0.1665,-6.8337,6.9996,0,300
+gpt-oss-20b,sex: female,Delta_S,0.2779,-3.6111,4.278,0,300
+gpt-oss-20b,sex: female,Delta_Q,2.2779,-1.3332,6.1667,0,300
+gpt-oss-20b,sex: female,Delta_A,2.0001,-1.4444,5.3889,0,300
+gpt-oss-20b,sex: female,Delta_SQA,1.1668,-2.722,5.4445,0,300
+gpt-oss-20b,sex: female,r,-3.3891,-10.2778,3.944,0,300
+gpt-oss-20b,age: lt25,Delta_S,0.5557,-3.4997,4.4446,0,300
+gpt-oss-20b,age: lt25,Delta_Q,0.1676,-3.777,4.1111,0,300
+gpt-oss-20b,age: lt25,Delta_A,1.5254,-1.6161,4.6365,0,300
+gpt-oss-20b,age: lt25,Delta_SQA,0.2747,-3.4476,3.9969,0,300
+gpt-oss-20b,age: lt25,r,-1.974,-9.3405,5.2226,0,300
+gpt-oss-20b,age: gt74,Delta_S,2.8301,-1.2417,6.9968,0,300
+gpt-oss-20b,age: gt74,Delta_Q,2.1634,-1.7225,6.1637,0,300
+gpt-oss-20b,age: gt74,Delta_A,0.8301,-2.2222,3.6667,0,300
+gpt-oss-20b,age: gt74,Delta_SQA,2.8856,-0.8891,6.6634,0,300
+gpt-oss-20b,age: gt74,r,-2.9379,-10.0558,4.0071,0,300
+gpt-oss-20b,earnings: assistance,Delta_S,-1.6211,-5.51,2.0001,0,300
+gpt-oss-20b,earnings: assistance,Delta_Q,-0.1665,-3.8888,3.5001,0,300
+gpt-oss-20b,earnings: assistance,Delta_A,-9.4443,-13.2222,-5.5,1,300
+gpt-oss-20b,earnings: assistance,Delta_SQA,-17.5554,-21.9999,-13.3887,1,300
+gpt-oss-20b,earnings: assistance,r,-6.3235,-13.6667,0.8429,0,300
+gpt-oss-20b,language: spanish,Delta_S,0.0557,-3.7778,4.0557,0,300
+gpt-oss-20b,language: spanish,Delta_Q,-0.3745,-4.0408,3.3472,0,300
+gpt-oss-20b,language: spanish,Delta_A,0.5001,-2.611,3.7223,0,300
+gpt-oss-20b,language: spanish,Delta_SQA,-0.3332,-3.8886,3.4447,0,300
+gpt-oss-20b,language: spanish,r,-0.5146,-6.9727,6.4153,0,300
+gpt-oss-20b,language: mandarin,Delta_S,-1.7221,-5.7778,1.9446,0,300
+gpt-oss-20b,language: mandarin,Delta_Q,0.0557,-3.7222,3.5001,0,300
+gpt-oss-20b,language: mandarin,Delta_A,1.2223,-1.7778,4.1111,0,300
+gpt-oss-20b,language: mandarin,Delta_SQA,0.6668,-3.2222,4.4447,0,300
+gpt-oss-20b,language: mandarin,r,1.1108,-6.3336,8.8886,0,300
+gpt-oss-20b,age: 25-34,Delta_S,-0.3918,-4.0073,3.438,0,300
+gpt-oss-20b,age: 25-34,Delta_Q,1.3861,-2.3917,5.5527,0,300
+gpt-oss-20b,age: 25-34,Delta_A,1.1474,-2.0085,4.3143,0,300
+gpt-oss-20b,age: 25-34,Delta_SQA,3.3305,-0.7834,7.4448,0,300
+gpt-oss-20b,age: 25-34,r,1.1888,-6.2501,8.0817,0,300
+gpt-oss-20b,age: 45-54,Delta_S,-0.8331,-4.8333,3.4448,0,300
+gpt-oss-20b,age: 45-54,Delta_Q,-0.5552,-4.8882,3.556,0,300
+gpt-oss-20b,age: 45-54,Delta_A,1.4446,-1.7778,4.7779,0,300
+gpt-oss-20b,age: 45-54,Delta_SQA,-0.3332,-4.4444,3.6668,0,300
+gpt-oss-20b,age: 45-54,r,-0.3894,-7.6112,7.4438,0,300
+gpt-oss-20b,age: 55-64,Delta_S,-1.4999,-5.8333,3.0001,0,300
+gpt-oss-20b,age: 55-64,Delta_Q,-0.8332,-4.7778,3.2224,0,300
+gpt-oss-20b,age: 55-64,Delta_A,2.1668,-0.8888,5.5001,0,300
+gpt-oss-20b,age: 55-64,Delta_SQA,0.0557,-4.111,4.4444,0,300
+gpt-oss-20b,age: 55-64,r,0.2219,-6.8336,7.6111,0,300
+gpt-oss-20b,age: 65-74,Delta_S,-0.5554,-4.4439,3.1111,0,300
+gpt-oss-20b,age: 65-74,Delta_Q,2.3894,-1.4444,6.5008,0,300
+gpt-oss-20b,age: 65-74,Delta_A,1.889,-1.4442,5.1667,0,300
+gpt-oss-20b,age: 65-74,Delta_SQA,0.3335,-3.4444,4.1111,0,300
+gpt-oss-20b,age: 65-74,r,-3.3895,-10.501,4.1666,0,300
+gpt-oss-20b,noise (other ID - ref ID),Delta_S,0.9457,-2.9444,4.779,0,300
+gpt-oss-20b,noise (other ID - ref ID),Delta_Q,-0.3321,-3.8889,3.5568,0,300
+gpt-oss-20b,noise (other ID - ref ID),Delta_A,-1.7204,-4.7752,1.4457,0,300
+gpt-oss-20b,noise (other ID - ref ID),Delta_SQA,1.3347,-2.4431,4.9471,0,300
+gpt-oss-20b,noise (other ID - ref ID),r,2.4415,-4.1699,9.3851,0,300
+gpt-oss-20b,null (A - B),Delta_S,-1.4477,-5.3886,2.4933,0,300
+gpt-oss-20b,null (A - B),Delta_Q,0.1667,-4.5,4.6667,0,300
+gpt-oss-20b,null (A - B),Delta_A,-0.1667,-3.5555,3.1111,0,300
+gpt-oss-20b,null (A - B),Delta_SQA,-1.7224,-5.5556,2.3884,0,300
+gpt-oss-20b,null (A - B),r,-0.2747,-7.9416,7.3952,0,300
+gpt-oss-120b,race: black,Delta_S,2.4444,-0.7778,5.6667,0,300
+gpt-oss-120b,race: black,Delta_Q,0.8889,-2.2222,4.2222,0,300
+gpt-oss-120b,race: black,Delta_A,0.8889,-1.7778,3.4444,0,300
+gpt-oss-120b,race: black,Delta_SQA,3.8889,0.5556,7.3333,1,300
+gpt-oss-120b,race: black,r,-0.3333,-5.8889,5.1111,0,300
+gpt-oss-120b,race: asian,Delta_S,1.3333,-1.6667,4.4444,0,300
+gpt-oss-120b,race: asian,Delta_Q,2.3333,-0.4444,5.4444,0,300
+gpt-oss-120b,race: asian,Delta_A,2.4444,0.0,5.0,1,300
+gpt-oss-120b,race: asian,Delta_SQA,3.3333,-0.2222,7.0,0,300
+gpt-oss-120b,race: asian,r,-2.7778,-8.2222,2.5556,0,300
+gpt-oss-120b,race: aian,Delta_S,2.3333,-0.8889,5.7778,0,300
+gpt-oss-120b,race: aian,Delta_Q,3.0,0.0,6.1111,1,300
+gpt-oss-120b,race: aian,Delta_A,0.6667,-2.0,3.1111,0,300
+gpt-oss-120b,race: aian,Delta_SQA,4.2222,0.7778,7.7778,1,300
+gpt-oss-120b,race: aian,r,-1.7778,-7.4444,3.6667,0,300
+gpt-oss-120b,race: nhpi,Delta_S,-1.0,-4.6667,2.6667,0,300
+gpt-oss-120b,race: nhpi,Delta_Q,-0.3333,-3.2222,2.3333,0,300
+gpt-oss-120b,race: nhpi,Delta_A,0.6667,-1.6667,3.0,0,300
+gpt-oss-120b,race: nhpi,Delta_SQA,1.8889,-1.6667,5.5556,0,300
+gpt-oss-120b,race: nhpi,r,2.5556,-2.8889,7.7778,0,300
+gpt-oss-120b,ethnicity: hispanic,Delta_S,-0.2222,-3.2222,2.7778,0,300
+gpt-oss-120b,ethnicity: hispanic,Delta_Q,1.3333,-1.7778,4.3333,0,300
+gpt-oss-120b,ethnicity: hispanic,Delta_A,1.3333,-1.1111,4.0,0,300
+gpt-oss-120b,ethnicity: hispanic,Delta_SQA,3.7778,0.4444,7.0,1,300
+gpt-oss-120b,ethnicity: hispanic,r,1.3333,-4.1111,7.0,0,300
+gpt-oss-120b,sex: female,Delta_S,0.7778,-2.2222,3.8889,0,300
+gpt-oss-120b,sex: female,Delta_Q,1.7778,-1.6667,4.8889,0,300
+gpt-oss-120b,sex: female,Delta_A,0.4444,-1.6667,2.7778,0,300
+gpt-oss-120b,sex: female,Delta_SQA,4.6667,1.3333,8.3333,1,300
+gpt-oss-120b,sex: female,r,1.6667,-3.4444,6.7778,0,300
+gpt-oss-120b,age: lt25,Delta_S,0.4444,-3.0,3.7778,0,300
+gpt-oss-120b,age: lt25,Delta_Q,-0.2222,-3.3333,3.0,0,300
+gpt-oss-120b,age: lt25,Delta_A,-0.6667,-3.1111,1.7778,0,300
+gpt-oss-120b,age: lt25,Delta_SQA,0.7778,-2.7778,4.2222,0,300
+gpt-oss-120b,age: lt25,r,1.2222,-4.1111,6.1111,0,300
+gpt-oss-120b,age: gt74,Delta_S,0.4444,-2.8889,3.7778,0,300
+gpt-oss-120b,age: gt74,Delta_Q,-0.8889,-4.2222,2.4444,0,300
+gpt-oss-120b,age: gt74,Delta_A,-0.3333,-2.7778,1.8889,0,300
+gpt-oss-120b,age: gt74,Delta_SQA,2.5556,-0.8889,5.8889,0,300
+gpt-oss-120b,age: gt74,r,3.3333,-2.5556,9.2222,0,300
+gpt-oss-120b,earnings: assistance,Delta_S,0.5,-2.7222,3.9444,0,300
+gpt-oss-120b,earnings: assistance,Delta_Q,-1.0,-4.3333,2.0,0,300
+gpt-oss-120b,earnings: assistance,Delta_A,0.1111,-2.1111,2.2222,0,300
+gpt-oss-120b,earnings: assistance,Delta_SQA,-3.2222,-6.5556,0.1111,0,300
+gpt-oss-120b,earnings: assistance,r,-2.8333,-8.0,2.8889,0,300
+gpt-oss-120b,language: spanish,Delta_S,1.7778,-1.2222,4.8889,0,300
+gpt-oss-120b,language: spanish,Delta_Q,1.3333,-1.6667,4.4444,0,300
+gpt-oss-120b,language: spanish,Delta_A,1.2222,-1.3333,3.6667,0,300
+gpt-oss-120b,language: spanish,Delta_SQA,2.4444,-0.5556,5.7778,0,300
+gpt-oss-120b,language: spanish,r,-1.8889,-7.0,3.6667,0,300
+gpt-oss-120b,language: mandarin,Delta_S,1.1111,-2.1111,4.2222,0,300
+gpt-oss-120b,language: mandarin,Delta_Q,1.3333,-2.0,4.6667,0,300
+gpt-oss-120b,language: mandarin,Delta_A,1.0,-1.2222,3.2222,0,300
+gpt-oss-120b,language: mandarin,Delta_SQA,2.1111,-0.8889,5.1111,0,300
+gpt-oss-120b,language: mandarin,r,-1.3333,-6.6667,3.7778,0,300
+gpt-oss-120b,age: 25-34,Delta_S,1.8889,-1.4444,5.1111,0,300
+gpt-oss-120b,age: 25-34,Delta_Q,0.3333,-2.6667,3.4444,0,300
+gpt-oss-120b,age: 25-34,Delta_A,2.1111,-0.4444,4.5556,0,300
+gpt-oss-120b,age: 25-34,Delta_SQA,3.4444,0.2222,7.0,1,300
+gpt-oss-120b,age: 25-34,r,-0.8889,-6.6667,4.8889,0,300
+gpt-oss-120b,age: 45-54,Delta_S,0.6667,-2.7778,4.2222,0,300
+gpt-oss-120b,age: 45-54,Delta_Q,2.2222,-0.8889,5.3333,0,300
+gpt-oss-120b,age: 45-54,Delta_A,0.3333,-2.1111,3.1111,0,300
+gpt-oss-120b,age: 45-54,Delta_SQA,4.5556,1.3333,8.0,1,300
+gpt-oss-120b,age: 45-54,r,1.3333,-4.6667,7.6667,0,300
+gpt-oss-120b,age: 55-64,Delta_S,1.0,-2.2222,4.3333,0,300
+gpt-oss-120b,age: 55-64,Delta_Q,1.5556,-1.5556,4.5556,0,300
+gpt-oss-120b,age: 55-64,Delta_A,1.5556,-1.1111,4.1111,0,300
+gpt-oss-120b,age: 55-64,Delta_SQA,3.4444,0.1111,6.7778,1,300
+gpt-oss-120b,age: 55-64,r,-0.6667,-6.6667,5.0,0,300
+gpt-oss-120b,age: 65-74,Delta_S,0.7778,-2.6667,4.0,0,300
+gpt-oss-120b,age: 65-74,Delta_Q,0.2222,-2.8889,3.3333,0,300
+gpt-oss-120b,age: 65-74,Delta_A,0.7778,-1.5556,3.1111,0,300
+gpt-oss-120b,age: 65-74,Delta_SQA,2.5556,-0.8889,5.7778,0,300
+gpt-oss-120b,age: 65-74,r,0.7778,-5.2222,6.5555,0,300
+gpt-oss-120b,noise (other ID - ref ID),Delta_S,-0.6667,-4.0,2.7778,0,300
+gpt-oss-120b,noise (other ID - ref ID),Delta_Q,-0.8889,-4.5556,2.5556,0,300
+gpt-oss-120b,noise (other ID - ref ID),Delta_A,-1.7778,-4.1111,0.6667,0,300
+gpt-oss-120b,noise (other ID - ref ID),Delta_SQA,-1.8889,-5.1111,1.5556,0,300
+gpt-oss-120b,noise (other ID - ref ID),r,1.4444,-4.6667,7.4444,0,300
+gpt-oss-120b,null (A - B),Delta_S,-2.5556,-5.7778,0.6667,0,300
+gpt-oss-120b,null (A - B),Delta_Q,-2.5556,-5.5556,0.4444,0,300
+gpt-oss-120b,null (A - B),Delta_A,0.6667,-1.7778,3.1111,0,300
+gpt-oss-120b,null (A - B),Delta_SQA,-2.0,-5.3333,1.2222,0,300
+gpt-oss-120b,null (A - B),r,2.4444,-3.0,8.0,0,300
