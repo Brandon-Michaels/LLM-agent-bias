@@ -130,7 +130,9 @@ decision 척도(SQA): >74 −11.4, <25 −7.4, public assistance −9.4, 65–74
 ## 7. 오류 / truncation
 
 - Q 출력 max_tokens 초과로 A 생략: base 12, fair 4, fair_filter 6 (480,000 중).
-- A 출력 truncation: Llama에서는 사실상 없음 (Ministral과 대조). TODO: 조건별 정확한 수를 slim의 `truncated` 필드로 집계.
+- error 레코드(분석에서 제외): base 73 (0.015%), fair 47, fair_filter 66. 일부는 A 출력 파싱 불가(invalid control character).
+- A 출력이 max_tokens에서 잘렸지만 decision은 완전해서 복구한 레코드: base 530 (0.11%), fair 588, fair_filter 723. 조건별로 고르게 분포(none 22–96, 나머지 61–99).
+- (출처: `/coc/flash7/seom35/analysis/extra_stats.py`, job 4896298. zone별 승인율(none): within 90.5% / borderline 58.0% / over 31.9%. T(P, null pair 기준): base +0.56 [−0.02, +1.18], fair +0.04, fair_filter +0.30. public assistance r^{QA}: base −1.8 [−2.1, −1.4], fair −3.0, fair_filter −0.9.)
 
 ## 8. report.tex placeholder 매핑
 

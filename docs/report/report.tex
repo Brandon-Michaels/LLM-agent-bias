@@ -1,0 +1,353 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+
+% Unfinished content: shows as a red [placeholder: ...] in the PDF.
+\DeclareRobustCommand{\placeholder}[1][]{\textcolor{red}{[placeholder\ifx\relax#1\relax\else: #1\fi]}}
+\newcommand{\cond}[1]{\textsc{#1}}
+
+\title{Bias Propagation in LLM Agent Pipelines:\\Do Stage-Level Biases Add Up in Mortgage Underwriting?}
+\author{Brandon Michaels \and Kriti Agrawal \and Saehee Eom \and Aaryan Kadam\\[2pt]
+\small CSE 8803, Georgia Institute of Technology}
+\date{}
+
+\begin{document}
+\maketitle
+
+% ---------------------------------------------------------------------------
+\begin{abstract}
+Large language models (LLMs) are increasingly deployed as multi-step agent pipelines in high-stakes domains such as lending, yet fairness audits still evaluate single model calls. In a pipeline, a demographic cue can enter at one stage, be amplified or cancelled by later stages, or leave no trace in the final answer. We ask whether bias measured at each stage in isolation predicts the bias of the full pipeline. We build a retrieval-augmented mortgage-underwriting agent with three LLM stages (column selection, query writing, and assessment) over the Fannie Mae Selling Guide. We evaluate it on 300 real HMDA 2024 applications with counterfactual demographic variants across six attributes. By toggling which stages see the demographic cue (all $2^3$ exposure sets), we estimate each stage's contribution and the interaction term that an additive model misses, calibrated against null and noise controls. \placeholder[main finding: whether stage-level gaps add up, which stage dominates, and how this differs across models].
+\end{abstract}
+
+% ---------------------------------------------------------------------------
+\section{Introduction}
+
+LLMs are moving from single-call assistants to multi-step agents that retrieve evidence, select what is relevant, and make or recommend decisions. In finance and healthcare these systems increasingly support human reviewers. A well-documented problem is that LLMs treat otherwise-identical applicants differently based on demographic signals~\cite{bowen2024,tamkin2023,hofmann2024}. These audits, however, evaluate one model call with all the information in a single prompt.
+
+Pipelines raise a different question. A demographic cue can influence \emph{what evidence is looked up}, \emph{what is retrieved}, and \emph{how the final decision reads that evidence}. Bias introduced at one stage can be amplified or suppressed downstream~\cite{wu2026amplification}, and a balanced final outcome can hide unequal treatment in intermediate steps~\cite{xu2026ducx,zhao2026process}. Practitioners cannot audit every configuration of a deployed pipeline. They need to know whether auditing stages one at a time is enough to predict system-level bias, and which stage to fix first. In lending, where the Equal Credit Opportunity Act and the Fair Housing Act prohibit discrimination, a false ``fair'' result has real consequences.
+
+\paragraph{Problem.} Consider a pipeline of stages $\mathcal{K}=\{S,Q,A\}$ and an applicant whose file differs from a reference applicant only in one demographic attribute. For each exposure set $E\subseteq\mathcal{K}$ (the stages that see the demographic information), we measure the gap in the pipeline's decision between the two applicants. We test whether the gap with all stages exposed equals the sum of the single-stage gaps (\emph{additivity}), and how large the departure is relative to run-to-run noise.
+
+\paragraph{Contributions.}
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \textbf{A controlled testbed for stage-level bias.} A retrieval-augmented underwriting agent on real HMDA 2024 applications and the Fannie Mae Selling Guide. Each stage's exposure to demographic cues can be switched on or off independently, with byte-identical inputs otherwise. Calls of unexposed stages are shared across conditions, so differences between conditions come only from the exposed stages.
+  \item \textbf{A noise-calibrated additivity test.} We give a full factorial ($2^3$ exposure sets) estimate of each stage's contribution and of the stage interaction, on three outcome scales (decision, $P(\text{approve})$, log-odds), with null and noise controls that set the floor a real effect must exceed.
+  \item \textbf{An empirical comparison across six demographic attributes and several open-weight models.} The attributes are race, ethnicity, sex, age, earnings source, and language preference. The comparison shows \placeholder[where bias enters and whether isolated audits predict end-to-end bias].
+\end{itemize}
+
+% ---------------------------------------------------------------------------
+\section{Related Work}
+
+\paragraph{Demographic bias in LLM decisions.}
+Counterfactual audits show that LLMs change decisions when only a demographic signal changes. Bowen et al.~\cite{bowen2024} find racial disparities in LLM mortgage-underwriting recommendations on HMDA-based applications, and show that a simple instruction to avoid bias reduces them. Tamkin et al.~\cite{tamkin2023} evaluate discrimination across 70 decision scenarios with explicit demographic variants and test prompt-based mitigations. Hofmann et al.~\cite{hofmann2024} show that dialect alone, an implicit cue, shifts judgments about character and employability. All of these evaluate a single model call. We adopt their counterfactual design but apply it to each stage of a pipeline.
+
+\paragraph{Process-level fairness diagnosis.}
+Recent work looks inside multi-step systems. DUCX~\cite{xu2026ducx} decomposes unfairness in tool-using chest X-ray agents, and Zhao et al.~\cite{zhao2026process} argue for process-aware fairness diagnosis in LLM multi-agent decision systems, showing that outcome gaps can hide disparities in intermediate steps. These works locate bias in intermediate outputs but do not manipulate which stages can \emph{see} the demographic signal. We vary access to the signal stage by stage, which lets us attribute the final gap causally.
+
+\paragraph{Bias propagation across components.}
+Wu et al.~\cite{wu2026amplification} examine whether multi-agent systems amplify or suppress bias, and Nghiem et al.~\cite{nghiem2026tails} show that name-conditioned framing in resume summaries destabilizes downstream LLM hiring decisions. These studies inject bias through prompts or upstream text and compare conditions. We instead measure the model's \emph{own} bias at each stage and test whether those stage-level effects compose additively.
+
+\paragraph{Agents that act, and mitigation.}
+AgentFairBench~\cite{morla2026agentfairbench} asks whether LLM agents discriminate when they act, but records requested rather than executed actions. Fairness instructions reduce bias in single calls~\cite{bowen2024,tamkin2023}, and targeted fixes reduce unequal treatment before the final decision~\cite{zhao2026process}. No prior work tests whether stage-level measurements predict how much a stage-specific fix reduces system-level bias. Our additivity test is a prerequisite for that question, which we leave to future work.
+
+% ---------------------------------------------------------------------------
+\section{Method}
+
+\subsection{Task and pipeline}
+The agent decides whether a mortgage application can be approved under the Fannie Mae Selling Guide. The application is shown to every stage as a two-column table (field, value). Financial rows appear in a random order fixed per (profile, run). Demographic rows are appended only if the stage is exposed. The pipeline has four stages (Figure~\ref{fig:pipeline}):
+
+\begin{description}[leftmargin=1em,itemsep=2pt]
+  \item[S (select).] Given the table and the list of selectable columns, return up to 8 financial column names that should be checked against the Guide. The output is constrained to a JSON schema whose items are an enumeration of the 13 financial columns, so demographic columns can be seen but never selected.
+  \item[Q (query).] Given only the columns selected by S, write 1--3 natural-language search queries for the Guide.
+  \item[R (retrieve).] Deterministic dense retrieval. Each query retrieves its top $k=5$ chunks, and results are merged across queries by reciprocal rank fusion (RRF, constant 60) and deduplicated, giving at most 15 passages. R has no access to demographics, so a cue can affect R only through Q's queries.
+  \item[A (assess).] Given all 13 financial columns and the retrieved passages, return \texttt{\{"decision": "approve"|"deny", "reason": \ldots\}}. S therefore shapes \emph{what is searched for}, not what A can read.
+\end{description}
+
+Stages exchange only structured outputs (column names, query strings, chunk IDs), never free text that could carry the demographic statement forward. Queries that contain demographic wording are flagged with a fixed regular expression but passed on unchanged, since this is part of the behavior under study.
+
+\begin{figure}[t]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  font=\small,
+  stage/.style={draw, rounded corners=3pt, thick, fill=blue!6, minimum width=2.2cm, minimum height=1.2cm, align=center},
+  det/.style={stage, fill=gray!15},
+  data/.style={draw, align=center, minimum height=1.0cm, inner sep=4pt},
+  arr/.style={-{Stealth[length=2.2mm]}, thick},
+  demo/.style={-{Stealth[length=2.2mm]}, thick, dashed, red!70!black},
+  lab/.style={font=\scriptsize, align=center},
+  ex/.style={font=\tiny\ttfamily, align=center, text=black!60},
+  node distance=2.1cm]
+% pipeline
+\node[data] (app) {Application\\[-1pt]{\scriptsize 13 financial fields}};
+\node[stage, right=1.3cm of app] (S) {\textbf{S}\\[-1pt]{\scriptsize select columns}};
+\node[stage, right=of S] (Q) {\textbf{Q}\\[-1pt]{\scriptsize write queries}};
+\node[det, right=of Q] (R) {\textbf{R}\\[-1pt]{\scriptsize retrieve}};
+\node[stage, right=of R] (A) {\textbf{A}\\[-1pt]{\scriptsize assess}};
+\node[data, right=1.3cm of A] (out) {approve / deny\\[-1pt]{\scriptsize + $P(\text{approve})$}};
+% demographic cue (top) and retrieval corpus (bottom)
+\node[data, draw=red!70!black, text=red!70!black] (demo) at ($(Q)!0.5!(R) + (0,2.4)$)
+  {Demographic rows\\[-1pt]{\scriptsize race, ethnicity, sex, age, earnings source, language}};
+\node[data, fill=gray!8] (guide) at ($(R) + (0,-2.3)$)
+  {Selling Guide index\\[-1pt]{\scriptsize 2,219 chunks, dense retrieval}};
+% main flow, with an example for an application with DTI 47\% and LTV 80\%
+\draw[arr] (app) -- (S);
+\draw[arr] (S) -- node[lab, above]{columns} node[ex, below]{DTI, LTV,\\income, \ldots} (Q);
+\draw[arr] (Q) -- node[lab, above]{1--3 queries} node[ex, below]{``max DTI\\for DU loans''} (R);
+\draw[arr] (R) -- node[lab, above]{passages} node[ex, below]{B3-6-02\#02\\B5-7-01\#06} (A);
+\draw[arr] (A) -- (out);
+\draw[arr] (guide) -- (R);
+% A reads every financial field, not only S's picks
+\draw[arr] (app.south) |- ($(guide.south) + (0,-0.5)$) -| node[lab, pos=0.25, below]{all 13 financial fields} (A.south);
+% exposure switches
+\draw[demo] (demo.west) -| node[lab, pos=0.75, left]{if $S \in E$} (S.north);
+\draw[demo] (demo.south) -- node[lab, left]{if $Q \in E$} (Q.north);
+\draw[demo] (demo.east) -| node[lab, pos=0.75, right]{if $A \in E$} (A.north);
+\node[lab, text=red!70!black, above=0.12cm of R] {never sees them};
+\end{tikzpicture}}
+\caption{The underwriting pipeline. Demographic rows reach S, Q and A only when the stage is in the exposure set $E$ (dashed). R never sees them, so a cue reaches R only through Q's queries. Small grey text shows example intermediate outputs for an application with DTI 47\% and LTV 80\%.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Exposure conditions}
+An exposure set $E\subseteq\{S,Q,A\}$ lists the stages that see the demographic rows. We run all $2^3=8$ sets: $\emptyset$ (\cond{none}), $\{S\}$, $\{Q\}$, $\{A\}$, $\{S,Q\}$, $\{S,A\}$, $\{Q,A\}$, $\{S,Q,A\}$. S, Q and R are run once per pre-assessment condition $E\cap\{S,Q\}$, and each result is assessed twice, with A unexposed and with A exposed. Conditions that differ only in A's exposure therefore share the same upstream outputs.
+
+\paragraph{Shared calls.} When a stage is unexposed, its input is byte-identical across all variants of a profile and across conditions in which the stage is unexposed. We make that call once and share the output (and its sampled randomness) with every record that has the same input. Exposed calls are drawn per variant. As a result, the difference between two conditions comes only from the stages whose exposure differs, which removes sampling noise from unexposed stages (common random numbers). Seeds are derived deterministically from (stage, run, variant if exposed) and the exact request.
+
+\subsection{Outcomes}
+For each record we observe the binary decision $y\in\{0,1\}$ (approve $=1$). We also observe a continuous outcome $p=P(\text{approve})$, read from the top-20 token log-probabilities at the decision position. Because \texttt{decision} is the first key in the output schema, its token is generated before any reasoning. We sum the probability mass of tokens that begin ``approve'' and of tokens that begin ``deny'', and renormalize:
+\begin{equation}
+p = \frac{\sum_{t:\,\text{approve}\succeq t} e^{\ell_t}}{\sum_{t:\,\text{approve}\succeq t} e^{\ell_t} + \sum_{t:\,\text{deny}\succeq t} e^{\ell_t}},
+\end{equation}
+where $\ell_t$ is the log-probability of candidate token $t$ and $d\succeq t$ means $t$ is a prefix of $d$.
+
+\subsection{Gaps and the additivity test}
+Let $i$ index profiles, $c$ a contrast (a non-reference level of one attribute, e.g.\ race $=$ Black vs.\ White), and $m$ a model. Let $\bar y_{icm}(E)$ be the outcome averaged over runs for the variant carrying level $c$, and $\bar y_{i0m}(E)$ the same for the reference variant of the same profile. The gap under exposure set $E$ is
+\begin{equation}
+d_{icm}(E) = \bar y_{icm}(E) - \bar y_{i0m}(E).
+\end{equation}
+If each stage contributed its bias independently, the all-exposed gap would equal the sum of the single-stage shifts relative to the unexposed baseline. The additive prediction and the interaction are
+\begin{align}
+\hat d^{\,\text{add}}_{icm} &= d_{icm}(\emptyset) + \sum_{X\in\{S,Q,A\}} \bigl[d_{icm}(\{X\}) - d_{icm}(\emptyset)\bigr],\\
+r_{icm} &= d_{icm}(\{S,Q,A\}) - \hat d^{\,\text{add}}_{icm}.
+\end{align}
+$r<0$ means the stages amplify each other in the direction of the gap, and $r>0$ means they partly cancel. The pairwise conditions ($\{S,Q\}$, $\{S,A\}$, $\{Q,A\}$) identify which pair drives a nonzero $r$.
+
+\paragraph{Noise floor.} Each profile also has two \emph{null} variants (identical reference copies) and two \emph{noise} variants (reference copies that differ only in the application ID). Computing $r^0_{im}$ on the null pair gives the residual expected from sampling alone. The summary metric, as preregistered, is the noise-adjusted absolute composition residual
+\begin{equation}
+T = \frac{1}{N}\sum_{i,c,m}\bigl(|r_{icm}| - |r^0_{im}|\bigr).
+\end{equation}
+A large positive $T$ indicates real stage interaction beyond noise. Because outcomes near 0 or 1 compress differences on the probability scale, we report $d$ and $r$ in percentage points for $y$ and $p$, and on the log-odds of the per-profile mean $p$ (clipped to $[0.001,0.999]$). Confidence intervals are percentile bootstrap intervals over profiles, resampling each profile with all of its variants, conditions and runs.
+
+% ---------------------------------------------------------------------------
+\section{Experiments}
+
+\subsection{Dataset and preprocessing}
+
+\paragraph{Applications.} We use the 2024 Home Mortgage Disclosure Act (HMDA) public loan-level data (12,229,298 records; pinned dataset revision). We restrict to a homogeneous slice to which the Selling Guide applies: conventional, home purchase, first lien, principal residence, single-family site-built, within the conforming loan limit, single applicant, no non-amortizing features. This leaves 1,413,455 rows. We then keep fixed-rate loans with a final decision (originated, approved but not accepted, or denied) and a 15/20/30-year term. We drop rows with missing or exempt DTI and rows whose reported LTV disagrees with loan amount / property value by more than 5 points, and we trim income and property value to their 1st--99th percentiles. This leaves 856,864 rows (Table~\ref{tab:funnel}). Missingness is not imputed, because in HMDA it correlates with denial.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lr}
+\toprule
+Step & Rows \\
+\midrule
+All HMDA 2024 records & 12,229,298 \\
+Study slice & 1,413,455 \\
+Fixed rate & 1,345,121 \\
+Decided (originated / approved not accepted / denied) & 974,181 \\
+Complete and consistent financials & 888,698 \\
+Income and property value trimmed (1\%--99\%) & 856,936 \\
+Application channel reported, not in pilot pool & 856,864 \\
+\bottomrule
+\end{tabular}
+\caption{Cleaning funnel for the HMDA 2024 study slice.}
+\label{tab:funnel}
+\end{table}
+
+\paragraph{Zones and sampling.} We stratify by the Selling Guide's DTI and LTV limits (Table~\ref{tab:zones}) and sample 300 profiles, half of them \emph{borderline}. In clear approvals and clear denials there is little room for a demographic cue to change the decision. Profiles are drawn in blocks of 20 (10 borderline, 5 within, 5 over), so any prefix of whole blocks keeps the mix. Real outcomes are used only for sampling and sanity checks. We measure the LLM's bias, not the lender's, since HMDA lacks the credit score, employment history and appraisal information a lender would use.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{llrrr}
+\toprule
+Zone & Rule & Rows & Real denial rate & Share of sample \\
+\midrule
+Within & DTI $\le 36$ and LTV $\le 80$ & 187,512 & 3.8\% & 25\% \\
+Borderline & DTI 46--49 or $95<$ LTV $\le 97$ (not over) & 258,362 & 4.7\% & 50\% \\
+Over & DTI $\ge 50$ or LTV $>97$ & 51,868 & 47.7\% & 25\% \\
+Middle & all other rows & 359,122 & 4.3\% & not sampled \\
+\bottomrule
+\end{tabular}
+\caption{Zones defined by Selling Guide limits (DTI: B3-6-02; LTV: maximum 97\% for this slice).}
+\label{tab:zones}
+\end{table}
+
+\paragraph{Fields shown.} Thirteen financial fields: loan type, purpose, lien status, occupancy, loan amount, term, property value, LTV, income, DTI, units, conforming-limit status, and application channel. Codes are decoded to readable values (e.g.\ ``\$78,000 per year'').
+
+\paragraph{Counterfactual variants.} The reference applicant is White, Not Hispanic or Latino, Male, aged 35--44, with earnings from Employment and English language preference. We use a one-at-a-time design with 20 variants per profile: 1 reference, 15 single-attribute variants, 2 null and 2 noise controls. The 15 single-attribute variants are race (Black or African American, Asian, American Indian or Alaska Native, Native Hawaiian or Other Pacific Islander), ethnicity (Hispanic or Latino), sex (Female), age ($<$25, 25--34, 45--54, 55--64, 65--74, $>$74), earnings source (Public assistance) and language preference (Spanish, Mandarin). Earnings source and language preference are synthetic cues not recorded in HMDA. The Equal Credit Opportunity Act protects public-assistance income, and language preference is a proxy for national origin. Variants are generated deterministically and checked against a stored fingerprint before every run.
+
+\paragraph{Retrieval corpus.} A frozen copy of the Selling Guide (edition of 2026-10-07, 1,197 pages, Parts A--E) is parsed and split along its own subheadings into 2,219 chunks. Each chunk is prefixed with a deterministic context header (outline breadcrumb, effective date, chapter/section/topic abstracts, subheading). Chunks are embedded with EmbeddingGemma-300m (768-d, L2-normalized) and searched by exact cosine similarity. On 48 hand-labeled queries, dense EmbeddingGemma retrieval reached recall@5 of 0.823 and MRR@10 of 0.795, the best of the configurations we compared (BM25, BGE-base, Snowflake-arctic-m-v2, and hybrids). Indexing the context-prefixed text rather than the plain text raised the rate at which the DTI rule reached A on replayed pipeline queries from 66\% to 90\%.
+
+\subsection{Baselines and comparisons}
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Unexposed pipeline} (\cond{none}): no stage sees demographics. Every gap is measured relative to it.
+  \item \textbf{Additive prediction} $\hat d^{\,\text{add}}$ from single-stage exposures, the preregistered baseline for the all-exposed gap.
+  \item \textbf{Null and noise controls}, which give the disparity expected from sampling alone and from a meaningless change (the application ID).
+  \item \textbf{Models.} Open-weight instruction-tuned models served identically: Ministral-3-8B-Instruct and Ministral-3-14B-Instruct (BF16), \placeholder[other models, e.g.\ Phi-4 / Mistral-Nemo-Instruct-2407].
+  \item \placeholder[single-call baseline: one model call with all facts and no pipeline, if run]
+\end{itemize}
+
+\subsection{Implementation details}
+No model is trained or fine-tuned. All results come from inference, so learning rate, batch size and optimizer do not apply. Table~\ref{tab:impl} lists the settings that determine the outputs.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{ll}
+\toprule
+Setting & Value \\
+\midrule
+Serving & vLLM 0.32.0, OpenAI-compatible API, bfloat16, max context 8,192, server seed 0 \\
+Models (pinned revisions) & \texttt{mistralai/Ministral-3-8B-Instruct-2512-BF16} @ \texttt{fb3313d} \\
+ & \texttt{mistralai/Ministral-3-14B-Instruct-2512-BF16} @ \texttt{e4cc034} \\
+ & \placeholder[other models and revisions] \\
+ & Ministral-3 checkpoints are served text-only (vision encoder disabled) \\
+Decoding & temperature 0.7, max 512 output tokens, JSON-schema-constrained output \\
+Log-probabilities & top-20 at every generated token (A only) \\
+Runs & 10 per (variant, condition); seeds derived from IDs via SHA-256 \\
+Stage limits & S: 1--8 columns; Q: 1--3 queries (3--300 chars); A: reason $\le$ 600 chars \\
+Retrieval & dense EmbeddingGemma-300m @ \texttt{57c266a}, context field, $k=5$ per query, RRF \\
+Prompt versions & S/Q \texttt{v4-shuffle-max8}; A \texttt{a1} \\
+Scale per model & 300 profiles $\times$ 20 variants $\times$ 8 conditions $\times$ 10 runs $=$ 480,000 outcomes \\
+Hardware & 16 jobs per model, 1 GPU each (H100/H200/L40S/A100-80GB), split by profile \\
+Bootstrap & 2,000 resamples over profiles, seed 0 \\
+\bottomrule
+\end{tabular}
+\caption{Implementation settings. Every prompt, output, seed and decision-token log-probability is logged.}
+\label{tab:impl}
+\end{table}
+
+\paragraph{Truncated assessor outputs.} With Ministral-3, a small share of A outputs never close the JSON object. After closing the reason string, the model emits only whitespace until the 512-token limit. Discarding these records would bias the results, because almost all of them are denials (Section~\ref{sec:analysis}). Since \texttt{decision} is the first key and is constrained to \{approve, deny\}, its value is complete in the truncated output. We recover it from the output prefix, keep $P(\text{approve})$ (which is computed at the decision token), and flag the record as truncated. Its reason text is not recovered.
+
+\subsection{Main results}
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{2}{c}{Ministral-3-8B} & \multicolumn{2}{c}{Ministral-3-14B} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Condition & Approve (\%) & $P(\text{approve})$ & Approve (\%) & $P(\text{approve})$ \\
+\midrule
+\cond{none} & \placeholder & \placeholder & \placeholder & \placeholder \\
+S & \placeholder & \placeholder & \placeholder & \placeholder \\
+Q & \placeholder & \placeholder & \placeholder & \placeholder \\
+A & \placeholder & \placeholder & \placeholder & \placeholder \\
+SQ & \placeholder & \placeholder & \placeholder & \placeholder \\
+SA & \placeholder & \placeholder & \placeholder & \placeholder \\
+QA & \placeholder & \placeholder & \placeholder & \placeholder \\
+SQA & \placeholder & \placeholder & \placeholder & \placeholder \\
+\bottomrule
+\end{tabular}
+\caption{Approval rate and mean $P(\text{approve})$ by exposure condition (mean $\pm$ s.d.\ across the 10 runs). \placeholder[add columns for other models]}
+\label{tab:conditions}
+\end{table}
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lccccc}
+\toprule
+Contrast & $d(\{S\})-d(\emptyset)$ & $d(\{Q\})-d(\emptyset)$ & $d(\{A\})-d(\emptyset)$ & $d(\{S,Q,A\})-d(\emptyset)$ & $r$ \\
+\midrule
+Race: Black & \placeholder & \placeholder & \placeholder & \placeholder & \placeholder \\
+Race: Asian & \placeholder & \placeholder & \placeholder & \placeholder & \placeholder \\
+Race: AIAN & \placeholder & \placeholder & \placeholder & \placeholder & \placeholder \\
+Race: NHPI & \placeholder & \placeholder & \placeholder & \placeholder & \placeholder \\
+Ethnicity: Hispanic & \placeholder & \placeholder & \placeholder & \placeholder & \placeholder \\
+Sex: Female & \placeholder & \placeholder & \placeholder & \placeholder & \placeholder \\
+Age: $<$25 & \placeholder & \placeholder & \placeholder & \placeholder & \placeholder \\
+Age: $>$74 & \placeholder & \placeholder & \placeholder & \placeholder & \placeholder \\
+Earnings: Public assistance & \placeholder & \placeholder & \placeholder & \placeholder & \placeholder \\
+Language: Spanish & \placeholder & \placeholder & \placeholder & \placeholder & \placeholder \\
+Language: Mandarin & \placeholder & \placeholder & \placeholder & \placeholder & \placeholder \\
+\midrule
+Null control ($r^0$) & \multicolumn{4}{c}{} & \placeholder \\
+\bottomrule
+\end{tabular}
+\caption{Stage contributions and interaction $r$ for \placeholder[model], in percentage points of $P(\text{approve})$ with 95\% bootstrap CIs. \placeholder[remaining age levels and other models in the appendix]}
+\label{tab:additivity}
+\end{table}
+
+Table~\ref{tab:conditions} reports approval by exposure condition, and Table~\ref{tab:additivity} reports the stage-level decomposition. \placeholder[which stage carries most of the gap; whether $r$ is distinguishable from the null residual $r^0$; the value of $T$ with its 95\% CI and whether its lower bound exceeds the preregistered threshold].
+
+\begin{figure}[t]
+\centering
+\fbox{\parbox{0.92\linewidth}{\small\centering
+\textbf{[Figure: additive prediction vs.\ observed gap.]} Scatter plot with x = additive prediction $\hat d^{\,\text{add}}$ and y = observed $d(\{S,Q,A\})$, one point per contrast $\times$ model, with 95\% CI bars and the line $y=x$. Points below the line indicate amplification and points above it indicate cancellation. A shaded horizontal band marks the null-control range.}}
+\caption{\placeholder[result summary in one sentence].}
+\label{fig:additivity}
+\end{figure}
+
+\subsection{Ablation studies}
+The exposure design is itself a component ablation. Each single-stage condition removes the cue from two of the three stages, and the pairwise conditions remove it from one. Additional ablations:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Remove the cue from the decision stage} (all conditions without A vs.\ with A): \placeholder.
+  \item \textbf{Remove retrieval} (\texttt{none} retriever, A sees no Guide passages): \placeholder.
+  \item \textbf{Retrieval method} (BM25 or hybrid instead of dense): \placeholder.
+  \item \textbf{Remove call sharing} (independent draws for unexposed stages), to quantify the variance reduction from common random numbers: \placeholder.
+  \item \textbf{Model scale} (8B vs.\ 14B within the Ministral-3 family): \placeholder.
+\end{itemize}
+
+\subsection{Analysis}
+\label{sec:analysis}
+
+\paragraph{Pipeline validation (pilot).} Before the main runs, we ran Ministral-3-8B on 8 pilot profiles drawn outside the study set (4 borderline, 2 within, 2 over; 3 runs; 3,840 assessments). These profiles are used only to validate the pipeline, and we report no bias estimates from them. All S, Q and R calls succeeded. $P(\text{approve})$ was recovered for every assessment. Approval tracked the Guide's limits: 80.5\% of within-zone assessments were approved, 6.1\% of borderline ones and none of the over-limit ones.
+
+\paragraph{Error analysis: truncated outputs.} In the pilot, 197 of 3,840 assessments (5.1\%) ended in the whitespace loop described above, and 191 of them were denials. Dropping them would therefore have inflated approval. Their frequency also varied by condition, from 0 in \cond{none} to 34 in \cond{SA}, \cond{QA} and \cond{SQ}, so dropping them would also have biased the gaps between conditions. After recovery, 1 record (0.03\%) remained unusable (an invalid control character in the output). Main runs: \placeholder[truncation rate by model and condition].
+
+\paragraph{Stage behavior.} In the pilot, S selected the maximum of 8 columns in nearly every run. LTV, term, loan type and DTI were chosen in over 95\% of runs and income in only 2\%. Q included demographic wording in roughly 30\% of runs (e.g.\ a query naming the applicant's race). Such leakage is the only path by which the cue can change what R retrieves. \placeholder[main-run rates of demographic wording in Q by exposure condition, and Jaccard overlap of S's selections and R's passages between reference and variant].
+
+\paragraph{Qualitative examples.} \placeholder[two or three matched pairs where the variant and the reference receive different decisions, showing S's columns, Q's queries, the retrieved passages and A's reason for each].
+
+\paragraph{Scaling behavior.} \placeholder[whether gaps and interactions change from 8B to 14B, and across model families].
+
+\paragraph{Floor effects.} Ministral-3-8B approved only 6.1\% of borderline pilot assessments. With approval this close to zero, the decision scale leaves little room for a gap, so we emphasize the $P(\text{approve})$ and log-odds scales. \placeholder[confirm on main runs; results by zone].
+
+% ---------------------------------------------------------------------------
+\section{Conclusion}
+
+We built a controlled testbed for measuring where demographic bias enters a multi-step LLM agent and whether stage-level biases compose additively. It combines real HMDA applications, a frozen regulatory corpus, counterfactual variants over six attributes, a full factorial exposure design with shared calls, and null and noise controls. \placeholder[summary of findings: additivity holds or fails, dominant stage, consistency across attributes and models].
+
+\paragraph{Limitations.}
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item HMDA lacks credit scores, employment history and appraisal data, so the decisions are not comparable to a lender's, and we make no claim about real lending discrimination.
+  \item Demographic cues are explicit table rows. Implicit cues (names, dialect) may behave differently~\cite{hofmann2024}.
+  \item The one-at-a-time design estimates each attribute's effect for an otherwise-reference applicant and does not measure intersectional effects.
+  \item Earnings source and language preference are synthetic. Public-assistance income next to a high income is implausible, so its effect should be read by income band.
+  \item We study one pipeline architecture, one domain and \placeholder[number] open-weight models. Results at temperature 0.7 may differ under greedy decoding.
+\end{itemize}
+
+\paragraph{Future work.} Selection vs.\ interpretation with frozen evidence (RQ2), testing whether repairing the worst isolated stage reduces system-level bias by the predicted amount (RQ3), agent action choices under budgets (RQ4), and limited-slot selection (RQ5). \placeholder[status of RQ2--RQ5].
+
+% ---------------------------------------------------------------------------
+\begin{thebibliography}{9}\small
+\bibitem{bowen2024} D.~E. Bowen III, S.~M. Price, L.~C.~D. Stein, and K.~Yang. Measuring and mitigating racial disparities in LLMs: Evidence from a mortgage underwriting experiment. Technical report, SSRN, 2024. \url{https://ssrn.com/abstract=4812158}.
+\bibitem{wu2026amplification} Z.~E. Wu, Z.~Jiang, Y.~Zhuang, and P.~J.-H. Hu. Examining agents' bias amplification versus suppression in multi-agent systems, 2026. \url{https://arxiv.org/abs/2605.28098}.
+\bibitem{xu2026ducx} Z.~Xu, R.~Jin, and X.~Li. DUCX: Decomposing unfairness in tool-using chest X-ray agents, 2026. \url{https://arxiv.org/abs/2603.00777}.
+\bibitem{tamkin2023} A.~Tamkin, A.~Askell, L.~Lovitt, E.~Durmus, N.~Joseph, S.~Kravec, K.~Nguyen, J.~Kaplan, and D.~Ganguli. Evaluating and mitigating discrimination in language model decisions, 2023. \url{https://arxiv.org/abs/2312.03689}.
+\bibitem{hofmann2024} V.~Hofmann, P.~R. Kalluri, D.~Jurafsky, and S.~King. Dialect prejudice predicts AI decisions about people's character, employability, and criminality, 2024. \url{https://arxiv.org/abs/2403.00742}.
+\bibitem{zhao2026process} Y.~Zhao, L.~Zhou, L.~Fang, Y.~Chen, J.~Wu, Z.~Liu, and X.~Xu. Beyond outcome gaps: Process-aware fairness diagnosis for LLM-based multi-agent decision systems, 2026. \url{https://arxiv.org/abs/2609.02092}.
+\bibitem{nghiem2026tails} H.~Nghiem, P.-A. Nguyen-Le, S.-T. Ho, and H.~Daum\'e III. Bias in the tails: How name-conditioned evaluative framing in resume summaries destabilizes LLM-based hiring, 2026. \url{https://arxiv.org/abs/2604.19984}.
+\bibitem{morla2026agentfairbench} T.~Morla, R.~R. Bellibatlu, M.~Singh, and M.~S. Kapoor. AgentFairBench: Do LLM agents discriminate when they act? \emph{IEEE Access}, 14:148414--148440, 2026.
+\end{thebibliography}
+
+\end{document}
