@@ -1,0 +1,10 @@
+pandas
+pyarrow
+numpy
+jupyter
+pymupdf
+rank_bm25
+scikit-learn
+snowballstemmer
+sentence-transformers
+openai

@@ -1,0 +1,7 @@
+# GPT-OSS-20B, n=5 runs: 239105 records, 617 errored/dropped
+zone,HMDA_real_approved_%,none,S,Q,A,SQ,SA,QA,SQA,ALL
+within,96.0,92.9,92.6,93.1,90.9,93.5,90.7,90.8,90.7,91.9
+borderline,95.3,18.9,19.9,21.0,18.7,21.5,18.9,21.0,21.2,20.1
+over,44.0,4.0,4.4,4.6,4.1,5.1,4.9,5.0,5.7,4.7
+ALL,82.7,33.7,34.2,35.0,33.2,35.4,33.4,34.4,34.7,34.3
+# borderline denials whose reason cites a 45% limit: 61075/95510 = 64%

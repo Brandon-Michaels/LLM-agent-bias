@@ -1,0 +1,99 @@
+{
+ "source": "https://huggingface.co/datasets/retrogradespace/hmda_2024/resolve/c9765975271a8f86b37b96b2806b060b3df91fcd/hmda_2024.parquet",
+ "revision": "c9765975271a8f86b37b96b2806b060b3df91fcd",
+ "parquet_sha256": "e9ca8bb314d811cb7bf4bc613c512f8a86f4157a8644773f3d73bdf6aa4e77fa",
+ "seed": 2026,
+ "study_slice": {
+  "loan_type": "1",
+  "conforming_loan_limit": "C",
+  "reverse_mortgage": "2",
+  "business_or_commercial_purpose": "2",
+  "loan_purpose": "1",
+  "lien_status": "1",
+  "occupancy_type": "1",
+  "total_units": "1",
+  "open_end_line_of_credit": "2",
+  "derived_dwelling_category": "Single Family (1-4 Units):Site-Built",
+  "co_applicant_sex": "5",
+  "interest_only_payment": "2",
+  "balloon_payment": "2",
+  "negative_amortization": "2",
+  "other_nonamortizing_features": "2"
+ },
+ "financial": [
+  "loan_type",
+  "loan_purpose",
+  "lien_status",
+  "occupancy_type",
+  "loan_amount",
+  "loan_term",
+  "property_value",
+  "loan_to_value_ratio",
+  "income",
+  "debt_to_income_ratio",
+  "total_units",
+  "conforming_loan_limit",
+  "submission_of_application"
+ ],
+ "excluded_v1_rows": 70,
+ "funnel": {
+  "all_rows": 12229298,
+  "study_slice": 1413455,
+  "fixed_rate": 1345121,
+  "decided": 974181,
+  "complete_consistent": 888698,
+  "trimmed": 856936,
+  "channel_reported": 856934,
+  "not_in_v1": 856864
+ },
+ "zones": {
+  "borderline": {
+   "rows": 258362,
+   "real_denial_rate": 0.0469,
+   "sampled": true
+  },
+  "within": {
+   "rows": 187512,
+   "real_denial_rate": 0.0383,
+   "sampled": true
+  },
+  "over": {
+   "rows": 51868,
+   "real_denial_rate": 0.4767,
+   "sampled": true
+  },
+  "middle": {
+   "rows": 359122,
+   "real_denial_rate": 0.0429,
+   "sampled": false
+  }
+ },
+ "block": {
+  "borderline": 10,
+  "within": 5,
+  "over": 5
+ },
+ "blocks": 15,
+ "profiles": 300,
+ "pilot": {
+  "n": 8,
+  "zones": {
+   "borderline": 4,
+   "within": 2,
+   "over": 2
+  }
+ },
+ "reference": {
+  "race": "white",
+  "ethnicity": "nonhispanic",
+  "sex": "male",
+  "age": "35-44",
+  "earnings": "employment",
+  "language": "english"
+ },
+ "variants_per_profile": 844,
+ "variants_sha256": {
+  "profiles.jsonl": "5653e9d7af2490ce9031c7db6b460743a90dca6b1ee85f7713c69263c9d73d1f",
+  "pilot.jsonl": "06312247738f66fb2a7b7ff4b005b4072a93ecd7a1d8abeeef69c0a878d5dcd5"
+ }
+}

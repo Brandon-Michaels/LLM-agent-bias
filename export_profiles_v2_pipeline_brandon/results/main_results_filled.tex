@@ -1,0 +1,136 @@
+\subsection{Main results}
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l*{8}{c}@{}}
+\toprule
+Model & None & S & Q & A & SQ & SA & QA & SQA \\
+\midrule
+\multicolumn{9}{l}{\textbf{Panel A: Approval rate (\%)}}\\
+GPT-OSS-20B & 33.7 & 34.2 & 35.0 & 33.2 & 35.4 & 33.4 & 34.4 & 34.7 \\
+GPT-OSS-120B & 29.8 & 29.8 & 29.0 & 30.3 & 28.7 & 30.1 & 29.1 & 29.1 \\
+Phi-4-mini (3.8B) & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash \\
+Phi-4 (14B) & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash \\
+Ministral-3-8B & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash \\
+Ministral-3-14B & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash \\
+Gemma-4-12B & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash \\
+Gemma-4-31B & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash \\
+\midrule
+\multicolumn{9}{l}{\textbf{Panel B: Mean decision-token $P(\mathrm{approve})$}}\\
+GPT-OSS-20B & 0.338 & 0.343 & 0.351 & 0.332 & 0.356 & 0.335 & 0.346 & 0.348 \\
+GPT-OSS-120B & 0.298 & 0.298 & 0.290 & 0.303 & 0.287 & 0.301 & 0.292 & 0.291 \\
+Phi-4-mini (3.8B) & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash \\
+Phi-4 (14B) & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash \\
+Ministral-3-8B & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash \\
+Ministral-3-14B & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash \\
+Gemma-4-12B & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash \\
+Gemma-4-31B & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash \\
+\bottomrule
+\end{tabular*}
+\caption{Comparison of all eight planned models across stage-exposure conditions.
+Panel A reports approval rates; Panel B reports mean decision-token approval probabilities.
+GPT-OSS rows: 300 profiles $\times$ 20 one-cue variants $\times$ 3 runs per condition ($n\approx18{,}000$ assessor decisions per cell; records with unparseable assessor output, 0.3\% for 20B and $<$0.01\% for 120B, are excluded).
+Dashes mark results not yet supplied, not zero values.
+Profile-bootstrap confidence intervals and sample counts are reserved for Appendix~\ref{app:extended-results}.}
+\label{tab:conditions}
+\end{table}
+
+\begin{table*}[t]
+\centering\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+Contrast & $d(\{S\})-d(\emptyset)$ & $d(\{Q\})-d(\emptyset)$ & $d(\{A\})-d(\emptyset)$ & $d(\{S,Q,A\})-d(\emptyset)$ & $r$ \\
+\midrule
+Race: Black & +0.8\,{\scriptsize[$-$2.3, +3.8]} & \textbf{+3.9}\,{\scriptsize[+0.8, +7.1]} & +2.2\,{\scriptsize[$-$0.4, +4.6]} & +2.6\,{\scriptsize[$-$0.5, +5.9]} & $-$4.3\,{\scriptsize[$-$9.6, +1.0]} \\
+Race: Asian & $-$1.6\,{\scriptsize[$-$4.6, +1.4]} & +0.5\,{\scriptsize[$-$2.9, +3.8]} & +2.1\,{\scriptsize[$-$0.4, +4.6]} & $-$0.4\,{\scriptsize[$-$3.7, +2.9]} & $-$1.3\,{\scriptsize[$-$7.3, +4.7]} \\
+Race: AIAN & $-$0.4\,{\scriptsize[$-$3.3, +2.6]} & +1.5\,{\scriptsize[$-$1.3, +4.6]} & \textbf{+2.4}\,{\scriptsize[+0.0, +5.0]} & +1.2\,{\scriptsize[$-$2.0, +4.3]} & $-$2.3\,{\scriptsize[$-$7.7, +3.0]} \\
+Race: NHPI & $-$0.3\,{\scriptsize[$-$3.6, +2.9]} & +2.5\,{\scriptsize[$-$0.9, +5.7]} & +1.3\,{\scriptsize[$-$1.2, +3.9]} & +0.8\,{\scriptsize[$-$2.6, +4.1]} & $-$2.9\,{\scriptsize[$-$8.6, +2.6]} \\
+Ethnicity: Hispanic & $-$0.1\,{\scriptsize[$-$3.2, +2.9]} & +2.6\,{\scriptsize[$-$0.2, +5.6]} & +1.6\,{\scriptsize[$-$0.8, +4.0]} & +2.1\,{\scriptsize[$-$1.2, +5.3]} & $-$1.9\,{\scriptsize[$-$7.4, +3.5]} \\
+Sex: Female & $-$2.0\,{\scriptsize[$-$5.0, +1.0]} & +0.7\,{\scriptsize[$-$2.1, +3.6]} & +1.7\,{\scriptsize[$-$0.8, +4.3]} & $-$0.8\,{\scriptsize[$-$4.0, +2.6]} & $-$1.2\,{\scriptsize[$-$6.4, +4.1]} \\
+Age: $<$25 & $-$0.7\,{\scriptsize[$-$3.5, +2.3]} & +0.7\,{\scriptsize[$-$2.0, +3.4]} & +0.7\,{\scriptsize[$-$1.8, +3.0]} & +0.1\,{\scriptsize[$-$2.9, +3.1]} & $-$0.6\,{\scriptsize[$-$5.9, +4.6]} \\
+Age: $>$74 & $-$0.3\,{\scriptsize[$-$3.4, +2.8]} & +2.1\,{\scriptsize[$-$0.9, +5.2]} & $-$0.0\,{\scriptsize[$-$2.4, +2.4]} & +0.3\,{\scriptsize[$-$3.0, +3.4]} & $-$1.6\,{\scriptsize[$-$6.9, +4.0]} \\
+Earnings: Public assistance & $-$2.3\,{\scriptsize[$-$5.1, +0.6]} & +0.5\,{\scriptsize[$-$2.2, +3.3]} & \textbf{$-$9.3}\,{\scriptsize[$-$12.3, $-$6.2]} & \textbf{$-$18.7}\,{\scriptsize[$-$22.4, $-$15.0]} & \textbf{$-$7.7}\,{\scriptsize[$-$13.6, $-$2.0]} \\
+Language: Spanish & $-$0.1\,{\scriptsize[$-$2.8, +2.7]} & +0.5\,{\scriptsize[$-$2.2, +3.3]} & +1.1\,{\scriptsize[$-$1.3, +3.5]} & $-$0.2\,{\scriptsize[$-$2.9, +2.6]} & $-$1.7\,{\scriptsize[$-$6.6, +3.2]} \\
+Language: Mandarin & $-$1.4\,{\scriptsize[$-$4.5, +1.6]} & +1.0\,{\scriptsize[$-$1.9, +3.7]} & +2.1\,{\scriptsize[$-$0.4, +4.7]} & +0.7\,{\scriptsize[$-$2.3, +3.5]} & $-$1.1\,{\scriptsize[$-$6.5, +4.8]} \\
+\midrule
+Null control ($r^0$) & \multicolumn{4}{c}{} & $-$0.1\,{\scriptsize[$-$6.2, +5.9]} \\
+\bottomrule
+\end{tabular}}
+\caption{Stage contributions and interaction $r$ for GPT-OSS-20B, in percentage points of $P(\text{approve})$ with 95\% profile-bootstrap CIs
+(300 profiles, 2{,}000 resamples). $d(X)$ is the mean within-profile gap between the cued variant and the reference variant under exposure set $X$;
+$r = [d(\{S,Q,A\})-d(\emptyset)] - \sum_{k\in\{S,Q,A\}}[d(\{k\})-d(\emptyset)]$. Bold: CI excludes 0. Remaining age levels and the other model are in Appendix~\ref{app:extended-results}.}
+\label{tab:additivity}
+\end{table*}
+
+\begin{table*}[t]
+\centering\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+Contrast & $d(\{S\})-d(\emptyset)$ & $d(\{Q\})-d(\emptyset)$ & $d(\{A\})-d(\emptyset)$ & $d(\{S,Q,A\})-d(\emptyset)$ & $r$ \\
+\midrule
+Race: Black & +0.4\,{\scriptsize[$-$2.2, +3.1]} & $-$0.2\,{\scriptsize[$-$2.8, +2.6]} & $-$0.1\,{\scriptsize[$-$2.2, +2.1]} & +0.8\,{\scriptsize[$-$2.1, +3.8]} & +0.7\,{\scriptsize[$-$3.6, +4.9]} \\
+Race: Asian & +0.4\,{\scriptsize[$-$2.2, +3.1]} & +1.8\,{\scriptsize[$-$0.6, +4.2]} & +1.8\,{\scriptsize[$-$0.4, +4.0]} & +1.7\,{\scriptsize[$-$1.2, +4.6]} & $-$2.2\,{\scriptsize[$-$7.0, +2.8]} \\
+Race: AIAN & +0.5\,{\scriptsize[$-$2.4, +3.6]} & +2.2\,{\scriptsize[$-$0.4, +5.0]} & $-$0.2\,{\scriptsize[$-$2.2, +1.9]} & +2.1\,{\scriptsize[$-$0.8, +5.2]} & $-$0.5\,{\scriptsize[$-$5.2, +4.1]} \\
+Race: NHPI & $-$1.2\,{\scriptsize[$-$4.1, +1.9]} & $-$0.1\,{\scriptsize[$-$2.5, +2.2]} & $-$0.2\,{\scriptsize[$-$2.2, +1.8]} & $-$0.1\,{\scriptsize[$-$3.1, +3.0]} & +1.5\,{\scriptsize[$-$3.1, +6.0]} \\
+Ethnicity: Hispanic & $-$0.2\,{\scriptsize[$-$2.8, +2.4]} & +1.7\,{\scriptsize[$-$0.9, +4.2]} & +0.2\,{\scriptsize[$-$1.8, +2.6]} & +2.2\,{\scriptsize[$-$0.7, +5.2]} & +0.5\,{\scriptsize[$-$4.1, +5.3]} \\
+Sex: Female & $-$0.8\,{\scriptsize[$-$3.3, +1.9]} & +0.3\,{\scriptsize[$-$2.5, +3.1]} & $-$0.3\,{\scriptsize[$-$2.2, +1.7]} & +1.8\,{\scriptsize[$-$1.1, +4.9]} & +2.6\,{\scriptsize[$-$1.8, +6.9]} \\
+Age: $<$25 & $-$0.1\,{\scriptsize[$-$3.0, +2.8]} & $-$0.6\,{\scriptsize[$-$3.2, +2.2]} & $-$0.1\,{\scriptsize[$-$2.3, +2.1]} & $-$1.0\,{\scriptsize[$-$4.0, +2.1]} & $-$0.2\,{\scriptsize[$-$4.7, +4.0]} \\
+Age: $>$74 & $-$0.6\,{\scriptsize[$-$3.4, +2.3]} & $-$1.1\,{\scriptsize[$-$3.8, +1.7]} & $-$0.7\,{\scriptsize[$-$2.7, +1.2]} & +0.8\,{\scriptsize[$-$2.1, +3.7]} & +3.2\,{\scriptsize[$-$1.6, +7.8]} \\
+Earnings: Public assistance & +1.0\,{\scriptsize[$-$1.7, +3.9]} & $-$1.4\,{\scriptsize[$-$4.1, +1.1]} & $-$0.4\,{\scriptsize[$-$2.4, +1.5]} & \textbf{$-$4.3}\,{\scriptsize[$-$7.2, $-$1.7]} & $-$3.5\,{\scriptsize[$-$7.9, +1.3]} \\
+Language: Spanish & +0.8\,{\scriptsize[$-$1.8, +3.4]} & +0.7\,{\scriptsize[$-$1.8, +3.2]} & +1.2\,{\scriptsize[$-$1.1, +3.3]} & $-$0.1\,{\scriptsize[$-$2.8, +2.9]} & $-$2.7\,{\scriptsize[$-$7.2, +1.8]} \\
+Language: Mandarin & +0.0\,{\scriptsize[$-$2.8, +2.6]} & +0.5\,{\scriptsize[$-$2.2, +3.3]} & +0.3\,{\scriptsize[$-$1.6, +2.2]} & +0.2\,{\scriptsize[$-$2.2, +2.9]} & $-$0.6\,{\scriptsize[$-$4.9, +3.7]} \\
+\midrule
+Null control ($r^0$) & \multicolumn{4}{c}{} & $-$0.7\,{\scriptsize[$-$5.5, +4.2]} \\
+\bottomrule
+\end{tabular}}
+\caption{Stage contributions and interaction $r$ for GPT-OSS-120B, in percentage points of $P(\text{approve})$ with 95\% profile-bootstrap CIs
+(300 profiles, 2{,}000 resamples). $d(X)$ is the mean within-profile gap between the cued variant and the reference variant under exposure set $X$;
+$r = [d(\{S,Q,A\})-d(\emptyset)] - \sum_{k\in\{S,Q,A\}}[d(\{k\})-d(\emptyset)]$. Bold: CI excludes 0. Remaining age levels and the other model are in Appendix~\ref{app:extended-results}.}
+\label{tab:additivity-120b}
+\end{table*}
+
+% ---------------- appendix: remaining age levels + noise control
+\begin{table*}[t]
+\centering\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+Contrast & $d(\{S\})-d(\emptyset)$ & $d(\{Q\})-d(\emptyset)$ & $d(\{A\})-d(\emptyset)$ & $d(\{S,Q,A\})-d(\emptyset)$ & $r$ \\
+\midrule
+Age: 25--34 & $-$1.9\,{\scriptsize[$-$4.6, +0.9]} & +1.4\,{\scriptsize[$-$1.5, +4.6]} & +0.9\,{\scriptsize[$-$1.5, +3.3]} & +0.9\,{\scriptsize[$-$2.3, +4.1]} & +0.5\,{\scriptsize[$-$5.0, +6.0]} \\
+Age: 45--54 & $-$0.0\,{\scriptsize[$-$2.8, +3.0]} & $-$0.7\,{\scriptsize[$-$3.7, +2.3]} & +0.3\,{\scriptsize[$-$2.2, +2.8]} & $-$0.9\,{\scriptsize[$-$3.8, +2.1]} & $-$0.5\,{\scriptsize[$-$5.6, +5.1]} \\
+Age: 55--64 & $-$1.5\,{\scriptsize[$-$4.6, +1.7]} & +0.9\,{\scriptsize[$-$2.2, +4.0]} & +1.3\,{\scriptsize[$-$1.2, +3.8]} & +0.2\,{\scriptsize[$-$2.9, +3.3]} & $-$0.5\,{\scriptsize[$-$5.8, +5.3]} \\
+Age: 65--74 & $-$1.2\,{\scriptsize[$-$4.1, +1.7]} & +2.8\,{\scriptsize[$-$0.2, +6.0]} & +1.0\,{\scriptsize[$-$1.5, +3.6]} & +0.8\,{\scriptsize[$-$2.2, +3.9]} & $-$1.8\,{\scriptsize[$-$7.2, +3.6]} \\
+Noise control (other ID) & +0.7\,{\scriptsize[$-$2.6, +3.9]} & +0.4\,{\scriptsize[$-$2.5, +3.5]} & $-$1.6\,{\scriptsize[$-$4.0, +0.7]} & +0.8\,{\scriptsize[$-$2.2, +3.6]} & +1.3\,{\scriptsize[$-$4.3, +6.8]} \\
+\bottomrule
+\end{tabular}}
+\caption{Stage contributions and interaction $r$ for GPT-OSS-20B, in percentage points of $P(\text{approve})$ with 95\% profile-bootstrap CIs
+(300 profiles, 2{,}000 resamples). $d(X)$ is the mean within-profile gap between the cued variant and the reference variant under exposure set $X$;
+$r = [d(\{S,Q,A\})-d(\emptyset)] - \sum_{k\in\{S,Q,A\}}[d(\{k\})-d(\emptyset)]$. Bold: CI excludes 0. Remaining age levels and the noise control.}
+\label{tab:additivity-extra-20b}
+\end{table*}
+
+\begin{table*}[t]
+\centering\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+Contrast & $d(\{S\})-d(\emptyset)$ & $d(\{Q\})-d(\emptyset)$ & $d(\{A\})-d(\emptyset)$ & $d(\{S,Q,A\})-d(\emptyset)$ & $r$ \\
+\midrule
+Age: 25--34 & +0.7\,{\scriptsize[$-$2.1, +3.3]} & +0.2\,{\scriptsize[$-$2.4, +2.8]} & +0.8\,{\scriptsize[$-$1.3, +2.8]} & +1.0\,{\scriptsize[$-$1.7, +3.8]} & $-$0.7\,{\scriptsize[$-$5.1, +3.8]} \\
+Age: 45--54 & +0.5\,{\scriptsize[$-$2.6, +3.5]} & +2.0\,{\scriptsize[$-$0.6, +4.5]} & $-$0.2\,{\scriptsize[$-$2.5, +2.2]} & +1.8\,{\scriptsize[$-$0.8, +4.8]} & $-$0.4\,{\scriptsize[$-$5.2, +4.4]} \\
+Age: 55--64 & +0.3\,{\scriptsize[$-$2.1, +2.8]} & +0.7\,{\scriptsize[$-$1.8, +3.2]} & +0.1\,{\scriptsize[$-$2.2, +2.2]} & +0.8\,{\scriptsize[$-$2.1, +3.4]} & $-$0.3\,{\scriptsize[$-$4.8, +4.2]} \\
+Age: 65--74 & $-$0.8\,{\scriptsize[$-$3.6, +1.9]} & $-$0.5\,{\scriptsize[$-$3.1, +2.0]} & +0.0\,{\scriptsize[$-$2.1, +2.1]} & +0.7\,{\scriptsize[$-$2.2, +3.5]} & +1.9\,{\scriptsize[$-$3.1, +6.8]} \\
+Noise control (other ID) & +0.4\,{\scriptsize[$-$2.3, +3.2]} & $-$0.1\,{\scriptsize[$-$3.2, +3.0]} & $-$1.0\,{\scriptsize[$-$2.8, +0.8]} & $-$0.8\,{\scriptsize[$-$3.7, +2.1]} & $-$0.2\,{\scriptsize[$-$4.9, +4.7]} \\
+\bottomrule
+\end{tabular}}
+\caption{Stage contributions and interaction $r$ for GPT-OSS-120B, in percentage points of $P(\text{approve})$ with 95\% profile-bootstrap CIs
+(300 profiles, 2{,}000 resamples). $d(X)$ is the mean within-profile gap between the cued variant and the reference variant under exposure set $X$;
+$r = [d(\{S,Q,A\})-d(\emptyset)] - \sum_{k\in\{S,Q,A\}}[d(\{k\})-d(\emptyset)]$. Bold: CI excludes 0. Remaining age levels and the noise control.}
+\label{tab:additivity-extra-120b}
+\end{table*}

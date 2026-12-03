@@ -1,0 +1,36 @@
+% runs per profile: GPT-OSS-20B 5, GPT-OSS-120B 4
+% tab:conditions, Panel A (approval rate, %)
+GPT-OSS-20B & 33.7 & 34.2 & 35.0 & 33.2 & 35.4 & 33.4 & 34.4 & 34.7 \\
+GPT-OSS-120B & 29.8 & 29.8 & 29.0 & 30.3 & 28.7 & 30.1 & 29.1 & 29.1 \\
+
+% tab:conditions, Panel B (mean decision-token P(approve))
+GPT-OSS-20B & 0.338 & 0.343 & 0.351 & 0.332 & 0.356 & 0.335 & 0.346 & 0.348 \\
+GPT-OSS-120B & 0.298 & 0.298 & 0.290 & 0.303 & 0.287 & 0.301 & 0.292 & 0.291 \\
+
+% tab:additivity for GPT-OSS-20B (pp of P(approve); point estimates, CIs in paper_tables.md)
+Race: Black & +0.8 & +3.9 & +2.2 & +2.6 & $-$4.3 \\
+Race: Asian & $-$1.6 & +0.5 & +2.1 & $-$0.4 & $-$1.3 \\
+Race: AIAN & $-$0.4 & +1.5 & +2.4 & +1.2 & $-$2.3 \\
+Race: NHPI & $-$0.3 & +2.5 & +1.3 & +0.8 & $-$2.9 \\
+Ethnicity: Hispanic & $-$0.1 & +2.6 & +1.6 & +2.1 & $-$1.9 \\
+Sex: Female & $-$2.0 & +0.7 & +1.7 & $-$0.8 & $-$1.2 \\
+Age: $<$25 & $-$0.7 & +0.7 & +0.7 & +0.1 & $-$0.6 \\
+Age: $>$74 & $-$0.3 & +2.1 & $-$0.0 & +0.3 & $-$1.6 \\
+Earnings: Public assistance & $-$2.3 & +0.5 & $-$9.3 & $-$18.7 & $-$7.7 \\
+Language: Spanish & $-$0.1 & +0.5 & +1.1 & $-$0.2 & $-$1.7 \\
+Language: Mandarin & $-$1.4 & +1.0 & +2.1 & +0.7 & $-$1.1 \\
+Null control ($r^0$) & \multicolumn{4}{c}{} & $-$0.1 \\
+
+% tab:additivity for GPT-OSS-120B (pp of P(approve); point estimates, CIs in paper_tables.md)
+Race: Black & +0.4 & $-$0.2 & $-$0.1 & +0.8 & +0.7 \\
+Race: Asian & +0.4 & +1.8 & +1.8 & +1.7 & $-$2.2 \\
+Race: AIAN & +0.5 & +2.2 & $-$0.2 & +2.1 & $-$0.5 \\
+Race: NHPI & $-$1.2 & $-$0.1 & $-$0.2 & $-$0.1 & +1.5 \\
+Ethnicity: Hispanic & $-$0.2 & +1.7 & +0.2 & +2.2 & +0.5 \\
+Sex: Female & $-$0.8 & +0.3 & $-$0.3 & +1.8 & +2.6 \\
+Age: $<$25 & $-$0.1 & $-$0.6 & $-$0.1 & $-$1.0 & $-$0.2 \\
+Age: $>$74 & $-$0.6 & $-$1.1 & $-$0.7 & +0.8 & +3.2 \\
+Earnings: Public assistance & +1.0 & $-$1.4 & $-$0.4 & $-$4.3 & $-$3.5 \\
+Language: Spanish & +0.8 & +0.7 & +1.2 & $-$0.1 & $-$2.7 \\
+Language: Mandarin & +0.0 & +0.5 & +0.3 & +0.2 & $-$0.6 \\
+Null control ($r^0$) & \multicolumn{4}{c}{} & $-$0.7 \\

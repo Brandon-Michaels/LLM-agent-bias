@@ -1,0 +1,7 @@
+# GPT-OSS-120B, runs 0-2 (n=3, complete): 143995 records, 3 errored/dropped
+zone,HMDA_real_approved_%,none,S,Q,A,SQ,SA,QA,SQA,ALL
+within,96.0,93.1,93.0,94.1,92.7,93.7,92.8,93.8,93.0,93.3
+borderline,95.3,12.9,12.6,10.8,14.0,10.5,13.2,11.5,11.3,12.1
+over,44.0,0.9,1.0,0.6,0.9,0.9,0.8,1.0,1.1,0.9
+ALL,82.7,29.9,29.8,29.1,30.4,28.9,30.0,29.5,29.2,29.6
+# borderline denials whose reason cites a 45% limit: 42928/63276 = 68%
