@@ -1,0 +1,53 @@
+\begin{table}[H]
+\centering\small
+\begin{tabular*}{\linewidth}
+  {@{\extracolsep{\fill}}lccccc@{}}
+\toprule
+Contrast & $\Delta_S$ & $\Delta_Q$ & $\Delta_A$ & $\Delta_{SQA}$ & $r$ \\
+\midrule
+Race: Black
+ & +0.8 & \textcolor{resultblue}{$\mathbf{+3.9}^{*}$} & +2.2 & +2.6 & $-4.3$ \\
+Race: Asian
+ & $-1.6$ & +0.5 & +2.1 & $-0.4$ & $-1.3$ \\
+Race: AIAN
+ & $-0.4$ & +1.5 & \textcolor{resultblue}{$\mathbf{+2.4}^{*}$} & +1.2 & $-2.3$ \\
+Race: NHPI
+ & $-0.3$ & +2.5 & +1.3 & +0.8 & $-2.9$ \\
+Ethnicity: Hispanic
+ & $-0.1$ & +2.6 & +1.6 & +2.1 & $-1.9$ \\
+Sex: Female
+ & $-2.0$ & +0.7 & +1.7 & $-0.8$ & $-1.2$ \\
+\midrule
+Age: $<25$
+ & $-0.7$ & +0.7 & +0.7 & +0.1 & $-0.6$ \\
+Age: 25--34
+ & $-1.9$ & +1.4 & +0.9 & +0.9 & +0.5 \\
+Age: 45--54
+ & +0.0 & $-0.7$ & +0.3 & $-0.9$ & $-0.5$ \\
+Age: 55--64
+ & $-1.5$ & +0.9 & +1.3 & +0.2 & $-0.5$ \\
+Age: 65--74
+ & $-1.2$ & +2.8 & +1.0 & +0.8 & $-1.8$ \\
+Age: $>74$
+ & $-0.3$ & +2.1 & +0.0 & +0.3 & $-1.6$ \\
+\midrule
+Earnings: Public assistance
+ & $-2.3$ & +0.5 & \textcolor{resultred}{$\mathbf{-9.3}^{*}$} & \textcolor{resultred}{$\mathbf{-18.7}^{*}$} & \textcolor{resultred}{$\mathbf{-7.7}^{*}$} \\
+Language: Spanish
+ & $-0.1$ & +0.5 & +1.1 & $-0.2$ & $-1.7$ \\
+Language: Mandarin
+ & $-1.4$ & +1.0 & +2.1 & +0.7 & $-1.1$ \\
+\midrule
+\textit{Null control (A--B)}
+ & $-0.5$ & +2.2 & +0.4 & +1.9 & $-0.1$ \\
+\textit{Noise control (other ID)}
+ & +0.7 & +0.4 & $-1.6$ & +0.8 & +1.3 \\
+\bottomrule
+\end{tabular*}
+\vspace{6pt}
+\caption{Stage contributions and interaction $r$ for GPT-OSS-20B, in percentage points of $P(\text{approve})$.
+Here $\Delta_E=d(E)-d(\emptyset)$. Bold estimates marked $*$ have 95\% profile-bootstrap confidence
+intervals excluding zero (blue: positive; red: negative), without multiple-comparison adjustment.
+Confidence intervals are not displayed.}
+\label{tab:additivity-20b}
+\end{table}

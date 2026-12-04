@@ -1,0 +1,11 @@
+% tab:model-checkpoints
+GPT-OSS-20B & \path{openai/gpt-oss-20b} & \texttt{6cee5e8} \\
+GPT-OSS-120B & \path{openai/gpt-oss-120b} & \texttt{b5c939d} \\
+
+% per-model settings (Records = assessed records analysed; Shared = byte-identical calls reused; GPU-h = Slurm elapsed summed over jobs)
+GPT-OSS-20B  & \texttt{6cee5e8} & 5 & 239{,}105 & 2{,}048 & no & 0.17.0 & PACE; 4 jobs; 2 H200, 2 H100 & 28.4 \\
+GPT-OSS-120B & \texttt{b5c939d} & 5 & 239{,}992 & 2{,}048 & no & 0.17.0 & PACE; 5 jobs; 3 H200, 2 H100 & 40.1 \\
+
+% tab:truncation (max_tokens = 2,048 for both GPT-OSS models; put the note in the caption)
+GPT-OSS-20B & 240{,}000 & 895 & 278 never ran (139 failed S/Q calls); 530 A outputs cut off; 87 invalid A JSON & 0.373\% \\
+GPT-OSS-120B & 240{,}000 & 8 & 2 never ran (1 failed Q call); 6 A outputs cut off & 0.003\% \\

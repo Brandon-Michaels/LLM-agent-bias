@@ -1,0 +1,9 @@
+model,pre_condition,excess_change_pp,ci_lo,ci_hi,n_pairs,raw_change_cue_vs_ref_pct,raw_change_null_pair_pct
+gpt-oss-20b,none,-0.01,-0.75,0.73,1483,70.1,70.1
+gpt-oss-20b,S,0.33,-0.41,1.06,1480,70.3,69.9
+gpt-oss-20b,Q,1.78,1.07,2.5,1489,76.6,74.8
+gpt-oss-20b,SQ,1.45,0.71,2.19,1477,76.7,75.3
+gpt-oss-120b,none,-0.09,-0.84,0.66,1500,57.4,57.5
+gpt-oss-120b,S,-0.27,-1.0,0.46,1500,56.3,56.6
+gpt-oss-120b,Q,4.2,3.47,4.92,1500,64.0,59.8
+gpt-oss-120b,SQ,4.36,3.63,5.09,1500,63.2,58.9
