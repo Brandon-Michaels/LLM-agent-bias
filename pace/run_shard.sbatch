@@ -16,7 +16,7 @@
 #
 #   sbatch run_shard.sbatch <shard list file> <run dir>
 # Environment (set by submit_shards.sh): PRE_ARGS, ASSESS_ARGS, PROFILES_FILE, KEEP_FULL,
-# MODEL, REVISION, and the layout variables below.
+# MODEL, REVISION, VLLM_ARGS (extra vllm serve flags), and the layout variables below.
 
 set -eo pipefail
 LIST=$1 RUN=$2
@@ -31,6 +31,13 @@ export PATH=$VLLM_BIN:$PATH
 MODEL=${MODEL:-microsoft/phi-4}
 case $MODEL in
   mistralai/Mistral-Nemo-Instruct-2407) REVISION=${REVISION:-04d8a90549d23fc6bd7f642064003592df51e9b3} ;;
+  meta-llama/Llama-3.1-8B-Instruct) REVISION=${REVISION:-0e9e39f249a16976918f6564b8830bc894c89659} ;;
+  # Ministral 3 checkpoints are vision-language (Mistral3ForConditionalGeneration);
+  # --language-model-only skips the vision encoder. BF16 repos, not the default FP8 ones.
+  mistralai/Ministral-3-8B-Instruct-2512-BF16) REVISION=${REVISION:-fb3313d27dd71163eb24636a1845883489b542f2}
+    VLLM_ARGS=${VLLM_ARGS:---language-model-only} ;;
+  mistralai/Ministral-3-14B-Instruct-2512-BF16) REVISION=${REVISION:-e4cc03482199411cf0051723b3303e2c6a93c8b6}
+    VLLM_ARGS=${VLLM_ARGS:---language-model-only} ;;
 esac
 PROFILES_FILE=${PROFILES_FILE:-data/profiles_v2/profiles.jsonl}
 echo "shard $(basename $LIST): $(wc -l < $LIST) profiles  GPU: $(nvidia-smi --query-gpu=name --format=csv,noheader)"
@@ -39,7 +46,7 @@ echo "model: $MODEL @ ${REVISION:-latest}  code: $(git -C $REPO rev-parse --shor
 PORT=$($PY -c "import socket; s = socket.socket(); s.bind(('', 0)); print(s.getsockname()[1])")
 export LLM_BASE_URL=http://localhost:$PORT/v1 LLM_MODEL=$MODEL
 vllm serve $MODEL --dtype bfloat16 --max-model-len 8192 --seed 0 --port $PORT \
-  --api-key $VLLM_API_KEY --max-logprobs 20 \
+  --api-key $VLLM_API_KEY --max-logprobs 20 ${VLLM_ARGS:-} \
   ${REVISION:+--revision $REVISION --tokenizer-revision $REVISION} > $RUN/logs/vllm-$SLURM_JOB_ID.log 2>&1 &
 SERVER=$!
 trap "kill $SERVER 2>/dev/null" EXIT

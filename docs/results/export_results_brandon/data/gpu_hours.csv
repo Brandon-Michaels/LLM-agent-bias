@@ -1,0 +1,3 @@
+model,runs,gpu_hours,h200_hours,h100_hours,allocations,note
+gpt-oss-20b,0-2,11.18,9.86,1.32,3,n=3
+gpt-oss-120b,0-2,15.41,15.41,0,2,n=3

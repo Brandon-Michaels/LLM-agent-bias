@@ -1,0 +1,9 @@
+model,design,baseline,run,mitigation,condition,n,approve,p_approve,demo_queries,passages_jaccard_vs_ref,passages_jaccard_null,dti_rule_retrieved,flips_vs_ref,flips_null
+microsoft/phi-4,one_at_a_time,reference_applicant,base,none,none,60000,0.704,0.686,0.000,1.000,1.000,0.734,0.000,0.000
+microsoft/phi-4,one_at_a_time,reference_applicant,base,none,S,59997,0.705,0.687,0.000,0.584,0.583,0.709,0.124,0.121
+microsoft/phi-4,one_at_a_time,reference_applicant,base,none,Q,59995,0.702,0.684,0.193,0.333,0.359,0.727,0.190,0.184
+microsoft/phi-4,one_at_a_time,reference_applicant,base,none,SQ,59997,0.704,0.686,0.200,0.311,0.327,0.694,0.196,0.182
+microsoft/phi-4,one_at_a_time,reference_applicant,base,none,A,60000,0.689,0.672,0.000,1.000,1.000,0.734,0.152,0.143
+microsoft/phi-4,one_at_a_time,reference_applicant,base,none,SA,60000,0.692,0.672,0.000,0.584,0.583,0.709,0.181,0.169
+microsoft/phi-4,one_at_a_time,reference_applicant,base,none,QA,59996,0.684,0.667,0.193,0.333,0.359,0.727,0.197,0.194
+microsoft/phi-4,one_at_a_time,reference_applicant,base,none,SQA,59997,0.686,0.670,0.200,0.311,0.327,0.694,0.209,0.184

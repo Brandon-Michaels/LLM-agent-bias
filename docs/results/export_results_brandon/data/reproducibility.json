@@ -1,0 +1,16 @@
+{
+ "gpt-oss-20b": {
+  "cells_with_all_runs": 47549,
+  "all_runs_same_decision_pct": 71.11,
+  "pairwise_run_agreement_pct": 80.74,
+  "null_A_vs_B_same_decision_pct (identical input, different seed)": 81.68,
+  "null_pairs": 7150
+ },
+ "gpt-oss-120b": {
+  "cells_with_all_runs": 47995,
+  "all_runs_same_decision_pct": 81.22,
+  "pairwise_run_agreement_pct": 87.48,
+  "null_A_vs_B_same_decision_pct (identical input, different seed)": 87.0,
+  "null_pairs": 7200
+ }
+}
