@@ -133,6 +133,9 @@ The query filter is a regex scrub (`agent/stages.py: scrub_queries`). The raw qu
   same code and model.
 - Code: branch `saehee-mitigation` @ `48bda9b`. All three runs use the same commit, and the mitigations
   are turned on by flags (`run_pre --fair-stages S,Q [--filter-queries]`, `run_assess --fair`).
+- Analysis: `analysis/run_analysis.sh`, which runs `agent.analyze`, `analysis.additivity` and
+  `analysis.mitigation`, then `analysis.export_csv` for the appendix CSVs. Its header has the exact
+  command.
 
 ### 2.7 Metrics and statistics
 
@@ -157,8 +160,10 @@ The query filter is a regex scrub (`agent/stages.py: scrub_queries`). The raw qu
     fair_filter 6.
   - A's output was unparseable JSON ("Invalid control character", finish reason `stop`): base 73,
     fair 47, fair_filter 66.
-- A's output was almost never truncated for Llama, unlike Ministral, whose runs were cancelled for ~5%
-  truncation.
+- A's output hit max_tokens in 530 (base), 588 (fair) and 723 (fair_filter) analysed records, 0.11–0.15%
+  (`A.truncated`). Their decision is recovered from the complete `"decision"` field
+  (`agent.stages.recover_decision`), and they are included in all results. Ministral's runs were cancelled
+  because ~5% of its outputs were truncated.
 
 ## 3. Results: overall approval by condition
 
@@ -305,8 +310,10 @@ several designs, write one file per design.
 
 **Rules:**
 1. Every number comes from the analysis outputs (`agent.analyze`, `analysis.additivity`,
-   `analysis.mitigation`, or your branch's equivalents). Parse them with a script and never retype by
-   hand. Name the source files in §2.
+   `analysis.mitigation`, or your branch's equivalents). Never retype numbers by hand. On this branch,
+   `analysis/run_analysis.sh` runs all three analyses and then `analysis/export_csv.py`, which writes the
+   four appendix CSVs. If your branch's analysis output looks different, adapt `export_csv.py`, and keep
+   its CSV columns. Name the source files in §2.
 2. Contrast keys: `attribute:level` with these slugs: `race:{white,black,asian,aian,nhpi}`,
    `ethnicity:{nonhispanic,hispanic}`, `sex:{male,female}`,
    `age:{lt25,25-34,35-44,45-54,55-64,65-74,gt74}`, `earnings:{employment,assistance}`,
